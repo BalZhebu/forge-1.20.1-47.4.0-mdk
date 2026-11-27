@@ -61,6 +61,9 @@ public class NetworkHandler {
         register(C2SNpcDialogActionPacket.class,C2SNpcDialogActionPacket::encode,C2SNpcDialogActionPacket::new , C2SNpcDialogActionPacket::handle);
         register(SyncNpcWuhunPacket.class,SyncNpcWuhunPacket::encode,SyncNpcWuhunPacket::decode, SyncNpcWuhunPacket::handle);
         register(S2COpenNpcDialogPacket.class,S2COpenNpcDialogPacket::encode,S2COpenNpcDialogPacket::new , S2COpenNpcDialogPacket::handle);
+        // 彩蛋神位：开界面（服务端→客户端）与操作（客户端→服务端）
+        register(S2COpenEggGodScreen.class, S2COpenEggGodScreen::encode, S2COpenEggGodScreen::new, S2COpenEggGodScreen::handle);
+        register(C2SEggGodAction.class, C2SEggGodAction::encode, C2SEggGodAction::new, C2SEggGodAction::handle);
         // 售卖按钮交互包（客户端→服务端）
         register(C2SNpcSellPacket.class, C2SNpcSellPacket::encode, C2SNpcSellPacket::new, C2SNpcSellPacket::handle);
 

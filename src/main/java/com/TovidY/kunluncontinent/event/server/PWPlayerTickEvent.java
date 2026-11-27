@@ -50,6 +50,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -841,6 +842,13 @@ public class PWPlayerTickEvent {
         }
 
         if (isMeditating) {
+            // 修炼模式：0 = 挂机打坐（扣时间+给经验）、2 = 仅恢复精神力。
+            // 没有这个键 = 玩家刚坐下、还没在界面里选 —— 此时什么都不做，
+            // 否则「刚坐上就开始扣修炼时间」。
+            int putuanMode = cap.getPutuanMode();
+            if (putuanMode < 0) {
+                return;
+            }
             if (gameTime % 20 == 0) {
                 boolean needSync = false;
                 float currentJs = cap.getJingshenli();
@@ -858,7 +866,8 @@ public class PWPlayerTickEvent {
                 }
 
                 int currentTime = cap.getXiulianTime();
-                if (currentTime > 0) {
+                // 只有「挂机打坐」才消耗修炼时间；仅恢复精神力的模式不进这里
+                if (putuanMode == 0 && currentTime > 0) {
                     cap.setXiulianTime(currentTime - 1);
                     int lvl = cap.getDengji();
 
@@ -886,8 +895,14 @@ public class PWPlayerTickEvent {
 
                 if (needSync) SynsAPI.synsPlayerAttribute(player);
             }
-        } else {
-            // 不在蒲团上：修炼时间缓慢恢复（冷却倒计时已挪到方法开头，坐不坐都会走）
+        }
+
+        // ==================== 修炼时间缓慢恢复 ====================
+        // 触发条件：没有在「挂机打坐」。包括三种情况 ——
+        //   ① 根本没坐蒲团；② 选了「仅恢复精神力」；③ 刚坐下还没选。
+        // 用户明确要求 mode 2 也要能自然回复修炼时间，所以这里不能只在 else 分支里做。
+        boolean activelyCultivating = isMeditating && nbtContainsMode(cap, 0);
+        if (!activelyCultivating) {
             // ⭐ 冷却期间也允许回复（只是慢一些），避免玩家修炼时间耗尽后
             //    必须干站 3 分钟才能继续 —— 那是纯粹的等待惩罚，没有玩法意义。
             //    冷却中按 1/3 速度回复，即每 300 tick 回 1 秒。
@@ -911,6 +926,10 @@ public class PWPlayerTickEvent {
                 }
             }
         }
+    }
+
+    private static boolean nbtContainsMode(PlayerAttributeCapability cap, int mode) {
+        return cap.getPutuanMode() == mode;
     }
 
 
@@ -959,6 +978,10 @@ public class PWPlayerTickEvent {
     // ==================== 生命值回复 ====================
 
     private static void updatePlayerHealthRegen(Player player, PlayerAttributeCapability capability) {
+        // 雷劫期间不回血（onLivingHeal 也会拦，这里提前返回只是省掉无谓调用）
+        if (player.getPersistentData().getBoolean("IsLightningPhase")) {
+            return;
+        }
         float currentHealth = player.getHealth();
         float maxHealth = player.getMaxHealth();
         float regenAttr = ModAttributeAPI.getShengminghuifu(player);
@@ -1111,7 +1134,7 @@ public class PWPlayerTickEvent {
                 data.putBoolean("IsLightningPhase", true);
                 data.putInt("LightningCount", 0);
                 player.sendSystemMessage(Component.literal(
-                                "天威降临，雷劫开始！（天雷会压低血量但不至死，20血以下时将获得转生重修的机会）")
+                                "天威降临，雷劫开始！（天雷会压低血量但不至死，血量降到 1% 以下时将获得转生重修的机会）")
                         .withStyle(ChatFormatting.DARK_RED));
             }
         }
@@ -1121,7 +1144,11 @@ public class PWPlayerTickEvent {
             int count = data.getInt("LightningCount");
             float currentHealth = player.getHealth();
 
-            if (currentHealth <= 20.0f && count > 0) {
+            // ⚠️ 阈值从「20 点血」改成「1% 最大生命」：
+            //    大血量玩家（几百上千血）压到 20 以下要几十次雷劫，而玩家的自然回血
+            //    每次间隔都能补回来，于是永远卡在 20 上下 —— 改成百分比后与血量无关。
+            float threshold = reincarnationThreshold(player);
+            if (currentHealth <= threshold && count > 0) {
                 // 转生成功
                 player.sendSystemMessage(Component.literal("劫难已满，破后而立！")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -1133,7 +1160,7 @@ public class PWPlayerTickEvent {
             } else if (count >= 99) {
                 // 雷劫消散
                 player.sendSystemMessage(Component.literal(
-                                "雷劫消散，你的实力太过强大，无法堕入轮回。（血量达到20以下时才会进入轮回）")
+                                "雷劫消散，你的实力太过强大，无法堕入轮回。（血量降到 1% 以下时才会进入轮回）")
                         .withStyle(ChatFormatting.GRAY));
                 data.remove("IsLightningPhase");
 
@@ -1153,6 +1180,35 @@ public class PWPlayerTickEvent {
                 player.sendSystemMessage(Component.literal("第 " + (count + 1) + " 重雷劫...")
                         .withStyle(ChatFormatting.DARK_PURPLE));
             }
+        }
+    }
+
+    /**
+     * 转生雷劫的「血量门槛」：最大生命的 1%，但<b>至少 1 点</b>。
+     *
+     * <p>为什么不用固定值：玩家血量可能是几百上千（属性点 + 魂骨），
+     * 固定 20 点意味着要挨几十重雷劫；而 1% 对任何血量都是 2~3 重就到，
+     * 节奏稳定，也不会因为 maxHealth 太小而卡在 0。</p>
+     */
+    private static float reincarnationThreshold(ServerPlayer player) {
+        return Math.max(1.0f, player.getMaxHealth() * 0.01f);
+    }
+
+    /**
+     * 雷劫期间<b>屏蔽一切回血</b>。
+     *
+     * <p>这是修「迟迟压制不到阈值」的另一半：光把门槛改成 1% 还不够，
+     * 玩家的自然回血（本类 {@code updatePlayerHealthRegen}）、食物回血、生命恢复药水
+     * 都会在两重雷劫之间把血补回来，导致要么永远压不下去、要么随机成功。
+     * 统一在 {@link LivingHealEvent} 拦掉，覆盖所有 {@code LivingEntity#heal} 来源。</p>
+     *
+     * <p>⚠️ 雷劫本身压血量走的是 {@code setHealth()}，不触发 heal 事件，所以不受影响。</p>
+     */
+    @SubscribeEvent
+    public static void onLivingHeal(LivingHealEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && player.getPersistentData().getBoolean("IsLightningPhase")) {
+            event.setCanceled(true);
         }
     }
 
@@ -1200,6 +1256,14 @@ public class PWPlayerTickEvent {
     public static void onVoidDamage(LivingAttackEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (!event.getSource().equals(player.damageSources().fellOutOfWorld())) return;
+
+        // 🚨 致死的那一下必须放行。
+        //    原版虚空是每 tick 固定几点，取消掉没关系（下面 tick 会按 10% 慢慢扣）；
+        //    但 tick 里收尾用的是 hurt(fellOutOfWorld, MAX_VALUE) —— 如果这里也无差别取消，
+        //    玩家就会永远卡在「最后 10% 血」死不掉（血量归零的判断被吞，血停在原处）。
+        if (event.getAmount() >= player.getHealth()) {
+            return;
+        }
         event.setCanceled(true);
     }
 
@@ -1209,7 +1273,11 @@ public class PWPlayerTickEvent {
         Player player = event.player;
         if (player.level().isClientSide) return;
         if (!(player instanceof ServerPlayer serverPlayer)) return;
-        if (player.getY() >= player.level().getMinBuildHeight()) return;
+        // 阈值要和原版虚空一致：{@code Entity#checkBelowWorld} 用的是
+        // {@code y < minBuildHeight - 64}（主世界 = -128），不是一过 minBuildHeight(-64) 就扣。
+        // 之前这里写成 {@code getMinBuildHeight()}，等于玩家刚穿过基岩层就开始扣血，太早了。
+        double voidThreshold = player.level().getMinBuildHeight() - 64;
+        if (player.getY() >= voidThreshold) return;
         long gameTime = player.level().getGameTime();
         int offset = Math.abs(player.getUUID().hashCode() % 10);
         if (gameTime % 10 != offset) return;

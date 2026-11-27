@@ -52,7 +52,8 @@ import java.util.function.Consumer;
  *   <tr><td>{@code ingredient(物品, 数量, 副产物)}</td><td>同上，消耗时返还副产物（水桶→空桶）</td><td>否</td></tr>
  *   <tr><td>{@code spiritCost(int)}</td><td>精神力总消耗</td><td>✅</td></tr>
  *   <tr><td>{@code duration(int)}</td><td>持续时间（tick，20 = 1 秒）</td><td>✅</td></tr>
- *   <tr><td>{@code nianxian(long)}</td><td>生物年限，属性由年限体系推导</td><td>✅</td></tr>
+ *   <tr><td>{@code nianxian(long)}</td>
+ *       <td>生物年限（可选）。不写则跳过年限初始化，生物用自身默认属性</td><td>否</td></tr>
  *   <tr><td>{@code spawnEffect(String)}</td><td>召唤特效 id（预留，不写也能跑）</td><td>否</td></tr>
  *   <tr><td>{@code strictNbt()}</td><td>匹配时连 NBT 一起比</td><td>否</td></tr>
  * </table>
@@ -65,11 +66,16 @@ public class HunlingSpawnRitualRecipeBuilder implements RecipeBuilder {
     private final List<RitualIngredient> ingredients = new ArrayList<>();
     private int spiritCost = 0;
     private int durationTicks = 200;
-    private long nianxian = 0L;
+    /** -1 = 不指定年限（生成时不初始化 MobAttributeCapability）。 */
+    private long nianxian = -1L;
+    private int prespawnTicks = 20;
     private boolean strictNbt = false;
     @Nullable
     private String spawnEffect;
     private String group = "";
+    /** 维度限制；null = 不限。 */
+    @Nullable
+    private RitualDimension dimension;
 
     private HunlingSpawnRitualRecipeBuilder(ItemStack catalyst, ResourceLocation entityId,
                                             ItemStack displayItem) {
@@ -126,13 +132,38 @@ public class HunlingSpawnRitualRecipeBuilder implements RecipeBuilder {
         return this;
     }
 
-    /** 生物年限。属性不写在配方里，交给年限体系推导。 */
+    /**
+     * 生物年限。<b>可选</b> —— 不调这个方法就是「不指定」，
+     * 生成时不会覆盖生物自带的属性（雪帝这类内置年限范围的生物就该这么写）。
+     */
     public HunlingSpawnRitualRecipeBuilder nianxian(long value) {
         this.nianxian = value;
         return this;
     }
 
-    /** 召唤特效 id（预留）。 */
+    /**
+     * 召唤前摇（tick），不占持续时间 —— 仪式走完后、生物冒出来之前的演出时间。
+     *
+     * <p>普通召唤默认 20（1 秒）；BOSS 级演出（多层法阵 + 粒子聚集 + 闪光）给 100~140 才铺得开。</p>
+     */
+    public HunlingSpawnRitualRecipeBuilder prespawn(int ticks) {
+        this.prespawnTicks = ticks;
+        return this;
+    }
+
+    /**
+     * 限定<b>只能在某个维度</b>里举行（雪帝只能在极寒冰域召唤）。
+     *
+     * @param dimensionId 维度 key，如 {@code kunluncontinent:polar_ice_realm}
+     * @param icon        JEI 右下角方框里显示的物品
+     * @param displayName 该物品在 JEI 里显示的名字（= 维度名，如「极寒冰域」）
+     */
+    public HunlingSpawnRitualRecipeBuilder dimension(String dimensionId, ItemLike icon, String displayName) {
+        this.dimension = RitualDimension.of(dimensionId, icon, displayName);
+        return this;
+    }
+
+    /** 召唤特效 id —— 决定前摇期间播哪套演出，见 {@code HunlingAltarBlockEntity#tickPrespawnFx}。 */
     public HunlingSpawnRitualRecipeBuilder spawnEffect(String id) {
         this.spawnEffect = id;
         return this;
@@ -159,8 +190,19 @@ public class HunlingSpawnRitualRecipeBuilder implements RecipeBuilder {
                 json.addProperty("spirit_cost", spiritCost);
                 json.addProperty("duration", durationTicks);
                 json.addProperty("entity", entityId.toString());
-                json.addProperty("nianxian", nianxian);
+                // 只有指定了年限才写这个键；不写在反序列化时等于 -1，生成时不碰属性
+                if (nianxian > 0L) {
+                    json.addProperty("nianxian", nianxian);
+                }
                 json.add("result_item", RitualIngredient.stackToJson(displayItem));
+                if (dimension != null) {
+                    com.google.gson.JsonObject dimObj = new com.google.gson.JsonObject();
+                    dimObj.addProperty("id", dimension.id().toString());
+                    dimObj.add("icon", RitualIngredient.stackToJson(dimension.icon()));
+                    dimObj.addProperty("name", dimension.displayName());
+                    json.add("dimension", dimObj);
+                }
+                json.addProperty("prespawn", prespawnTicks);
                 if (spawnEffect != null && !spawnEffect.isEmpty()) {
                     json.addProperty("spawn_effect", spawnEffect);
                 }

@@ -124,7 +124,22 @@ public final class AlchemicalCalculator {
     }
 
     /** 材料槽是否至少放了一颗可炼制的内丹。 */
+    /**
+     * 材料槽里是否有<b>任意</b>东西（内丹、草药、返气草…都算）。
+     *
+     * <p>⚠️ 这里原本只认 {@link NeidanItem} —— 于是放草药类材料时返回 false，
+     * 界面一直停在「请放入炼丹材料...」，明明已经在炼了。</p>
+     */
     public static boolean hasAnyMaterial(@Nullable ItemStack[] materials) {
+        if (materials == null) return false;
+        for (ItemStack stack : materials) {
+            if (stack != null && !stack.isEmpty()) return true;
+        }
+        return false;
+    }
+
+    /** 材料槽里是否有内丹（真正需要区分"是不是内丹配方"的地方用这个）。 */
+    public static boolean hasAnyNeidan(@Nullable ItemStack[] materials) {
         if (materials == null) return false;
         for (ItemStack stack : materials) {
             if (stack != null && stack.getItem() instanceof NeidanItem) return true;

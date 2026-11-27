@@ -1,6 +1,8 @@
 package com.TovidY.kunluncontinent.screen.playernpc.shoumai;
 
+import com.TovidY.kunluncontinent.capability.itemattribute.ItemAttributeCapabilityProvider;
 import com.TovidY.kunluncontinent.item.ModItems;
+import com.TovidY.kunluncontinent.item.hungu.BoneItem;
 import com.TovidY.kunluncontinent.item.neidanitems.NeidanItem;
 import com.TovidY.kunluncontinent.item.neidanitems.NeidanQuality;
 import net.minecraft.world.item.Item;
@@ -48,6 +50,11 @@ public class SellPriceRegistry {
         register(ModItems.SUNKEN_SILVER_INGOT.get(), new PriceEntry(0, 2, 0));
         register(ModItems.COLD_HEARTED_STEEL_INGOT.get(), new PriceEntry(0, 4, 0));
         register(ModItems.RINSEI_INGOT.get(),  new PriceEntry(0, 7, 0));
+
+        register(ModItems.RUBY.get(), new PriceEntry(10, 0, 0));
+        register(ModItems.SAPPHIRE.get(), new PriceEntry(25, 0, 0));
+        register(ModItems.AMETHYST.get(), new PriceEntry(35,0, 0));
+        register(ModItems.STARLIGHT_STONE.get(), new PriceEntry(0, 1, 0));
 
         register(Items.DIAMOND ,new PriceEntry(3, 1, 0));
         register(Items.NETHERITE_INGOT, new PriceEntry(0, 5, 0));
@@ -125,6 +132,79 @@ public class SellPriceRegistry {
         registerNeidan(ModItems.NEIDAN9.get(), NeidanQuality.XIAN,  new PriceEntry(100, 0, 0)); // 100金
     }
 
+    // =================================================================================
+    //  魂骨定价
+    // =================================================================================
+
+    /**
+     * 魂骨银币段的封顶值（用户设定的硬上限）。
+     */
+    private static final int BONE_SILVER_CAP = 420;
+
+    /** 银币段的分界年限：低于它是银币，达到或超过就是金魂币。 */
+    private static final int BONE_GOLD_THRESHOLD = 10000;
+
+    /** 银币段「裸价」的上限（不含词条加成）。乘满词条后正好等于 {@link #BONE_SILVER_CAP}。 */
+    private static final double BONE_SILVER_BASE_MAX = 300.0D;
+
+    /** 每多一条词条，银币段加价 4%（11 条 = ×1.4）。 */
+    private static final double BONE_SILVER_PER_ENTRY = 0.04D;
+
+    /** 每多一条词条，金魂币段加价 18%（11 条 = ×2.8）—— 金档里词条的权重更高。 */
+    private static final double BONE_GOLD_PER_ENTRY = 0.18D;
+
+    /** 金魂币段的年限弹性指数：0.6 表示「年翻 10 倍、价约翻 4 倍」，不会随年限爆炸。 */
+    private static final double BONE_GOLD_EXPONENT = 0.6D;
+
+    /**
+     * 按<b>年限 + 词条数</b>算魂骨卖价。
+     *
+     * <h3>银币段（1 ~ 9999 年）</h3>
+     * <pre>
+     *   base   = 1 + 299 × (年 - 1) / 9998      // 1 年 → 1，9999 年 → 300
+     *   mul    = 1 + (词条 - 1) × 0.04          // 1 条 → ×1.0，11 条 → ×1.4
+     *   silver = clamp(1, 420, base × mul)
+     * </pre>
+     * <p>刻意让「9999 年 + 11 词条」正好压在 420：既保住了用户给的上限，
+     * 又让词条在满年限时仍然能拉开 40% 的差距，而不是一刀切全撞天花板。</p>
+     *
+     * <h3>金魂币段（≥ 10000 年）</h3>
+     * <pre>
+     *   gold = max(10, 10 × (年 / 10000)^0.6 × (1 + (词条 - 1) × 0.18))
+     * </pre>
+     * <p>用 0.6 次幂而不是线性：年限从 1 万到 100 万是 100 倍，价格只涨约 16 倍
+     * （10 金 → 158 金），和现有内丹表对得上 —— 6 阶（百万年）仙品 10 金、
+     * 9 阶仙品 100 金，满词条百万年魂骨落在 158 金，属于「装备比消耗品贵一档」但不离谱。</p>
+     *
+     * <p>⚠️ 银币与金魂币是<b>两个独立币种</b>（见类注释），不存在换算，
+     * 所以 9999 年卖 420 银、10000 年卖 10 金不是「跳水」，而是跨币种。</p>
+     */
+    public static PriceEntry computeBonePrice(int nianxian, int entryCount) {
+        int entries = Math.max(1, Math.min(11, entryCount));
+        long years = Math.max(1L, nianxian);
+
+        if (years < BONE_GOLD_THRESHOLD) {
+            double ratio = Math.min(1.0D, (years - 1) / (double) (BONE_GOLD_THRESHOLD - 2));
+            double base = 1.0D + (BONE_SILVER_BASE_MAX - 1.0D) * ratio;
+            double mul = 1.0D + (entries - 1) * BONE_SILVER_PER_ENTRY;
+            int silver = (int) Math.round(base * mul);
+            silver = Math.max(1, Math.min(BONE_SILVER_CAP, silver));
+            return new PriceEntry(0, silver, 0);
+        }
+
+        double gold = 10.0D
+                * Math.pow(years / (double) BONE_GOLD_THRESHOLD, BONE_GOLD_EXPONENT)
+                * (1.0D + (entries - 1) * BONE_GOLD_PER_ENTRY);
+        return new PriceEntry(0, 0, (int) Math.max(10L, Math.round(gold)));
+    }
+
+    /** 从 ItemStack 的魂骨 capability 里读年限与词条数。 */
+    public static PriceEntry getBonePrice(ItemStack stack) {
+        return stack.getCapability(ItemAttributeCapabilityProvider.CAPABILITY)
+                .map(cap -> computeBonePrice(cap.getNianxian(), cap.getActiveAttributes().size()))
+                .orElse(null);
+    }
+
     /**
      * 注册内丹独立品质价格
      */
@@ -144,6 +224,11 @@ public class SellPriceRegistry {
      */
     public static PriceEntry getPrice(ItemStack stack) {
         if (stack.isEmpty()) return null;
+
+        // 魂骨：价格随年限与词条数浮动，不能静态注册
+        if (stack.getItem() instanceof BoneItem) {
+            return getBonePrice(stack);
+        }
 
         if (stack.getItem() instanceof NeidanItem neidan) {
             NeidanQuality quality = neidan.getQuality(stack);

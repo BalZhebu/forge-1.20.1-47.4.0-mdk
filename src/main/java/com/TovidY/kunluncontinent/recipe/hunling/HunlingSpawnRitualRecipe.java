@@ -43,11 +43,23 @@ public class HunlingSpawnRitualRecipe implements Recipe<Container>, HunlingRitua
     private final int durationTicks;
     private final boolean strictNbt;
 
+    /** 维度限制；null = 不限。 */
+    @Nullable
+    private final RitualDimension dimensionRequirement;
+
     private final ResourceLocation entityId;
     private final long nianxian;
 
     /** 成品展示物（刷怪蛋 / 召唤石之类）。JEI 与提示文案都读它，不再靠实体 id 反推。 */
     private final ItemStack displayItem;
+
+    /**
+     * 召唤前摇（tick）。仪式走完之后、生物真正出现之前的那段演出时间，<b>不占持续时间</b>。
+     *
+     * <p>普通召唤 20 tick（1 秒）就够；雪帝这种 BOSS 要给整套法阵 + 聚集 + 闪光留时间，
+     * 所以它是配方参数而不是全局常量。</p>
+     */
+    private final int prespawnTicks;
 
     @Nullable
     private final String spawnEffect;
@@ -55,7 +67,8 @@ public class HunlingSpawnRitualRecipe implements Recipe<Container>, HunlingRitua
     public HunlingSpawnRitualRecipe(ResourceLocation id, ItemStack catalyst, List<RitualIngredient> ingredients,
                                     int spiritCost, int durationTicks, boolean strictNbt,
                                     ResourceLocation entityId, long nianxian, ItemStack displayItem,
-                                    @Nullable String spawnEffect) {
+                                    int prespawnTicks, @Nullable String spawnEffect,
+            @Nullable RitualDimension dimensionRequirement) {
         this.id = id;
         this.catalyst = catalyst;
         this.ingredients = List.copyOf(ingredients);
@@ -63,9 +76,12 @@ public class HunlingSpawnRitualRecipe implements Recipe<Container>, HunlingRitua
         this.durationTicks = Math.max(1, durationTicks);
         this.strictNbt = strictNbt;
         this.entityId = entityId;
-        this.nianxian = Math.max(0, nianxian);
+        // -1 / 0 = 未指定，生成时跳过 initNianxian，让生物用自身默认属性
+        this.nianxian = nianxian;
         this.displayItem = displayItem;
+        this.prespawnTicks = Math.max(1, prespawnTicks);
         this.spawnEffect = spawnEffect;
+        this.dimensionRequirement = dimensionRequirement;
     }
 
     // ==================== 仪式参数 ====================
@@ -95,12 +111,25 @@ public class HunlingSpawnRitualRecipe implements Recipe<Container>, HunlingRitua
         return strictNbt;
     }
 
+    @Nullable
+    @Override
+    public RitualDimension getDimensionRequirement() {
+        return dimensionRequirement;
+    }
+
     // ==================== 产物 ====================
 
     public ResourceLocation getEntityId() {
         return entityId;
     }
 
+    /**
+     * 年限；<b>{@code <= 0} 表示配方没指定</b>。
+     *
+     * <p>有些生物（比如雪帝）的年限范围内置在项目里，配方不该去覆盖它 ——
+     * 这类配方直接不写 {@code nianxian}，生成时就不会调 {@code initNianxian}，
+     * 生物按自己的默认属性出来。</p>
+     */
     public long getNianxian() {
         return nianxian;
     }
@@ -123,6 +152,11 @@ public class HunlingSpawnRitualRecipe implements Recipe<Container>, HunlingRitua
     @Nullable
     public String getSpawnEffect() {
         return spawnEffect;
+    }
+
+    /** 召唤前摇（tick），不占持续时间。 */
+    public int getPrespawnTicks() {
+        return prespawnTicks;
     }
 
     /**

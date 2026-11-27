@@ -10,6 +10,7 @@ import com.TovidY.kunluncontinent.render.skill.SkillEffect;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectRenderer;
 import com.TovidY.kunluncontinent.render.skill.SkillEffects;
 import com.TovidY.kunluncontinent.screen.attribute.XiulianSelectionScreen;
+import com.TovidY.kunluncontinent.screen.god.EggGodScreen;
 import com.TovidY.kunluncontinent.screen.playernpc.NpcDialogScreen;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -53,6 +54,20 @@ import java.util.UUID;
  */
 @OnlyIn(Dist.CLIENT)
 public final class ClientPacketHandlers {
+
+    /** 打开彩蛋神位界面（岔路选择 / 取名）。 */
+    public static void openEggGodScreen() {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player == null) {
+            return;
+        }
+        // 服务端每 2 秒会重发一次，已经在界面上就不要再顶掉一次（会闪）
+        if (mc.screen instanceof EggGodScreen) {
+            return;
+        }
+        mc.setScreen(new EggGodScreen());
+    }
+
 
     private ClientPacketHandlers() {
     }

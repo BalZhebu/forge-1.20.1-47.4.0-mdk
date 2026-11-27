@@ -63,7 +63,9 @@ public class SkillPanshijuyuan1 extends BaseSkillItem {
 
             double range = 5.0 + Math.log10(powerMultiplier) * 2.0;
 
-            float finalDamage = 15.0f * getDamageMultiplier() * powerMultiplier;
+            // ⚠️ 原来写死 15.0f —— 完全不含攻击力，导致技能伤害只有普攻的几十分之一。
+            //    所有按攻击力算的魂技都必须从 getSkillBaseDamage 取基底。
+            float finalDamage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier;
 
             List<Entity> targets = level.getEntities(player, player.getBoundingBox().inflate(range));
 

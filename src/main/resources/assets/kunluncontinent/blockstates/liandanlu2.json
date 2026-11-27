@@ -1,8 +1,64 @@
 {
   "variants": {
-    "facing=north": { "model": "kunluncontinent:block/liandanlu2" },
-    "facing=south": { "model": "kunluncontinent:block/liandanlu2", "y": 180 },
-    "facing=west":  { "model": "kunluncontinent:block/liandanlu2", "y": 270 },
-    "facing=east":  { "model": "kunluncontinent:block/liandanlu2", "y": 90 }
+    "half=lower,facing=north,lit=false": {
+      "model": "kunluncontinent:block/liandanlu2"
+    },
+    "half=lower,facing=north,lit=true": {
+      "model": "kunluncontinent:block/liandanlu2"
+    },
+    "half=lower,facing=south,lit=false": {
+      "model": "kunluncontinent:block/liandanlu2",
+      "y": 180
+    },
+    "half=lower,facing=south,lit=true": {
+      "model": "kunluncontinent:block/liandanlu2",
+      "y": 180
+    },
+    "half=lower,facing=west,lit=false": {
+      "model": "kunluncontinent:block/liandanlu2",
+      "y": 270
+    },
+    "half=lower,facing=west,lit=true": {
+      "model": "kunluncontinent:block/liandanlu2",
+      "y": 270
+    },
+    "half=lower,facing=east,lit=false": {
+      "model": "kunluncontinent:block/liandanlu2",
+      "y": 90
+    },
+    "half=lower,facing=east,lit=true": {
+      "model": "kunluncontinent:block/liandanlu2",
+      "y": 90
+    },
+    "half=upper,facing=north,lit=false": {
+      "model": "kunluncontinent:block/liandanlu2"
+    },
+    "half=upper,facing=north,lit=true": {
+      "model": "kunluncontinent:block/liandanlu2"
+    },
+    "half=upper,facing=south,lit=false": {
+      "model": "kunluncontinent:block/liandanlu2",
+      "y": 180
+    },
+    "half=upper,facing=south,lit=true": {
+      "model": "kunluncontinent:block/liandanlu2",
+      "y": 180
+    },
+    "half=upper,facing=west,lit=false": {
+      "model": "kunluncontinent:block/liandanlu2",
+      "y": 270
+    },
+    "half=upper,facing=west,lit=true": {
+      "model": "kunluncontinent:block/liandanlu2",
+      "y": 270
+    },
+    "half=upper,facing=east,lit=false": {
+      "model": "kunluncontinent:block/liandanlu2",
+      "y": 90
+    },
+    "half=upper,facing=east,lit=true": {
+      "model": "kunluncontinent:block/liandanlu2",
+      "y": 90
+    }
   }
 }

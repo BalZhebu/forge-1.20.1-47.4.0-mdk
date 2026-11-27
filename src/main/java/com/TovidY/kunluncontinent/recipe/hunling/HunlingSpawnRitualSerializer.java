@@ -35,7 +35,8 @@ import java.util.List;
  *
  * <p>{@code result_item} 是<b>必填</b>的成品展示物（一般写对应的刷怪蛋），JEI 产物槽直接用它，
  * 不再从实体 id 反推。{@code spawn_effect} 是<b>可选</b>的预留字段（后续接 BOSS 召唤特效）。
- * {@code nianxian} 不写默认 0（= 生物的基础形态，属性按年限 0 推导）。</p>
+ * {@code nianxian} <b>可选</b>：不写就跳过年限初始化，生物按自身默认属性生成
+ * （雪帝这类年限范围内置在项目里的生物就用这个方式）。</p>
  */
 public class HunlingSpawnRitualSerializer implements RecipeSerializer<HunlingSpawnRitualRecipe> {
 
@@ -61,7 +62,8 @@ public class HunlingSpawnRitualSerializer implements RecipeSerializer<HunlingSpa
             throw new IllegalArgumentException("无效的生物 ID: " + entityRaw);
         }
 
-        long nianxian = GsonHelper.getAsLong(json, "nianxian", 0L);
+        // 不写就是「不指定年限」，生成时不碰 MobAttributeCapability
+        long nianxian = GsonHelper.getAsLong(json, "nianxian", -1L);
 
         // 成品展示物：必填。缺了就给一条能看懂的错，而不是默默显示空气
         if (!json.has("result_item")) {
@@ -71,12 +73,14 @@ public class HunlingSpawnRitualSerializer implements RecipeSerializer<HunlingSpa
         ItemStack displayItem = RitualIngredient.parseStack(resultObj, "item", "nbt",
                 Math.max(1, GsonHelper.getAsInt(resultObj, "count", 1)));
 
+        int prespawn = GsonHelper.getAsInt(json, "prespawn", 20);
         String spawnEffect = json.has("spawn_effect")
                 ? GsonHelper.getAsString(json, "spawn_effect")
                 : null;
 
+        RitualDimension dimension = HunlingRitualSerializer.parseDimension(json);
         return new HunlingSpawnRitualRecipe(id, catalyst, ingredients, spiritCost, duration,
-                strictNbt, entityId, nianxian, displayItem, spawnEffect);
+                strictNbt, entityId, nianxian, displayItem, prespawn, spawnEffect, dimension);
     }
 
     @Nullable
@@ -100,10 +104,12 @@ public class HunlingSpawnRitualSerializer implements RecipeSerializer<HunlingSpa
         ResourceLocation entityId = buffer.readResourceLocation();
         long nianxian = buffer.readVarLong();
         ItemStack displayItem = buffer.readItem();
+        int prespawn = buffer.readVarInt();
         String spawnEffect = buffer.readBoolean() ? buffer.readUtf() : null;
+        RitualDimension dimension = HunlingRitualSerializer.readDimension(buffer);
 
         return new HunlingSpawnRitualRecipe(id, catalyst, ingredients, spiritCost, duration,
-                strictNbt, entityId, nianxian, displayItem, spawnEffect);
+                strictNbt, entityId, nianxian, displayItem, prespawn, spawnEffect, dimension);
     }
 
     @Override
@@ -125,10 +131,13 @@ public class HunlingSpawnRitualSerializer implements RecipeSerializer<HunlingSpa
         buffer.writeResourceLocation(recipe.getEntityId());
         buffer.writeVarLong(recipe.getNianxian());
         buffer.writeItem(recipe.getDisplayItem());
+        buffer.writeVarInt(recipe.getPrespawnTicks());
         String effect = recipe.getSpawnEffect();
         buffer.writeBoolean(effect != null);
         if (effect != null) {
             buffer.writeUtf(effect);
         }
+
+        HunlingRitualSerializer.writeDimension(buffer, recipe.getDimensionRequirement());
     }
 }

@@ -5,6 +5,7 @@ import com.TovidY.kunluncontinent.capability.mobattributes.MobAttributeCapabilit
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapability;
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapabilityProvider;
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerHunhuanAPI;
+import com.TovidY.kunluncontinent.godclass.egg.EggGodPath;
 import com.TovidY.kunluncontinent.godclass.interfac.GodInfo;
 import com.TovidY.kunluncontinent.network.SynsAPI;
 import net.minecraft.ChatFormatting;
@@ -120,15 +121,30 @@ public final class GodBlessingRing {
         AchievementAPI.onGodRingBlessed(player);
 
         player.sendSystemMessage(Component.literal(
-                "§d§l【" + godDisplayName(godId) + "神赐魂环】§f神格显化，你的 §b" + bestName
+                "§d§l【" + godDisplayName(cap) + "神赐魂环】§f神格显化，你的 §b" + bestName
                         + " §f获得了一枚 §e" + nianxian + "年 §f的神赐魂环！"));
         player.connection.send(new ClientboundSetTitleTextPacket(
                 Component.literal("§d§l神赐魂环").withStyle(ChatFormatting.LIGHT_PURPLE)));
         return true;
     }
 
-    /** godId → 显示名（{@code sea_god} → 海神）；查不到就退回 id，至少不会 NPE。 */
-    private static String godDisplayName(String godId) {
+    /**
+     * 神位 → 显示名（{@code sea_god} → 海神）。
+     *
+     * <p>自创神位的 id 是 {@code custom}，{@code GodRegistry} 里没有它 ——
+     * 直接走 {@link EggGodPath#displayName} 拿玩家取的名字，否则消息会显示成「【custom神赐魂环】」。</p>
+     */
+    private static String godDisplayName(PlayerAttributeCapability cap) {
+        String builtin = cap.getGodName();
+        if (EggGodPath.CUSTOM_GOD_ID.equals(builtin)) {
+            String custom = cap.getCustomGodName();
+            return custom == null || custom.isEmpty() ? "自创" : custom;
+        }
+        return godDisplayNameLegacy(builtin);
+    }
+
+    /** godId → 显示名；查不到就退回 id，至少不会 NPE。 */
+    private static String godDisplayNameLegacy(String godId) {
         if (godId == null || godId.isBlank()) {
             return "";
         }

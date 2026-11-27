@@ -45,6 +45,9 @@ public class HunlingRitualRecipeBuilder implements RecipeBuilder {
     private int durationTicks = 200;
     private boolean strictNbt = false;
     private String group = "";
+    /** 维度限制；null = 不限。 */
+    @Nullable
+    private RitualDimension dimension;
 
     private HunlingRitualRecipeBuilder(ItemStack catalyst, ItemStack result) {
         this.catalyst = catalyst;
@@ -97,6 +100,18 @@ public class HunlingRitualRecipeBuilder implements RecipeBuilder {
         return this;
     }
 
+    /**
+     * 限定<b>只能在某个维度</b>里举行。
+     *
+     * @param dimensionId 维度 key，如 {@code kunluncontinent:polar_ice_realm}
+     * @param icon        JEI 右下角方框里显示的物品
+     * @param displayName 该物品在 JEI 里显示的名字（= 维度名，如「极寒冰域」）
+     */
+    public HunlingRitualRecipeBuilder dimension(String dimensionId, ItemLike icon, String displayName) {
+        this.dimension = RitualDimension.of(dimensionId, icon, displayName);
+        return this;
+    }
+
     /** 匹配时连 NBT 一起比（默认只看物品 id）。 */
     public HunlingRitualRecipeBuilder strictNbt() {
         this.strictNbt = true;
@@ -119,6 +134,13 @@ public class HunlingRitualRecipeBuilder implements RecipeBuilder {
                 json.addProperty("spirit_cost", spiritCost);
                 json.addProperty("duration", durationTicks);
                 json.add("result", RitualIngredient.stackToJson(result));
+                if (dimension != null) {
+                    com.google.gson.JsonObject dimObj = new com.google.gson.JsonObject();
+                    dimObj.addProperty("id", dimension.id().toString());
+                    dimObj.add("icon", RitualIngredient.stackToJson(dimension.icon()));
+                    dimObj.addProperty("name", dimension.displayName());
+                    json.add("dimension", dimObj);
+                }
                 if (strictNbt) {
                     json.addProperty("strict_nbt", true);
                 }

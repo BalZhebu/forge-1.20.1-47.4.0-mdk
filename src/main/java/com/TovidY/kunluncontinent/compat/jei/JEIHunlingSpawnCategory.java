@@ -79,8 +79,10 @@ public class JEIHunlingSpawnCategory implements IRecipeCategory<HunlingSpawnRitu
     public void draw(HunlingSpawnRitualRecipe recipe, IRecipeSlotsView slotsView, GuiGraphics graphics,
                      double mouseX, double mouseY) {
         this.background.draw(graphics, 0, 0);
-        JEIHunlingCategory.drawCommonFrame(graphics);
+        JEIHunlingCategory.drawCommonFrame(graphics,
+                JEIHunlingCategory.baseSlotCount(recipe.getRitualIngredients()));
         JEIHunlingCategory.drawFooter(graphics, recipe.getSpiritCost(), recipe.getDurationTicks());
+        JEIHunlingCategory.drawDimensionBox(graphics, recipe.getDimensionRequirement());
     }
 
     @Override
@@ -91,5 +93,7 @@ public class JEIHunlingSpawnCategory implements IRecipeCategory<HunlingSpawnRitu
         builder.addSlot(RecipeIngredientRole.OUTPUT,
                         JEIHunlingCategory.RESULT_X, JEIHunlingCategory.RESULT_Y)
                 .addItemStack(recipe.getDisplayItem());
+
+        JEIHunlingCategory.fillDimensionSlot(builder, recipe.getDimensionRequirement());
     }
 }

@@ -46,17 +46,6 @@ public final class SkillEffects {
     private static final Map<Integer, Factory> FACTORIES = new LinkedHashMap<>();
     private static boolean bootstrapped = false;
 
-    /**
-     * 已经打过「特效已创建」日志的样式 id。
-     *
-     * <p>每个样式每会话只报一次 —— 目的不是调试输出，而是把
-     * <b>「服务端到底有没有发这个特效包」</b>变成一条可查的事实。</p>
-     *
-     * <p>为什么需要它：着色器「加载成功」的日志只在<b>首次</b>编译时出现，
-     * 所以当某个着色器已经被别的技能加载过之后再测新技能，日志里<b>不会有任何新行</b>，
-     * 于是「技能没发包」和「包发了但没画出来」这两种完全不同的故障在日志上长得一模一样。</p>
-     */
-    private static final Set<Integer> LOGGED_STYLES = new HashSet<>();
 
     private SkillEffects() {
     }
@@ -81,23 +70,7 @@ public final class SkillEffects {
             KlMain.LOGGER.error("[昆仑] 技能特效样式 id 未注册，已忽略：style={}（客户端 ID 表比服务端旧？）", id);
             return null;
         }
-        SkillEffect effect = factory.create(ownerEntityId, origin, radius, startTick, durationTicks);
-        if (LOGGED_STYLES.add(id)) {
-            // 只报一次：够证明"这个样式的包确实到了客户端"，又不会刷屏
-            KlMain.LOGGER.info("[昆仑] 技能特效已创建：style={} 实现={} duration={}tick radius={} owner={}",
-                    id, effect.getClass().getSimpleName(), durationTicks, radius, ownerEntityId);
-        }
-        return effect;
-    }
-
-    /**
-     * 重新武装「特效已创建」日志的节流集合。
-     *
-     * <p>资源重载（F3+T）时调用 —— 这样在不重启游戏的情况下就能重新记录一遍
-     * "哪些样式真的被创建了"，方便连续排查。</p>
-     */
-    public static void resetLogThrottle() {
-        LOGGED_STYLES.clear();
+        return factory.create(ownerEntityId, origin, radius, startTick, durationTicks);
     }
 
     private static void ensureBootstrap() {
@@ -216,6 +189,9 @@ public final class SkillEffects {
         register(SkillEffectStyles.SIGIL_DEEPSEA_PENTA, sigil(SigilPreset.DEEPSEA_PENTA));
         register(SkillEffectStyles.SIGIL_DEEPSEA_HEXA, sigil(SigilPreset.DEEPSEA_HEXA));
         register(SkillEffectStyles.SIGIL_DEEPSEA_SEAL, sigil(SigilPreset.DEEPSEA_SEAL));
+
+        // 汇灵台召唤雪帝的冰蓝爆点（三层法阵复用上面那套深海预设）
+        register(SkillEffectStyles.BURST_ICE_SUMMON, burst(BurstEffect.ICE_SUMMON_BURST));
         register(SkillEffectStyles.BEAM_DEEPSEA_PILLAR, beam(BeamPreset.DEEPSEA_PILLAR));
         register(SkillEffectStyles.BEAM_DEEPSEA_HEAVEN, beam(BeamPreset.DEEPSEA_HEAVEN));
         register(SkillEffectStyles.SLASH_QISHA,

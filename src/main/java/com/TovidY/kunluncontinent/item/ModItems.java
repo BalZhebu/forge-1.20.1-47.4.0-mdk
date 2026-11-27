@@ -267,6 +267,9 @@ public class ModItems {
         }
     });
 
+    //未知物品
+    public static final RegistryObject<Item> UNKNOWN_ITEM = ITEMS.register("unknown_item",()->new Item(new Item.Properties()));
+
     public static final RegistryObject<Item> ICE_EMPRESS_HEART = ITEMS.register("ice_empress_heart",()->new Item(new Item.Properties()){
         @Override
         public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {

@@ -190,6 +190,14 @@ public class HunhuanWeakener {
         weakened.setShanbi(applyTier(original.getShanbi(), nianxian, SHANBI_TIERS, multiplier));
         weakened.setWuchuan(applyTier(original.getWuchuan(), nianxian, WUCHUAN_TIERS, multiplier));
 
+        // 🚨 清掉「新手削弱」标记。
+        //    `deserializeNBT` 会把魂兽身上的 isWeakened 一起复制过来（主世界 1000 格内、
+        //    年限 < 5000 的魂兽都是 true）。那个标记在 {MobAttributeCapability#applyGrowth}
+        //    里会再乘一次 0.35 —— 叠加到这里的 tier 比例上，最坏只剩 12% 属性，
+        //    而且以后每次 setNianxian 重算都会继续背这个 0.35。
+        //    削弱已经由上面的 applyTier 按年限档位做过了，不该再叠一层。
+        weakened.setWeakened(false);
+
         return weakened;
     }
 

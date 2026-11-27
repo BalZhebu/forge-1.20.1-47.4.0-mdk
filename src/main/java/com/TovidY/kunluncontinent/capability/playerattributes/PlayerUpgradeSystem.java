@@ -103,9 +103,17 @@ public class PlayerUpgradeSystem {
             return false;
         }
         if (level == 99) {
-            player.connection.send(new ClientboundSetTitleTextPacket(
-                    Component.literal("已经满级，请封神后再突破").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
-            ));
+            // 99 级经验溢出会反复触发这里，提示会很吵。
+            // 两个静默条件：① 配置位「满级提示」(21) 关掉；② 已经选了「我独自成神」——
+            // 那条路本来就是靠攒经验/信仰，不需要再被催「请封神」。
+            boolean hintOn = cap.isConfigOpen(21)
+                    && cap.getEggGodChoice()
+                            != com.TovidY.kunluncontinent.godclass.egg.EggGodPath.CHOICE_SELF;
+            if (hintOn) {
+                player.connection.send(new ClientboundSetTitleTextPacket(
+                        Component.literal("已经满级，请封神后再突破")
+                                .withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
+            }
             return false;
         }
         if (level >= 100 && level < 199) {
@@ -240,16 +248,9 @@ public class PlayerUpgradeSystem {
         player.sendSystemMessage(Component.literal("§e【觉醒仪式】§f你的魂力已觉醒！"));
         player.sendSystemMessage(Component.literal("检测到资质：").append(Component.literal(talentName).withStyle(color))
                 .append(" §f(先天等级: +" + talentLevel + ")"));
-        // 让玩家看得见"重修这一世的运气变好了"，否则只会觉得是自己手气好
-        if (talentShift > 0) {
-            player.sendSystemMessage(Component.literal(
-                    "§6【轮回之资】§f第 §e" + capability.getZhuanshengshu() + " §f次转生，资质判定上移 §e+"
-                            + talentShift + "§f 点（越修越接近天才）"));
-        }
         syncAttributesToClient(player, capability);
 
         boolean triple = awakened.size() >= 3;
-        // 天使不额外刷聊天栏：资质与起始等级已经由上面的「觉醒仪式」那两行统一说明了。
         if (!isTianshi) {
             if (triple) {
                 player.sendSystemMessage(Component.literal(
@@ -262,14 +263,12 @@ public class PlayerUpgradeSystem {
             }
         }
 
-        // 成就：双生 / 三生（三生的玩家会同时点亮双生，做成递进链）
         if (duo) {
             AchievementAPI.onAwakenDuo(player);
         }
         if (triple) {
             AchievementAPI.onAwakenTriple(player);
         }
-        // 天使：万一是高等级换武魂（debug / 精华），这里也顺手补一次神考（内部幂等）
         TianshiWuhun.maybeGrantTrial(player, capability);
     }
     private static void sendGlobalAnnouncement(ServerPlayer player) {

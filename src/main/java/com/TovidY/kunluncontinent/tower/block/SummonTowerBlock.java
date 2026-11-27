@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,6 +53,58 @@ public class SummonTowerBlock extends Block {
     @Override
     public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
         return SHAPE;
+    }
+
+    /**
+     * 碰撞箱只取<b>下面那一格</b>（{@code [0, 16]}）。
+     *
+     * <p>{@link #getShape} 刻意做到 32 高（视觉上两格），但方块本身只占一个格子 ——
+     * 原版对超出 {@code [0,1]} 的碰撞箱处理很糟：它会侵占上方格子的空间，
+     * 导致「在上方放方块放不上去」、站在上面也会被挤压。碰撞箱限制在一格内就没事了。</p>
+     *
+     * <p>射线检测（右键）用的是 {@code getShape}，所以点上半部分仍然打得到这个方块、
+     * {@code use} 能正常触发。</p>
+     */
+    @Override
+    public net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(
+            net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.BlockGetter level,
+            net.minecraft.core.BlockPos pos,
+            net.minecraft.world.phys.shapes.CollisionContext context) {
+        return net.minecraft.world.level.block.Block.box(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+        // 两格高：上方必须是可替换方块
+        if (!context.getLevel().getBlockState(context.getClickedPos().above())
+                .canBeReplaced(context)) {
+            return null;
+        }
+        return this.defaultBlockState();
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state,
+                            @javax.annotation.Nullable net.minecraft.world.entity.LivingEntity placer,
+                            ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        BlockPos above = pos.above();
+        if (level.getBlockState(above).canBeReplaced()) {
+            level.setBlock(above,
+                    com.TovidY.kunluncontinent.block.ModBlocks.SUMMON_TOWER_UPPER.get()
+                            .defaultBlockState(), 3);
+        }
+    }
+
+    @Override
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        BlockPos above = pos.above();
+        if (level.getBlockState(above).is(
+                com.TovidY.kunluncontinent.block.ModBlocks.SUMMON_TOWER_UPPER.get())) {
+            level.removeBlock(above, false);
+        }
+        super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override

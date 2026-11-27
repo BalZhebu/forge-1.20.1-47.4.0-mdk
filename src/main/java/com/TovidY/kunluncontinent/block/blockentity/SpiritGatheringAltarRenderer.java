@@ -52,10 +52,16 @@ public class SpiritGatheringAltarRenderer implements BlockEntityRenderer<SpiritG
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableCull();
+            // 🚨 必须开深度测试，否则光效会穿透方块（隔着墙也能看见）。
+            //    上一个渲染阶段常常把 depthTest 关掉且不恢复，这里不能依赖"默认是开的"。
+            RenderSystem.enableDepthTest();
+            // 半透明不写深度：光效之间可以互相叠加，但依然会被实体方块遮挡。
+            RenderSystem.depthMask(false);
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
 
             renderProceduralGlow(poseStack, baseSize, r, g, b, maxAlpha);
 
+            RenderSystem.depthMask(true);
             RenderSystem.enableCull();
             RenderSystem.disableBlend();
             poseStack.popPose();

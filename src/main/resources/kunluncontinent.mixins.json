@@ -8,6 +8,7 @@
   "mixins": [
     "MixinEntityDisplayName",
     "MixinMerchantMenu",
+    "MixinMobSkillPersist",
     "MixinMobSunBurn",
     "MixinPlayer",
     "MixinServerLevel",

@@ -84,6 +84,21 @@ public class KLivingDeathEvent {
         LivingEntity entity = event.getEntity();
         if (entity == null || entity.level().isClientSide) return;
 
+        // 彩蛋神位：敌对生物加信仰，和平生物扣信仰
+        if (entity.getKillCredit() instanceof net.minecraft.server.level.ServerPlayer killer
+                && !(entity instanceof net.minecraft.world.entity.player.Player)) {
+            if (entity instanceof net.minecraft.world.entity.monster.Enemy) {
+                com.TovidY.kunluncontinent.godclass.egg.EggGodPath.onEnemyKilled(killer, entity);
+            } else {
+                com.TovidY.kunluncontinent.godclass.egg.EggGodPath.onPeacefulKilled(killer, entity);
+            }
+        }
+
+        // 彩蛋神位：走自创路的玩家死亡扣经验
+        if (entity instanceof net.minecraft.server.level.ServerPlayer deadPlayer) {
+            com.TovidY.kunluncontinent.godclass.egg.EggGodPath.onPlayerDeath(deadPlayer);
+        }
+
         // 塔词条【殉爆】必须先于「层数推进」结算：死亡瞬间的余波属于这一层
         detonateOnDeath(entity);
 
@@ -109,7 +124,14 @@ public class KLivingDeathEvent {
 
             CoinDropHandler.tryDropCoins(entity, cap.getNianxian(),player);
 
-            NeidanDropHandler.tryDropNeidan(entity, cap, player);
+            // 带词条的世界生物：内丹品质权重上移（1.5 倍）
+            // ⚠️ 数量加成暂时没做：tryDropNeidanBoosted 只有 (chance, qualityMul) 两个倍率参数，
+            //    内部没有「额外数量」通道，要加得改 NeidanDropHandler 的 doDrop 逻辑。
+            if (com.TovidY.kunluncontinent.tower.skill.WorldMobSkills.hasSkills(entity)) {
+                NeidanDropHandler.tryDropNeidanBoosted(entity, cap, player, 0.20D, 1.5F);
+            } else {
+                NeidanDropHandler.tryDropNeidan(entity, cap, player);
+            }
             handleExperience(player, cap);
 
             // ⭐ 特殊生物（娱乐 / 剧情魂环）：统一查 special 包注册表。
@@ -125,7 +147,10 @@ public class KLivingDeathEvent {
 
             // 魂骨：特殊生物可声明「必定不掉」，连骰子都不掷
             if (special == null || !special.neverDropSoulBone()) {
-                handleHunguDrop(entity, cap.getNianxian(), player);
+                // 带词条的世界生物：魂骨掉率 +1 个百分点（绝对加成，和塔内奖励同一个 bonusChance 通道）
+                double skillBonus = com.TovidY.kunluncontinent.tower.skill.WorldMobSkills
+                        .hasSkills(entity) ? 0.01D : 0.0D;
+                handleHunguDrop(entity, cap.getNianxian(), player, skillBonus);
             }
 
             // ⭐ 声明式掉落表（返气草种子 / 深海精华 / 你以后加的一切）
@@ -576,6 +601,11 @@ public class KLivingDeathEvent {
         player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
 
             if (cap.getGodName() != null && !cap.getGodName().isEmpty()) {
+                return;
+            }
+
+            // 彩蛋神位：选了「我独自成神」的玩家不能通过杀生物获得神位
+            if (cap.getEggGodChoice() == com.TovidY.kunluncontinent.godclass.egg.EggGodPath.CHOICE_SELF) {
                 return;
             }
 

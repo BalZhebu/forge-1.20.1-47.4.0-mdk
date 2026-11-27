@@ -174,6 +174,18 @@ public class ModArmorBaseItem extends ArmorItem {
      * <p>前 {@code threshold} 点磨损照常扣；超出部分按平方根增长。
      * 这样既保留"高级甲能吃更大伤害不爆"的意图，又保证<b>磨损随伤害单调不减</b>。</p>
      */
+    /**
+     * <b>单次受击的耐久损耗硬上限</b>。
+     *
+     * <p>原版是「伤害 / 4 每件护甲」，本模组的伤害体系后期能到几千上万，
+     * 于是单次挨打能掉几百点耐久（一件甲四刀就爆）。任何线性/阈值方案都会被伤害通胀追上，
+     * 只有硬上限是长期可维护的。</p>
+     *
+     * <p>参考：原版钻石甲挨 20 点伤害只掉 5 点（20/4）。这里给 20 的余量，
+     * 正常战斗完全不受影响，只有「一刀上千」的极端情况才会被这层截断。</p>
+     */
+    private static final int MAX_DAMAGE_PER_HIT = 20;
+
     @Override
     public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
         if (amount <= 0) return 0;
@@ -188,7 +200,7 @@ public class ModArmorBaseItem extends ArmorItem {
         if (amount > threshold) {
             finalAmount = threshold + (int) Math.sqrt(amount - threshold);
         }
-        return Math.min(Math.min(remainingDurability, finalAmount), 200);
+        return Math.min(Math.min(remainingDurability, finalAmount), MAX_DAMAGE_PER_HIT);
     }
 
     @Override

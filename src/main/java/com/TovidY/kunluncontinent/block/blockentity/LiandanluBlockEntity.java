@@ -56,6 +56,38 @@ public class LiandanluBlockEntity extends BlockEntity implements MenuProvider {
     private int progress = 0;
     private int maxProgress = 200;
 
+    /**
+     * 是否正在炼制 —— 供方块做火焰/音效表现。
+     *
+     * <p>{@code progress > 0} 就代表这一炉已经开火：材料、能量、输出槽都通过校验后
+     * tick 才会自增进度，任何一项不满足都会被清零（见 tick 里的提前 return）。</p>
+     */
+    public boolean isWorking() {
+        return this.progress > 0;
+    }
+
+    /**
+     * 切换 LIT 方块状态（只在下半格上，上半格是纯逻辑占位）。
+     *
+     * <p>为什么不用 {@code setChanged()} + {@code sendBlockUpdated}：那不会把 BE 数据发给客户端，
+     * 而方块状态会被原生同步 —— 火焰/音效只需要一个"在烧"的信号，用状态最省事。</p>
+     */
+    private void syncLit(boolean lit) {
+        Level lv = this.getLevel();
+        if (lv == null || lv.isClientSide) {
+            return;
+        }
+        BlockState cur = lv.getBlockState(this.worldPosition);
+        if (!cur.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)) {
+            return;
+        }
+        if (cur.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) == lit) {
+            return;
+        }
+        lv.setBlock(this.worldPosition, cur.setValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT, lit), 3);
+    }
+
     // ==================================================================================
     //  【手动炼丹 · 小游戏状态】全部由服务端持有，客户端只读 ContainerData 渲染
     // ==================================================================================
@@ -279,6 +311,7 @@ public class LiandanluBlockEntity extends BlockEntity implements MenuProvider {
 
         if (recipeOptional.isEmpty()) {
             entity.progress = 0;
+            entity.syncLit(false);
             return;
         }
 
@@ -290,15 +323,19 @@ public class LiandanluBlockEntity extends BlockEntity implements MenuProvider {
                 || !canInsertResult(entity.itemHandler)) {
             // 材料/能量/输出任一不满足 → 进度清零，避免「攒了一半进度换材料」的白嫖
             entity.progress = 0;
+            entity.syncLit(false);
             return;
         }
 
         entity.maxProgress = entity.getAdjustedCookingTime(recipe);
         entity.progress++;
+        // 开火：把 LIT 打开，客户端据此出火焰/音效（方块状态是原生同步的）
+        entity.syncLit(true);
 
         if (entity.progress >= entity.maxProgress) {
             executeCraft(entity, recipe, bottle, bottleStack);
             entity.progress = 0;
+            entity.syncLit(false);
         }
     }
 

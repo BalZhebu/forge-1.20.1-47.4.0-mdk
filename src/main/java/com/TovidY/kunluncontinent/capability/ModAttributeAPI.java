@@ -41,7 +41,28 @@ public class ModAttributeAPI {
      * <p>非玩家实体（怪物）原样返回，怪物的加点表不存在。</p>
      */
     private static float withPoints(Entity entity, String key, float nakedValue) {
-        return AttributePointSpec.applyBonusByKey(key, nakedValue, entity);
+        float value = AttributePointSpec.applyBonusByKey(key, nakedValue, entity);
+        // 自创神位：全属性 ×1.8，作用范围是「基础值 + 加点」，不含魂骨/护甲/药水
+        if (entity instanceof net.minecraft.world.entity.player.Player p) {
+            value *= eggGodScale(p);
+        }
+        return value;
+    }
+
+    /**
+     * 自创神位的属性倍率。
+     *
+     * <p>只在「基础 + 加点」和「魂环加成」两处相乘 —— 魂骨、护甲、药水、永久加成
+     * 都<b>不</b>受这 1.8 影响（用户明确要求只要基础+魂环）。</p>
+     *
+     * <p>判断依据是「已封神 + 神位 id 是 custom」，所以走九考的正常神位不会吃到这个倍率。</p>
+     */
+    private static float eggGodScale(net.minecraft.world.entity.player.Player player) {
+        return player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY)
+                .map(cap -> cap.isGod()
+                        && com.TovidY.kunluncontinent.godclass.egg.EggGodPath.CUSTOM_GOD_ID
+                                .equals(cap.getGodName()) ? 1.8f : 1f)
+                .orElse(1f);
     }
 
     /**
@@ -182,7 +203,7 @@ public class ModAttributeAPI {
             value += withPoints(entity, "maxshengming", player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY)
                     .map(PlayerAttributeCapability::getMaxshengming).orElse(0f));
 
-            value += getWuhunBonus(player, MobAttributeCapability::getMaxshengming);
+            value += (getWuhunBonus(player, MobAttributeCapability::getMaxshengming) * eggGodScale(player));
 
             value += getBoneBonus(player, "maxshengming");
             value += getPermanentBonus(player, "maxshengming");
@@ -236,7 +257,7 @@ public class ModAttributeAPI {
             baseGongji += mainHandSwordAttr(player, "gongji");
             value += withPoints(entity, "gongji", baseGongji);
 
-            value += getWuhunBonus(player, MobAttributeCapability::getGongji);
+            value += (getWuhunBonus(player, MobAttributeCapability::getGongji) * eggGodScale(player));
             value += getBoneBonus(player, "gongji");
             value += getPermanentBonus(player, "gongji");
         }
@@ -271,7 +292,7 @@ public class ModAttributeAPI {
                     .map(PlayerAttributeCapability::getFangyu)
                     .orElse(0f));
 
-            baseFangyu += getWuhunBonus(player, MobAttributeCapability::getFangyu);
+            baseFangyu += (getWuhunBonus(player, MobAttributeCapability::getFangyu) * eggGodScale(player));
             baseFangyu += getBoneBonus(player, "fangyu");
             baseFangyu += getPermanentBonus(player, "fangyu");
 
@@ -349,6 +370,8 @@ public class ModAttributeAPI {
                     .map(PlayerAttributeCapability::getShengmingHuifu).orElse(0f));
             value += getBoneBonus(player, "shengminghuifu");
             value += getPermanentBonus(player, "shengminghuifu");
+            // 魂环加成：之前只补了生命/攻击/防御，其余属性漏了 —— 面板显示有、实际不生效
+            value += (getWuhunBonus(player, MobAttributeCapability::getShengminghuifu) * eggGodScale(player));
         }
 
         if(entity instanceof LivingEntity livingEntity){
@@ -462,6 +485,8 @@ public class ModAttributeAPI {
                     .map(PlayerAttributeCapability::getMingzhong).orElse(0f));
             value += getBoneBonus(player, "mingzhong");
             value += getPermanentBonus(player, "mingzhong");
+            // 魂环加成：之前只补了生命/攻击/防御，其余属性漏了 —— 面板显示有、实际不生效
+            value += (getWuhunBonus(player, MobAttributeCapability::getMingzhong) * eggGodScale(player));
         }
         if (entity instanceof Mob mob) {
             value += mob.getCapability(MobAttributeCapabilityProvider.CAPABILITY)
@@ -492,6 +517,8 @@ public class ModAttributeAPI {
             value += withPoints(entity, "baojilv", baseBaojilv);
             value += getBoneBonus(player, "baojilv");
             value += getPermanentBonus(player, "baojilv");
+            // 魂环加成：之前只补了生命/攻击/防御，其余属性漏了 —— 面板显示有、实际不生效
+            value += (getWuhunBonus(player, MobAttributeCapability::getBaojilv) * eggGodScale(player));
         }
         if (entity instanceof Mob mob) {
             value += mob.getCapability(MobAttributeCapabilityProvider.CAPABILITY)
@@ -522,6 +549,8 @@ public class ModAttributeAPI {
             value += withPoints(entity, "baojishanghai", baseBaojishanghai);
             value += getBoneBonus(player, "baojishanghai");
             value += getPermanentBonus(player, "baojishanghai");
+            // 魂环加成：之前只补了生命/攻击/防御，其余属性漏了 —— 面板显示有、实际不生效
+            value += (getWuhunBonus(player, MobAttributeCapability::getBaojishanghai) * eggGodScale(player));
         }
         if (entity instanceof Mob mob) {
             value += mob.getCapability(MobAttributeCapabilityProvider.CAPABILITY)
@@ -552,6 +581,8 @@ public class ModAttributeAPI {
             value += withPoints(entity, "xixue", baseXixue);
             value += getBoneBonus(player, "xixue");
             value += getPermanentBonus(player, "xixue");
+            // 魂环加成：之前只补了生命/攻击/防御，其余属性漏了 —— 面板显示有、实际不生效
+            value += (getWuhunBonus(player, MobAttributeCapability::getXixue) * eggGodScale(player));
         }
         if (entity instanceof Mob mob) {
             value += mob.getCapability(MobAttributeCapabilityProvider.CAPABILITY)
@@ -582,6 +613,8 @@ public class ModAttributeAPI {
             value += withPoints(entity, "wuchuan", baseWuchuan);
             value += getBoneBonus(player, "wuchuan");
             value += getPermanentBonus(player, "wuchuan");
+            // 魂环加成：之前只补了生命/攻击/防御，其余属性漏了 —— 面板显示有、实际不生效
+            value += (getWuhunBonus(player, MobAttributeCapability::getWuchuan) * eggGodScale(player));
         }
         if (entity instanceof Mob mob) {
             value += mob.getCapability(MobAttributeCapabilityProvider.CAPABILITY)
@@ -610,6 +643,8 @@ public class ModAttributeAPI {
                     .map(PlayerAttributeCapability::getShanbi).orElse(0f));
             value += getBoneBonus(player, "shanbi");
             value += getPermanentBonus(player, "shanbi");
+            // 魂环加成：之前只补了生命/攻击/防御，其余属性漏了 —— 面板显示有、实际不生效
+            value += (getWuhunBonus(player, MobAttributeCapability::getShanbi) * eggGodScale(player));
         }
         if (entity instanceof Mob mob) {
             value += mob.getCapability(MobAttributeCapabilityProvider.CAPABILITY)
@@ -638,6 +673,8 @@ public class ModAttributeAPI {
                     .map(PlayerAttributeCapability::getKangbao).orElse(0f));
             value += getBoneBonus(player, "kangbao");
             value += getPermanentBonus(player, "kangbao");
+            // 魂环加成：之前只补了生命/攻击/防御，其余属性漏了 —— 面板显示有、实际不生效
+            value += (getWuhunBonus(player, MobAttributeCapability::getKangbao) * eggGodScale(player));
         }
         if (entity instanceof Mob mob) {
             value += mob.getCapability(MobAttributeCapabilityProvider.CAPABILITY)

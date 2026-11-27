@@ -47,6 +47,9 @@ public class ModItemModelsProvider extends ItemModelProvider {
         basicItem(ModItems.RED_SPIDER_LILY_POTION.get());
         basicItem(ModItems.STRONG_POTION.get());
 
+        //未知物品
+        basicItem(ModItems.UNKNOWN_ITEM.get());
+
         //打火石类似
         for (RegistryObject<Item> itemRegistry : ModItems.PUTONGITEM){
             basicItem(itemRegistry.get());

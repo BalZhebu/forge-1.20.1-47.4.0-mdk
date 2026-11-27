@@ -105,6 +105,10 @@ public class HunlingAltarBlockEntity extends BlockEntity {
     /** 产物是生物：结束时先进一段「蓄势」前摇，再生成。 */
     private boolean ritualSpawn;
     private int ritualPrespawn;
+    /** 前摇总时长（用于算演出进度）。 */
+    private int ritualPrespawnTotal;
+    /** 召唤特效 id（决定前摇期间播哪套演出）。 */
+    private String ritualSpawnEffect;
 
     /** 蓄势前摇时长（tick）。不占用配方的持续时间。 */
     public static final int SPAWN_PRESPAWN_TICKS = 20;
@@ -200,7 +204,11 @@ public class HunlingAltarBlockEntity extends BlockEntity {
         this.ritualIngredients = new ArrayList<>(recipe.getRitualIngredients());
 
         this.ritualSpawn = recipe instanceof HunlingSpawnRitualRecipe;
-        this.ritualPrespawn = this.ritualSpawn ? SPAWN_PRESPAWN_TICKS : 0;
+        this.ritualPrespawnTotal = this.ritualSpawn ? ((HunlingSpawnRitualRecipe) recipe).getPrespawnTicks() : 0;
+        this.ritualPrespawn = this.ritualPrespawnTotal;
+        this.ritualSpawnEffect = recipe instanceof HunlingSpawnRitualRecipe spawnRecipe
+                ? spawnRecipe.getSpawnEffect()
+                : null;
 
         // 客户端要靠这个把物品越转越快（见 HunlingAltarRenderer）
         this.ritualEndTick = level.getGameTime() + recipe.getDurationTicks();
@@ -301,9 +309,8 @@ public class HunlingAltarBlockEntity extends BlockEntity {
         // ── ⑤ 完成：召唤生物版先进一段蓄势，再真正生成
         if (be.ritualElapsed >= be.ritualDuration) {
             if (be.ritualPrespawn > 0) {
-                if (be.ritualPrespawn == SPAWN_PRESPAWN_TICKS) {
-                    be.playSpawnCharge(serverLevel);
-                }
+                // 每 tick 都要调：演出要按 elapsed 推进（法阵逐层点亮、气旋收缩、末段闪光）
+                be.tickPrespawnFx(serverLevel, player);
                 be.ritualPrespawn--;
                 if (be.ritualPrespawn <= 0) {
                     be.finishRitual(serverLevel, player);
@@ -501,29 +508,33 @@ public class HunlingAltarBlockEntity extends BlockEntity {
 
     /** 成功：先闪一道光，然后按配方类型落地（物品 → 台面上；生物 → 台子正上方）。 */
     private void finishRitual(ServerLevel level, ServerPlayer player) {
-        Vec3 center = Vec3.atCenterOf(worldPosition).add(0.0D, 0.95D, 0.0D);
+        HunlingRitual recipe = this.ritualRecipe;
+        boolean spawnRecipe = recipe instanceof HunlingSpawnRitualRecipe;
 
-        // 完成光效：走现有着色器体系（skill_burst，屏幕对齐的金色光爆，8 tick ≈ 0.4 秒）
-        // ⚠️ ownerEntityId 传 -1（SkillFieldSender.send 内部就是这么发的），
-        //    锚点钉在汇灵台上，不会跟着玩家跑。
-        SkillFieldSender.send(player, SkillEffectStyles.BURST_LIETIAN,
-                center.x, center.y, center.z, 1.25f, 8);
+        // 物品版才有「金色光爆 + 收束粒子」这套收尾；
+        // 召唤版的收尾已经由 tickIceEmpressSummon 的冰蓝光柱 + 冰蓝爆点负责，
+        // 再叠一层金色会直接撞色，显得脏。
+        if (!spawnRecipe) {
+            Vec3 center = Vec3.atCenterOf(worldPosition).add(0.0D, 0.95D, 0.0D);
 
-        // 光爆之外再补一圈向内收束的粒子，把「东西被吸成成品」这件事说清楚
-        ParticleFx fx = ParticleFx.of(level, player);
-        if (fx != null) {
-            fx.budget(120);
-            fx.burst(ParticleTypes.END_ROD, center, 18, 0.35D, false);
-            fx.bloom(ParticleTypes.ENCHANT, center, 10, 0.35D, 0.0D);
+            // 走现有着色器体系（skill_burst，屏幕对齐的金色光爆，8 tick ≈ 0.4 秒）
+            // ⚠️ ownerEntityId 传 -1（SkillFieldSender.send 内部就是这么发的），
+            //    锚点钉在汇灵台上，不会跟着玩家跑。
+            SkillFieldSender.send(player, SkillEffectStyles.BURST_LIETIAN,
+                    center.x, center.y, center.z, 1.25f, 8);
+
+            ParticleFx fx = ParticleFx.of(level, player);
+            if (fx != null) {
+                fx.budget(120);
+                fx.burst(ParticleTypes.END_ROD, center, 18, 0.35D, false);
+                fx.bloom(ParticleTypes.ENCHANT, center, 10, 0.35D, 0.0D);
+            }
         }
 
-        HunlingRitual recipe = this.ritualRecipe;
-        boolean spawned = recipe instanceof HunlingSpawnRitualRecipe spawnRecipe
-                && spawnMob(level, spawnRecipe);
+        boolean spawned = spawnRecipe && spawnMob(level, (HunlingSpawnRitualRecipe) recipe);
 
         if (spawned) {
             // ⚠️ 召唤成功也要清台面 —— 必需品是被仪式「烧掉」的，不是留着的。
-            //    之前只写了下面那个 else-if，导致召完生物后绿宝石还稳稳躺在台上。
             setStored(ItemStack.EMPTY);
         } else if (recipe instanceof HunlingRitualRecipe itemRecipe) {
             setStored(itemRecipe.getResult().copy());
@@ -557,19 +568,127 @@ public class HunlingAltarBlockEntity extends BlockEntity {
 
         Vec3 at = Vec3.atBottomCenterOf(worldPosition.above());
         mob.moveTo(at.x, at.y, at.z, level.random.nextFloat() * 360.0F, 0.0F);
-        mob.getCapability(MobAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
-            cap.initNianxian(recipe.getNianxian());
-            float maxHealth = cap.getMaxshengming();
-            var healthAttr = mob.getAttribute(Attributes.MAX_HEALTH);
-            if (healthAttr != null) {
-                healthAttr.setBaseValue(maxHealth);
-                mob.setHealth(maxHealth);
-            }
-        });
+        // 配方指定了年限才套用年限体系；没指定就让它按自身默认属性出来
+        // （雪帝这类生物的年限范围内置在项目里，配方不该覆盖）
+        if (recipe.getNianxian() > 0L) {
+            mob.getCapability(MobAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
+                cap.initNianxian(recipe.getNianxian());
+                float maxHealth = cap.getMaxshengming();
+                var healthAttr = mob.getAttribute(Attributes.MAX_HEALTH);
+                if (healthAttr != null) {
+                    healthAttr.setBaseValue(maxHealth);
+                    mob.setHealth(maxHealth);
+                }
+            });
+        }
 
         level.addFreshEntity(mob);
         SynsAPI.synsEntityAttribute(mob);
         return true;
+    }
+
+    /** 冰蓝色的尘埃粒子（雪帝演出的聚气用）。 */
+    private static final ParticleOptions ICE_PARTICLE =
+            new DustParticleOptions(new Vector3f(0.55f, 0.85f, 1.0f), 0.65f);
+
+    /** 雪帝召唤特效的标识（配方里 {@code spawn_effect} 写这个就切到那套演出）。 */
+    public static final String EFFECT_ICE_EMPRESS = "ice_empress";
+
+    /**
+     * 前摇期间每 tick 调一次，按 {@code spawn_effect} 分发演出。
+     *
+     * @param elapsed 已经过去的前摇 tick（0 开始）
+     */
+    private void tickPrespawnFx(ServerLevel level, ServerPlayer player) {
+        int total = Math.max(1, this.ritualPrespawnTotal);
+        int elapsed = total - this.ritualPrespawn;
+
+        if (EFFECT_ICE_EMPRESS.equals(this.ritualSpawnEffect)) {
+            tickIceEmpressSummon(level, player, elapsed, total);
+        } else if (elapsed == 0) {
+            playSpawnCharge(level);
+        }
+    }
+
+    /**
+     * 雪帝召唤演出：<b>法阵从台面上方一层层叠起来 → 冰蓝气旋聚集 → 天上落一道光</b>。
+     *
+     * <h3>为什么法阵要往上叠、不是贴着台面</h3>
+     * <p>参考了海底祭坛那套（{@code UnderwaterAltarTile}）：它的法阵是<b>从祭坛顶面往上叠三层塔</b>
+     * （高度 1.5 / 3.2 / 5.2 ...）。贴着台面画会出两个问题：</p>
+     * <ul>
+     *   <li>法阵是水平面，y 落在方块碰撞箱里（汇灵台占 y ~ y+0.625）会被深度测试整片剔掉；</li>
+     *   <li>就算抬到 0.7，三层挤在 0.7~1.45 也会糊成一坨，看不出「堆叠」。</li>
+     * </ul>
+     * <p>所以这里从台面顶（约 y+0.65）再往上 1.2 / 2.6 / 4.0，半径往下递减（5.0 → 3.2 → 1.8），
+     * 视觉上是一个倒扣的漏斗塔。</p>
+     *
+     * <h3>逐层点亮</h3>
+     * <p>0 / 25 / 50 tick 各点亮一层，每层持续到前摇结束 —— 比三层同时出现更有"一级一级搭起来"的感觉。</p>
+     *
+     * <h3>发包用 broadcast</h3>
+     * <p>方块事件没有「施法者实体」可以挂 tracking，和海底祭坛一样走
+     * {@link SkillFieldSender#broadcast}，按 128 格半径发给所有能看到的人。</p>
+     */
+    private void tickIceEmpressSummon(ServerLevel level, ServerPlayer player, int elapsed, int total) {
+        Vec3 base = Vec3.atBottomCenterOf(worldPosition);
+        double cx = base.x;
+        double cz = base.z;
+        // 汇灵台顶面 ≈ y + 0.65；法阵从这之上开始叠
+        double topY = base.y + 0.65D;
+
+        // ① 法阵：贴地大阵 + 空中三层，逐层点亮
+        if (elapsed == 0) {
+            // 贴地大阵：半径 7，围着台子铺开。台子中心那块会被方块挡掉，
+            // 看起来正好是「祭坛坐在阵上」，而不是一圈飘着的圆。
+            SkillFieldSender.broadcast(level, SkillEffectStyles.SIGIL_DEEPSEA_ALTAR,
+                    cx, base.y + 0.02D, cz, 7.0f, total);
+
+            // 空中外阵：24 边 + 12 芒 + 三重冲击环，全场最密的一层
+            SkillFieldSender.broadcast(level, SkillEffectStyles.SIGIL_DEEPSEA_ALTAR,
+                    cx, topY + 1.2D, cz, 5.0f, total);
+
+            level.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE,
+                    SoundSource.BLOCKS, 1.2f, 0.6f);
+        } else if (elapsed == 25) {
+            // 中阵：20 边 + 5 芒 + 三道爪痕（原来是六边，太素了）
+            SkillFieldSender.broadcast(level, SkillEffectStyles.SIGIL_DEEPSEA_RUNE,
+                    cx, topY + 2.6D, cz, 3.2f, total - 25);
+        } else if (elapsed == 50) {
+            SkillFieldSender.broadcast(level, SkillEffectStyles.SIGIL_DEEPSEA_SEAL,
+                    cx, topY + 4.0D, cz, 1.8f, total - 50);
+        }
+
+        // ② 聚集：稀疏的冰蓝尘旋向上收（不再铺整圈，太糊）
+        if (elapsed % 4 == 0 && elapsed > 0) {
+            ParticleFx fx = ParticleFx.of(level, player);
+            if (fx != null) {
+                double progress = (double) elapsed / total;
+                fx.budget(70);
+                fx.spiral(ICE_PARTICLE, base.add(0.0D, 0.70D, 0.0D), ParticleFx.Axis.Y,
+                        3.6D * (1.0D - progress) + 0.3D, 0.15D, 4.2D, 2.0D,
+                        elapsed * 0.12D, 10, 0.03D);
+                fx.bloom(ParticleTypes.END_ROD,
+                        base.add(0.0D, topY - base.y + 1.2D, 0.0D), 1, 0.12D, 0.01D);
+            }
+        }
+
+        // ③ 光柱：生成前 10 tick（0.5 秒）落下，持续 20 tick ——
+        //    这样它一直亮到生物出现之后，收尾那 0.5 秒有余韵，不会「光没了才出人」。
+        if (elapsed == total - 10) {
+            SkillFieldSender.broadcast(level, SkillEffectStyles.BEAM_DEEPSEA_HEAVEN,
+                    cx, topY + 4.0D, cz, 1.0f, 20);
+            level.playSound(null, worldPosition, SoundEvents.GLASS_BREAK,
+                    SoundSource.BLOCKS, 1.4f, 0.5f);
+        }
+
+        // ④ 冰蓝爆点：生成前最后一 tick，正好和雪帝出现同一帧
+        if (elapsed == total - 1) {
+            SkillFieldSender.broadcast(level, SkillEffectStyles.BURST_ICE_SUMMON,
+                    cx, topY + 1.6D, cz, 3.0f, 15);
+            level.playSound(null, worldPosition, SoundEvents.BEACON_POWER_SELECT,
+                    SoundSource.BLOCKS, 1.0f, 0.7f);
+        }
     }
 
     /**
@@ -629,6 +748,8 @@ public class HunlingAltarBlockEntity extends BlockEntity {
         this.ritualRecipe = null;
         this.ritualSpawn = false;
         this.ritualPrespawn = 0;
+        this.ritualPrespawnTotal = 0;
+        this.ritualSpawnEffect = null;
         this.ritualEndTick = 0L;
         this.ritualIngredients = new ArrayList<>();
 

@@ -276,4 +276,16 @@ public final class SkillEffectStyles {
     public static final int SIGIL_DEEPSEA_HEXA = 76;
     /** 法阵塔·塔顶封印（十二边 + 三芒 + 爪痕）。 */
     public static final int SIGIL_DEEPSEA_SEAL = 77;
+
+    // =====================================================================
+    //  汇灵台召唤：雪帝（三层堆叠法阵复用上面深海那套冰蓝预设，只多一个爆点）
+    // =====================================================================
+
+    /**
+     * 雪帝召唤完成瞬间的冰蓝爆点。锚点钉在汇灵台上（ownerEntityId = -1）。
+     *
+     * <p>三层的法阵直接复用 {@code SIGIL_DEEPSEA_*}：
+     * 外阵 ALTAR(68) / 中阵 HEXA(76) / 内阵 SEAL(77)，颜色本来就是冰蓝到近白。</p>
+     */
+    public static final int BURST_ICE_SUMMON = 78;
 }

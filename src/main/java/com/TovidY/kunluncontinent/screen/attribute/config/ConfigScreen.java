@@ -172,7 +172,9 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
                     new ConfigItemData("屏幕UI显示", 6),
                     new ConfigItemData("屏幕UI位置", 7),
                     new ConfigItemData("聚灵物品渲染", 8),
-                    new ConfigItemData("NPC交易品级", 9),
+                    new ConfigItemData("交易列表倒序", 9),
+                    new ConfigItemData("称号显示", 20),
+                    new ConfigItemData("满级提示", 21),
                     new ConfigItemData("粒子特效优化", 10),
                     new ConfigItemData("NPC魂环显示", 11),
                     new ConfigItemData("第一人称魂环", 12),
@@ -453,7 +455,13 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
     private Component getToggleMsg(String name, int index, PlayerAttributeCapability cap) {
         boolean isOpen = cap.isConfigOpen(index);
         if (index == 9) {
-            return Component.literal("§6" + name + ": " + (isOpen ? "§b样式 B" : "§a样式 A"));
+            return Component.literal("§6" + name + ": " + (isOpen ? "§b金→铜" : "§a铜→金"));
+        }
+        if (index == 20) {
+            return Component.literal("§6" + name + ": " + (isOpen ? "§a显示" : "§7隐藏"));
+        }
+        if (index == 21) {
+            return Component.literal("§6" + name + ": " + (isOpen ? "§a开启" : "§7关闭"));
         }
         // index 13 的开关语义是反的（开启 = 粒子、关闭 = 着色器），
         // 直接标当前生效的是哪一套，比写"开启/关闭"清楚得多。
@@ -486,6 +494,18 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
 
     private static List<Component> getToggleTooltip(int index, boolean isOpen) {
         return switch (index) {
+            case 21 -> List.of(
+                    Component.literal("满级提示").withStyle(ChatFormatting.GOLD),
+                    Component.literal("99 级经验溢出时是否提示「请封神后再突破」").withStyle(ChatFormatting.GRAY),
+                    Component.literal(""),
+                    Component.literal("选「我独自成神」的玩家会自动静默")
+                            .withStyle(ChatFormatting.DARK_GRAY));
+            case 20 -> List.of(
+                    Component.literal("称号显示").withStyle(ChatFormatting.GOLD),
+                    Component.literal("在聊天里给玩家名加上修为称号前缀").withStyle(ChatFormatting.GRAY),
+                    Component.literal(""),
+                    Component.literal("⚠ 本功能未能完成，可能存在 BUG，请谨慎开启")
+                            .withStyle(ChatFormatting.RED));
             case 1 -> List.of(
                     Component.literal("生物魂环显示").withStyle(ChatFormatting.GOLD),
                     Component.literal(isOpen ? "§a[开启] §f渲染周围生物脚下的魂环" : "§c[关闭] §f隐藏周围生物脚下的魂环")

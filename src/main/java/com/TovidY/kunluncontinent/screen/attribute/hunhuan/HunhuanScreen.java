@@ -2,7 +2,9 @@ package com.TovidY.kunluncontinent.screen.attribute.hunhuan;
 
 import com.TovidY.kunluncontinent.screen.KunlunContainerScreen;
 import com.TovidY.kunluncontinent.KlMain;
+import com.TovidY.kunluncontinent.capability.mobattributes.MobAttributeCapability;
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapability;
+import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapabilityProvider;
 import com.TovidY.kunluncontinent.screen.KunlunGuiHelper;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -10,14 +12,17 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.ArrayList;
 import java.util.List;
 import com.TovidY.kunluncontinent.screen.attribute.AttributeTabBar;
 import com.TovidY.kunluncontinent.screen.attribute.AttributeTabs;
+import net.minecraft.world.item.ItemStack;
 
 public class HunhuanScreen extends KunlunContainerScreen<HunhuanMenu> implements AttributeTabBar.Host {
     private static final ResourceLocation HUNHUAN_ICON = new ResourceLocation(KlMain.MOD_ID, "textures/picture/particletext.png");
@@ -26,6 +31,18 @@ public class HunhuanScreen extends KunlunContainerScreen<HunhuanMenu> implements
     private static final int HUNHUAN_PER_PAGE = 10;
     private int selectedWuhunIndex = 0; // 当前界面选中的武魂索引
     private int currentHunhuanPage = 0;  // 当前魂环列表的页码
+
+    /** 当前鼠标悬停的魂环所对应的魂技（没有悬停 / 该环无魂技时为 null）。 */
+    private BaseSkillItem hoveredSkill;
+    private long hoveredSkillNianxian;
+
+    /** 当前悬停的魂环本身（属性视图用；它自己就是一份 PlayerAttributeCapability）。 */
+    private MobAttributeCapability hoveredRing;
+    private int hoveredRingIndex;
+
+    /** 悬停提示的显示模式：false = 魂技，true = 该环提供的属性。 */
+    private boolean showAttributes;
+    private KunlunGuiHelper.HandDrawnButton viewToggleBtn;
     private int totalHunhuanCount = 0;
 
     // 交互按钮
@@ -64,6 +81,21 @@ public class HunhuanScreen extends KunlunContainerScreen<HunhuanMenu> implements
                 }
             });
         }
+
+        // 悬停提示的模式切换（右上角）：魂技 <-> 属性
+        this.viewToggleBtn = this.addRenderableWidget(new KunlunGuiHelper.HandDrawnButton(
+                this.font,
+                this.leftPos + this.imageWidth - 70, this.topPos + 6,
+                62, 18,
+                Component.literal("§b魂技"),
+                b -> {
+                    this.showAttributes = !this.showAttributes;
+                    b.setMessage(Component.literal(this.showAttributes ? "§a属性" : "§b魂技"));
+                },
+                () -> List.of(
+                        Component.literal("§6悬停提示内容"),
+                        Component.literal("§7魂技：显示该环魂技的说明"),
+                        Component.literal("§7属性：显示该环提供的属性加成"))));
 
         // 2. 武魂标题两侧翻页按钮（顶部）
         int titleCenterY = this.topPos + 12;
@@ -124,7 +156,9 @@ public class HunhuanScreen extends KunlunContainerScreen<HunhuanMenu> implements
             });
         }
 
+        // 原版 tooltip（背包槽等）照旧，再叠加魂环的技能说明
         this.renderTooltip(guiGraphics, mouseX, mouseY);
+        this.drawHunhuanSkillInfo(guiGraphics, mouseX, mouseY);
     }
 
     @Override
@@ -158,7 +192,8 @@ public class HunhuanScreen extends KunlunContainerScreen<HunhuanMenu> implements
 
             // 3. 渲染魂环展示主体
             if (activeWuhunName != null) {
-                renderHunhuan(gui, capability, activeWuhunName, this.leftPos, this.topPos, partialTicks);
+                renderHunhuan(gui, capability, activeWuhunName, this.leftPos, this.topPos,
+                        partialTicks, mouseX, mouseY);
             } else {
                 totalHunhuanCount = 0;
             }
@@ -173,11 +208,121 @@ public class HunhuanScreen extends KunlunContainerScreen<HunhuanMenu> implements
         });
     }
 
-    private void renderHunhuan(GuiGraphics gui, PlayerAttributeCapability capability, String wuhunName, int x, int y, float partialTicks) {
+    /**
+     * 悬停魂环时显示技能说明。
+     *
+     * <p>内容和技能轮盘右侧那套一致（名称 / 瞬发或吟唱 / 动态描述 / 魂技年限 / 冷却），
+     * 读的是同一个 {@link BaseSkillItem}，不用维护第二份文案。</p>
+     *
+     * <p>描述用 {@code getDynamicDescription(costMultiplier)}，倍率由<b>该魂环年限</b>决定
+     * （{@code getCostMultiplier(nianxian)}），所以同一魂技装在万年环和百万年环上数值不同。</p>
+     *
+     * <h3>⚠️ 为什么用 {@code renderComponentTooltip} 而不是自绘面板</h3>
+     * <p>自绘面板试过两版：{@code 0xEE} 半透明会被下方的「XX年」透出来糊成一片；
+     * 改成 {@code 0xFF} 全不透明后仍然能看到下面的字 —— 说明这个阶段 {@code fill} 画的底
+     * 被后续绘制盖掉了（z 顺序不可控）。</p>
+     * <p>原版 tooltip 渲染器自带不透明底 + 描边 + 自动换行 + 屏幕边缘避让，
+     * 交给它就没有任何透明度/z 序问题，代码也短一半。</p>
+     */
+    private void drawHunhuanSkillInfo(GuiGraphics gui, int mouseX, int mouseY) {
+        // 属性视图：显示「这一枚魂环单独给多少加成」
+        if (this.showAttributes) {
+            drawHunhuanAttributeInfo(gui, mouseX, mouseY);
+            return;
+        }
+
+        BaseSkillItem skill = this.hoveredSkill;
+        if (skill == null) {
+            return;
+        }
+
+        float costMultiplier = skill.getCostMultiplier((int) this.hoveredSkillNianxian);
+        Component desc = skill.getDynamicDescription(costMultiplier);
+
+        List<Component> tips = new ArrayList<>();
+        tips.add(skill.getName(ItemStack.EMPTY).copy().withStyle(ChatFormatting.GOLD));
+
+        String typeTag = skill.getCastTime() <= 0
+                ? "[瞬发]"
+                : "[吟唱: " + (skill.getCastTime() / 20.0f) + "s]";
+        tips.add(Component.literal(typeTag).withStyle(
+                skill.getCastTime() <= 0 ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+
+        // 原版 tooltip 会按 200px 自动折行，不需要自己 split
+        tips.add(Component.literal(""));
+        tips.add(desc.copy().withStyle(ChatFormatting.GRAY));
+
+        tips.add(Component.literal(""));
+        tips.add(Component.literal("魂技年限: " + String.format("%,d", this.hoveredSkillNianxian) + " 年")
+                .withStyle(ChatFormatting.DARK_GRAY));
+
+        float cd = skill.getCooldownTicks() / 20.0f;
+        String cdText = cd == Math.round(cd) ? String.valueOf((int) cd) : String.format("%.1f", cd);
+        tips.add(Component.literal("魂技冷却: " + cdText + " 秒").withStyle(ChatFormatting.AQUA));
+
+        gui.renderComponentTooltip(this.font, tips, mouseX, mouseY);
+    }
+
+    /**
+     * 悬停魂环时显示<b>这一枚魂环</b>提供的属性。
+     *
+     * <p>能这么做是因为每个魂环在 {@code getMonsterCapabilityLists()} 里就是一份独立的
+     * {@link MobAttributeCapability}（继承自 {@code PlayerAttributeCapability}）——
+     * 属性本来就是按环分开算的，直接把它的 11 项读出来就是该环的贡献，不需要额外拆数据。</p>
+     */
+    private void drawHunhuanAttributeInfo(GuiGraphics gui, int mouseX, int mouseY) {
+        MobAttributeCapability ring = this.hoveredRing;
+        if (ring == null) {
+            return;
+        }
+
+        List<Component> tips = new ArrayList<>();
+        tips.add(Component.literal("第 " + (this.hoveredRingIndex + 1) + " 魂环 · "
+                + String.format("%,d", this.hoveredSkillNianxian) + " 年")
+                .withStyle(ChatFormatting.GOLD));
+        tips.add(Component.literal(""));
+
+        int shown = 0;
+        shown += addStat(tips, "生命", ring.getMaxshengming());
+        shown += addStat(tips, "攻击", ring.getGongji());
+        shown += addStat(tips, "防御", ring.getFangyu());
+        shown += addStat(tips, "命中", ring.getMingzhong());
+        shown += addStat(tips, "闪避", ring.getShanbi());
+        shown += addStat(tips, "暴击率", ring.getBaojilv());
+        shown += addStat(tips, "暴击伤害", ring.getBaojishanghai());
+        shown += addStat(tips, "抗暴", ring.getKangbao());
+        shown += addStat(tips, "物穿", ring.getWuchuan());
+        shown += addStat(tips, "吸血", ring.getXixue());
+        shown += addStat(tips, "回春", ring.getShengminghuifu());
+
+        if (shown == 0) {
+            tips.add(Component.literal("这枚魂环没有属性加成").withStyle(ChatFormatting.DARK_GRAY));
+        }
+
+        gui.renderComponentTooltip(this.font, tips, mouseX, mouseY);
+    }
+
+    /** 往 tooltip 里塞一行属性：值为 0 就跳过，返回是否真的加了。 */
+    private static int addStat(List<Component> tips, String name, float value) {
+        if (Math.abs(value) < 0.001f) {
+            return 0;
+        }
+        String text = Math.abs(value - Math.round(value)) < 0.001f
+                ? String.valueOf((long) value)
+                : String.format("%.1f", value);
+        tips.add(Component.literal(name + " ").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal("+" + text).withStyle(ChatFormatting.GREEN)));
+        return 1;
+    }
+
+    private void renderHunhuan(GuiGraphics gui, PlayerAttributeCapability capability, String wuhunName,
+                               int x, int y, float partialTicks, int mouseX, int mouseY) {
         var monsterMap = capability.getMonsterCapabilityLists();
         if (monsterMap == null) return;
 
         var monsterList = monsterMap.get(wuhunName);
+        hoveredSkill = null;
+        hoveredRing = null;
         if (monsterList == null || monsterList.isEmpty()) {
             totalHunhuanCount = 0;
             String emptyTip = "§7该武魂尚未吸收任何魂环";
@@ -205,6 +350,16 @@ public class HunhuanScreen extends KunlunContainerScreen<HunhuanMenu> implements
             // 计算网格中心点
             int centerX = x + startOffsetX + col * hSpacing;
             int centerY = y + startOffsetY + row * vSpacing;
+
+            // 悬停判定：18×18 的环 + 下方「XX年」那行，一起算成可点区域
+            if (Math.abs(mouseX - centerX) <= 14 && mouseY >= centerY - 12 && mouseY <= centerY + 22) {
+                BaseSkillItem[] skills = capability.getWuhunSkillsMap().get(wuhunName);
+                // 第 i 个魂环 ↔ 第 i 个魂技（和技能轮盘同一套对应关系）
+                hoveredSkill = (skills != null && i < skills.length) ? skills[i] : null;
+                hoveredSkillNianxian = nianxian;
+                hoveredRing = monsterAttr;
+                hoveredRingIndex = i;
+            }
 
             int slotSize = 18; // 若你定义的背景框是 32x32，请改为 32
             KunlunGuiHelper.renderSlotBackground(gui, centerX - slotSize / 2, centerY - slotSize / 2, false);

@@ -45,31 +45,17 @@ public class CombatEventHandler {
     /**
      * 特殊特效的<b>基础</b>触发概率（0~1）。
      *
-     * <p>⚠️ 实际触发概率 = 本值 ×玩家暴击率，见 {@link #getSpecialEffectChance}。
-     * 之所以不写死，是因为设计意图是<b>「暴击率越高，特殊特效越容易出现」</b>，
-     * 而不是「固定 10%」或「暴击后再掷一次」。</p>
+     * <p><b>固定 20%，不参与任何加成计算。</b>它不是「暴击率 × 系数」算出来的，
+     * 就是写死的一个闸门：先判定暴击，<b>暴击命中之后</b>再掷一次这个 20%，
+     * 掷中就升级成特殊伤害（撕裂/破甲/燃烧/震荡/湮灭），没掷中就是普通暴击。</p>
      *
-     * <p>原实现是 {@code RANDOM < 0.10f}（无条件固定 10%），
-     * 且与暴击判定<b>互斥</b>（触发特效时根本不看暴击）——
-     * 于是「暴击时才有机会出特效」的预期完全不成立。</p>
+     * <p>⚠️ 用户明确要求这个概率<b>不能被任何手段提升</b>（装备、天赋、魂环、神位都不行），
+     * 所以这里刻意不读任何玩家属性 —— 想调平衡只能改这个常量本身。</p>
+     *
+     * <p>旧实现是「特效概率 = 暴击率 × 0.5、且与暴击互斥」，暴击堆到 100% 时每两刀出一次特效，
+     * 而且那刀还不算暴击 —— 既吵又让暴击投入打水漂。</p>
      */
-    private static final float SPECIAL_EFFECT_BASE_CHANCE = 0.5f;
-
-    /**
-     * 根据玩家<b>实际暴击率</b>（已扣抗暴）算出特殊特效的触发概率。
-     *
-     * <p>线性映射：暴击率 0% → 0%；暴击率 50% → 25%；暴击率 100% → 50%。
-     * 也就是说堆暴击到 100% 的玩家，每两次攻击能看到一次特效。</p>
-     *
-     * <p>刻意<b>不</b>要求先判定暴击 —— 特效与暴击是两条独立的线，
-     * 只是<b>共用同一个「暴击率」作为强弱度量</b>。</p>
-     *
-     * @param finalCritRate 实际暴击率（{@code max(0, baojilv - kangbao)}，单位 %）
-     * @return 触发概率（%）
-     */
-    private static float getSpecialEffectChance(float finalCritRate) {
-        return Math.max(0f, Math.min(100f, finalCritRate)) * SPECIAL_EFFECT_BASE_CHANCE;
-    }
+    private static final float SPECIAL_EFFECT_CHANCE = 0.2f;
 
     /**
      * 防御减伤的<b>下限系数</b>（0.05 = 最多只减 95% 伤害）。
@@ -277,14 +263,13 @@ public class CombatEventHandler {
         float finalCritRate = Math.max(0, baojilv - kangbao);
         boolean critHit = (RANDOM.nextFloat() * 100) < finalCritRate;
 
+        // 特殊伤害：只有「暴击命中」之后才有机会升级，固定 20%（不读任何属性）
         Float specialDamage = null;
-        float effectChance = getSpecialEffectChance(finalCritRate);
-        if (RANDOM.nextFloat() * 100.0f < effectChance) {
+        if (critHit && RANDOM.nextFloat() < SPECIAL_EFFECT_CHANCE) {
             specialDamage = triggerSpecialEffects(attacker, target, baseDamage);
         }
-        boolean effectTriggered = specialDamage != null;
 
-        if (effectTriggered) {
+        if (specialDamage != null) {
             finalDamage = specialDamage;
         } else if (critHit) {
             isCrit = true;
@@ -329,7 +314,7 @@ public class CombatEventHandler {
                 DamageIndicatorRenderer.addIndicator("反伤 " + fmt(reflectDamage), 0xFFFF2222, playerPos);
             }
 
-            if (!effectTriggered) {
+            if (specialDamage == null) {
                 String dmgStr = fmt(finalDamage);
                 String targetName = target.getDisplayName().getString();
                 if (isCrit) {

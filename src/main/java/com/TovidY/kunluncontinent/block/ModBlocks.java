@@ -329,6 +329,16 @@ public class ModBlocks {
     public static final RegistryObject<Block> SUMMON_TOWER = registerBlock("summon_tower", () ->
             new SummonTowerBlock(BlockBehaviour.Properties.copy(Blocks.BEDROCK).noOcclusion().noLootTable()));
 
+    /** 石碑的上半格（两格方块结构，交互转发给下方）。必须声明在主方块之后，否则「非法前向引用」。 */
+    public static final RegistryObject<Block> STONE_STAMP_UPPER = registerBlockNoItem("stone_stamp_upper",
+            () -> new com.TovidY.kunluncontinent.tower.block.TallUpperBlock(() -> STONE_STAMP.get(),
+                    BlockBehaviour.Properties.copy(Blocks.STONE).noOcclusion().noLootTable()));
+
+    /** 召唤塔的上半格。 */
+    public static final RegistryObject<Block> SUMMON_TOWER_UPPER = registerBlockNoItem("summon_tower_upper",
+            () -> new com.TovidY.kunluncontinent.tower.block.TallUpperBlock(() -> SUMMON_TOWER.get(),
+                    BlockBehaviour.Properties.copy(Blocks.BEDROCK).noOcclusion().noLootTable()));
+
     //灰铁块
     public static final RegistryObject<Block> GRAY_BLOCK = registerBlock("gray_block", () ->
             new Block(BlockBehaviour.Properties.copy(Blocks.COAL_BLOCK)));
@@ -442,6 +452,11 @@ public class ModBlocks {
         RegistryObject<T> blocks = BLOCKS.register(name, block);
         registerBlockItems(name, blocks);
         return blocks;
+    }
+
+    /** 只注册方块、不注册物品（上半格这类「半截」用）。 */
+    private static <T extends Block> RegistryObject<T> registerBlockNoItem(String name, Supplier<T> block) {
+        return BLOCKS.register(name, block);
     }
 
     public static void register(IEventBus eventBus){

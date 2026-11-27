@@ -58,6 +58,8 @@ public class PutuanBlock extends Block {
                     player.startRiding(seat);
 
                     player.getPersistentData().putInt("PutuanSeatId", seat.getId());
+                    // 每次坐下都清掉上次的修炼模式 —— 必须重新选择（选之前不修炼）
+                    cap.setPutuanMode(-1);
 
                     int xiulianTime = cap.getXiulianTime();
                     if (xiulianTime > 0) {
@@ -69,7 +71,12 @@ public class PutuanBlock extends Block {
                             );
                         }
                     } else {
-                        player.sendSystemMessage(Component.literal("§e修炼时间已耗尽，当前进入静心打坐模式（仅恢复精神力）..."));
+                        // 修炼时间为 0：跳过选择界面，直接进「仅恢复精神力」模式。
+                        // ⚠️ 必须显式写模式 —— tick 里没有 PutuanMode 就完全不动，
+                        //    玩家会坐着什么都不发生。
+                        cap.setPutuanMode(2);
+                        player.sendSystemMessage(Component.literal(
+                                "§e修炼时间已耗尽，当前进入静心打坐模式（仅恢复精神力）..."));
                     }
                 });
             }

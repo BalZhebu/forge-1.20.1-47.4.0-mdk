@@ -745,6 +745,8 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add(ModItems.ICE_EMPRESS_HEART.get(), "§b雪帝之心");
         add(ModItems.EXTREME_COLD_ESSENCE.get(),"§b极寒精华");
 
+        add(ModItems.UNKNOWN_ITEM.get(), "未知");
+
         add("item.extreme_cold_essence.tooltip","击杀极寒冰域维度的任何生物概率掉落");
 
         //武魂果实

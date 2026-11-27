@@ -57,7 +57,9 @@ public class HunlingRitualSerializer implements RecipeSerializer<HunlingRitualRe
         int resultCount = Math.max(1, GsonHelper.getAsInt(resultObj, "count", 1));
         ItemStack result = RitualIngredient.parseStack(resultObj, "item", "nbt", resultCount);
 
-        return new HunlingRitualRecipe(id, catalyst, ingredients, spiritCost, duration, result, strictNbt);
+        RitualDimension dimension = parseDimension(json);
+        return new HunlingRitualRecipe(id, catalyst, ingredients, spiritCost, duration, result, strictNbt,
+                dimension);
     }
 
     @Nullable
@@ -79,7 +81,64 @@ public class HunlingRitualSerializer implements RecipeSerializer<HunlingRitualRe
         ItemStack result = buffer.readItem();
         boolean strictNbt = buffer.readBoolean();
 
-        return new HunlingRitualRecipe(id, catalyst, ingredients, spiritCost, duration, result, strictNbt);
+        RitualDimension dimension = readDimension(buffer);
+        return new HunlingRitualRecipe(id, catalyst, ingredients, spiritCost, duration, result, strictNbt,
+                dimension);
+    }
+
+    // ==================== 维度限制（两个序列化器共用） ====================
+
+    /**
+     * 解析可选的 {@code dimension} 对象。
+     *
+     * <pre>
+     * "dimension": {
+     *   "id":   "kunluncontinent:polar_ice_realm",
+     *   "icon": { "item": "kunluncontinent:extreme_cold_snowflake" },
+     *   "name": "极寒冰域"
+     * }
+     * </pre>
+     *
+     * <p>三个键是<b>一组</b>：只要写了 {@code dimension}，缺一个就直接报错 ——
+     * 少 icon 就没东西可显示，少 name 就显示成物品原名（玩家会当它是材料）。</p>
+     */
+    public static RitualDimension parseDimension(JsonObject json) {
+        if (!json.has("dimension")) {
+            return null;
+        }
+        JsonObject obj = GsonHelper.getAsJsonObject(json, "dimension");
+        for (String key : new String[]{"id", "icon", "name"}) {
+            if (!obj.has(key)) {
+                throw new IllegalArgumentException("dimension 必须同时写 id / icon / name，缺少 " + key);
+            }
+        }
+        String rawId = GsonHelper.getAsString(obj, "id");
+        ResourceLocation id = ResourceLocation.tryParse(rawId);
+        if (id == null) {
+            throw new IllegalArgumentException("无效的维度 ID: " + rawId);
+        }
+        ItemStack icon = RitualIngredient.parseStack(
+                GsonHelper.getAsJsonObject(obj, "icon"), "item", "nbt", 1);
+        return new RitualDimension(id, icon, GsonHelper.getAsString(obj, "name"));
+    }
+
+    public static void writeDimension(FriendlyByteBuf buffer, RitualDimension dimension) {
+        buffer.writeBoolean(dimension != null);
+        if (dimension != null) {
+            buffer.writeResourceLocation(dimension.id());
+            buffer.writeItem(dimension.icon());
+            buffer.writeUtf(dimension.displayName());
+        }
+    }
+
+    @Nullable
+    public static RitualDimension readDimension(FriendlyByteBuf buffer) {
+        if (!buffer.readBoolean()) {
+            return null;
+        }
+        ResourceLocation id = buffer.readResourceLocation();
+        ItemStack icon = buffer.readItem();
+        return new RitualDimension(id, icon, buffer.readUtf());
     }
 
     @Override
@@ -98,5 +157,6 @@ public class HunlingRitualSerializer implements RecipeSerializer<HunlingRitualRe
         buffer.writeVarInt(recipe.getDurationTicks());
         buffer.writeItem(recipe.getResult());
         buffer.writeBoolean(recipe.isStrictNbt());
+        writeDimension(buffer, recipe.getDimensionRequirement());
     }
 }

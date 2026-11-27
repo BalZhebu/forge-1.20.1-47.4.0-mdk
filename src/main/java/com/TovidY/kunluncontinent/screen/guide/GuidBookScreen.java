@@ -144,8 +144,8 @@ public class GuidBookScreen extends KunlunContainerScreen<GuideBookMenu> {
         addArticle("重修与转世",
                 "§l重修&转世系统：§r\n"
                         + "1.地狱门遗迹采§d彼岸花§r炼制【§d忘川渡§r】并喝下获得‘§d彼岸§r’buff。\n"
-                        + "2.用【§b重修之眼§r】找到§b重修遗迹§r，在玩家拥有‘§d彼岸§r’buff时对着§b重修台§r右键就会开启§c雷劫§r，总需遭受§c99道雷劫§r，雷劫数量不是固定99道，而是看玩家当前§c生命值§r情况，玩家的生命值§c低于20§r后方可完成转世重修。\n"
-                        + "3.§4§l切勿用任何手段回血！§r血量降至§c20以内§r才可转世成功，若99道天雷无法降低你的生命值那你的转生就会失败。\n"
+                        + "2.用【§b重修之眼§r】找到§b重修遗迹§r，在玩家拥有‘§d彼岸§r’buff时对着§b重修台§r右键就会开启§c雷劫§r，总需遭受§c99道雷劫§r，雷劫数量不是固定99道，而是看玩家当前§c生命值§r情况，玩家的生命值§c低于最大生命值的1%§r后方可完成转世重修。\n"
+                        + "3.§4§l切勿用任何手段回血！§r血量降至§c最大生命值的1%以内§r才可转世成功，若99道天雷无法降低你的生命值那你的转生就会失败。\n"
                         + "重修会§b重置所有武魂属性§r并给予对应【§d武魂精华§r】。\n转生后根据玩家转生数可让玩家下一次觉醒武魂时大幅度提高高品质天赋出现的概率。\n\n"
                         + "§c注意：雷劫不会劈死玩家！不需要恐惧被雷劈死！尽量不要去回血！");
 
@@ -265,6 +265,33 @@ public class GuidBookScreen extends KunlunContainerScreen<GuideBookMenu> {
                 "§l万天雷域：§r\n"
                         + "常年降雷，生成§6万年至百万年§r生物。\n"
                         + "无§b电流防御魂器§r有极高概率遭受§c高额雷击§r。");
+
+        if (isEggGodPath()) {
+            addArticle("§c新 - 自创神位",
+                    "§l信仰之力：§r\n"
+                            + "击杀§c敌对生物§r累积，年限越高给得越多\n"
+                            + "累积到 §e1亿§r 即可封神。\n"
+                            + "§7（击杀和平生物 -100，村民 -5000，可以扣成负数）\n\n"
+                            + "§l目标经验：§r\n"
+                            + "选路时会按你当时的最大经验值 §6×1000§r 锁定一个目标值。\n"
+                            + "当前经验达到它即可封神，属性面板会显示目标。\n"
+                            + "§7（死亡一次扣 10000 经验，不够则清零）\n\n"
+                            + "§8信仰之力和目标经验达成的神位都是一样的，只不过难度不一样，挑选适合自己的道路。");
+        }
+    }
+
+    /** 当前玩家是否走了「我独自成神」那条路。 */
+    private static boolean isEggGodPath() {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player == null) {
+            return false;
+        }
+        return mc.player
+                .getCapability(com.TovidY.kunluncontinent.capability.playerattributes
+                        .PlayerAttributeCapabilityProvider.CAPABILITY)
+                .map(cap -> cap.getEggGodChoice()
+                        == com.TovidY.kunluncontinent.godclass.egg.EggGodPath.CHOICE_SELF)
+                .orElse(false);
     }
 
     private void addArticle(String title, String content) {

@@ -5,6 +5,7 @@ import com.TovidY.kunluncontinent.recipe.ModRecipes;
 import com.TovidY.kunluncontinent.recipe.hunling.HunlingRitual;
 import com.TovidY.kunluncontinent.recipe.hunling.HunlingRitualRecipe;
 import com.TovidY.kunluncontinent.recipe.hunling.HunlingSpawnRitualRecipe;
+import com.TovidY.kunluncontinent.recipe.hunling.RitualDimension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -124,6 +125,14 @@ public class HunlingAltarBlock extends AbstractHunlingAltarBlock {
         if (recipe == null) {
             player.displayClientMessage(
                     Component.literal("§c没有与之匹配的仪式：检查必需品与基座上的供品"), true);
+            return InteractionResult.CONSUME;
+        }
+
+        // 维度限制：不在指定维度就拒绝启动（材料一点都不动）
+        RitualDimension requirement = recipe.getDimensionRequirement();
+        if (requirement != null && !level.dimension().location().equals(requirement.id())) {
+            player.displayClientMessage(
+                    Component.literal("§c此仪式只能在「" + requirement.displayName() + "」中举行。"), true);
             return InteractionResult.CONSUME;
         }
 

@@ -108,6 +108,11 @@ public class ModUiRenderHandler {
             int x = event.getWindow().getGuiScaledWidth();
             int y = event.getWindow().getGuiScaledHeight();
             entity.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
+                // 只有「挂机打坐」才显示剩余修炼时间；
+                // 「仅恢复精神力」不消耗时间，显示它反而误导。
+                if (cap.getPutuanMode() != 0) {
+                    return;
+                }
                 int timeLeft = cap.getXiulianTime();
                 int color = timeLeft > 120 ? 0x00FFFF : 0xFF0000;
                 String timerText = "§l当前剩余修炼时间: §e" + (timeLeft / 60) + "分" + (timeLeft % 60) + "秒";
@@ -116,67 +121,6 @@ public class ModUiRenderHandler {
         }
     }
 
-    @SubscribeEvent
-    public static void onGuiRender(ScreenEvent.Render.Post event) {
-        if (event.getScreen() instanceof MerchantScreen merchantScreen) {
-            GuiGraphics guiGraphics = event.getGuiGraphics();
-            MerchantMenu menu = merchantScreen.getMenu();
-            MerchantOffers offers = menu.getOffers();
-            if (offers == null || offers.isEmpty()) return;
-            int guiLeft = merchantScreen.getGuiLeft();
-            int guiTop = merchantScreen.getGuiTop();
-            int listStartX = guiLeft + 5;      // 列表左边缘
-            int listStartY = guiTop + 16 + 3;  // 列表上边缘 (匹配原版 init() 里的 k 坐标)
-            int itemWidth = 88;               // 交易条目宽度
-            int itemHeight = 20;              // 单个条目高度
-            int visibleCount = 7;             // 一页最多显示 7 个条目
-            int scrollOff = 0;
-
-            try {
-                Integer val = ObfuscationReflectionHelper.getPrivateValue(MerchantScreen.class, merchantScreen, "f_99119_");
-                if (val != null) {
-                    scrollOff = val;
-                }
-            } catch (Exception e) {
-                try {
-                    Field field = MerchantScreen.class.getDeclaredField("scrollOff");
-                    field.setAccessible(true);
-                    scrollOff = field.getInt(merchantScreen);
-                } catch (Exception ignored) {}
-            }
-
-            int totalOffers = offers.size();
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(0, 0, 200.0F);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-
-            int finalScrollOff = scrollOff;
-
-            Minecraft.getInstance().player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
-                boolean useStyleB = cap.isConfigOpen(9);
-                for (int i = 0; i < visibleCount; i++) {
-                    int offerIndex = i + finalScrollOff;
-                    if (offerIndex >= totalOffers) break;
-                    MerchantOffer offer = offers.get(offerIndex);
-                    // 品级从「货币 + 价格 + 物品」反查得到，不再依赖物品上的 NBT
-                    int color = NpcTradeCatalog.getOfferQualityColor(offer);
-                    if (color != 0) {
-                        int currentY = listStartY + (i * itemHeight);
-                        if (useStyleB) {
-                            int bgAlphaColor = (color & 0x00FFFFFF) | 0x40000000;
-                            guiGraphics.fill(listStartX, currentY, listStartX + itemWidth, currentY + itemHeight - 2, bgAlphaColor);
-                        } else {
-                            guiGraphics.fill(listStartX, currentY, listStartX + 3, currentY + itemHeight - 2, color | 0xFF000000);
-                        }
-                    }
-                }
-            });
-
-            RenderSystem.disableBlend();
-            guiGraphics.pose().popPose();
-        }
-    }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRenderGuiOverlayPre(RenderGuiOverlayEvent.Pre event) {

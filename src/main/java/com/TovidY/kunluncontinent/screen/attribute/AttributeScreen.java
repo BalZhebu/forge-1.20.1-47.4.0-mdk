@@ -153,13 +153,22 @@ public class AttributeScreen extends KunlunContainerScreen<AttributeMenu> implem
                     new AttributeEntry("生命恢复", ModAttributeAPI.getShengminghuifu(player))
             };
 
-            AttributeEntry[] col2Entries = new AttributeEntry[]{
+            java.util.List<AttributeEntry> col2 = new java.util.ArrayList<>(java.util.List.of(
                     new AttributeEntry("吸血", ModAttributeAPI.getXixue(player)),
                     new AttributeEntry("闪避", ModAttributeAPI.getShanbi(player)),
                     new AttributeEntry("命中", ModAttributeAPI.getMingzhong(player)),
                     new AttributeEntry("物穿", ModAttributeAPI.getWuchuan(player)),
                     new AttributeEntry("抗暴", ModAttributeAPI.getKangbao(player))
-            };
+            ));
+            // 彩蛋神位：选了「我独自成神」才显示这两行（信仰之力 + 目标经验值）
+            if (attributes.getEggGodChoice() == com.TovidY.kunluncontinent.godclass.egg.EggGodPath.CHOICE_SELF
+                    && !attributes.isGod()) {
+                col2.add(new AttributeEntry("信仰之力",
+                        String.format("%,.0f", attributes.getFaithPower())));
+                col2.add(new AttributeEntry("目标经验",
+                        String.format("%,.0f", attributes.getEggGodTargetExp())));
+            }
+            AttributeEntry[] col2Entries = col2.toArray(new AttributeEntry[0]);
 
             // 渲染左列
             for (int i = 0; i < col1Entries.length; i++) {

@@ -12,6 +12,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 /**
@@ -39,8 +40,13 @@ public class HunlingRitualRecipe implements Recipe<Container>, HunlingRitual {
     private final ItemStack result;
     private final boolean strictNbt;
 
+    /** 维度限制；null = 不限。 */
+    @Nullable
+    private final RitualDimension dimensionRequirement;
+
     public HunlingRitualRecipe(ResourceLocation id, ItemStack catalyst, List<RitualIngredient> ingredients,
-                               int spiritCost, int durationTicks, ItemStack result, boolean strictNbt) {
+                               int spiritCost, int durationTicks, ItemStack result, boolean strictNbt,
+            @Nullable RitualDimension dimensionRequirement) {
         this.id = id;
         this.catalyst = catalyst;
         this.ingredients = List.copyOf(ingredients);
@@ -48,6 +54,7 @@ public class HunlingRitualRecipe implements Recipe<Container>, HunlingRitual {
         this.durationTicks = Math.max(1, durationTicks);
         this.result = result;
         this.strictNbt = strictNbt;
+        this.dimensionRequirement = dimensionRequirement;
     }
 
     // ==================== 仪式参数 ====================
@@ -79,6 +86,12 @@ public class HunlingRitualRecipe implements Recipe<Container>, HunlingRitual {
     @Override
     public boolean isStrictNbt() {
         return strictNbt;
+    }
+
+    @Nullable
+    @Override
+    public RitualDimension getDimensionRequirement() {
+        return dimensionRequirement;
     }
 
     // ==================== Recipe 接口（不被容器使用） ====================

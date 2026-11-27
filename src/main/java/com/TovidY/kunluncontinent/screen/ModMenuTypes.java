@@ -22,6 +22,8 @@ import com.TovidY.kunluncontinent.screen.liandanlugui.LiandanluMenu;
 import com.TovidY.kunluncontinent.screen.liandanlugui.LiandanluScreen;
 import com.TovidY.kunluncontinent.screen.spiritgatheringaltar.SpiritGatheringaltarMenu;
 import com.TovidY.kunluncontinent.screen.spiritgatheringaltar.SpiritGatheringaltarScreen;
+import com.TovidY.kunluncontinent.screen.playernpc.buy.BuyMenu;
+import com.TovidY.kunluncontinent.screen.playernpc.buy.BuyScreen;
 import com.TovidY.kunluncontinent.screen.playernpc.shoumai.SellMenu;
 import com.TovidY.kunluncontinent.screen.playernpc.shoumai.SellScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -72,6 +74,10 @@ public class ModMenuTypes {
     public static final RegistryObject<MenuType<SellMenu>> SELL_MENU =
             registerMenuType("sell_menu", SellMenu::new);
 
+    /** 自建的 NPC 交易栏（购买方向，商品全铺开 + 数量档）。 */
+    public static final RegistryObject<MenuType<BuyMenu>> BUY_MENU =
+            registerMenuType("buy_menu", BuyMenu::new);
+
     /** 昆仑银行：无槽位面板，余额存在玩家 capability 里。 */
     public static final RegistryObject<MenuType<BankMenu>> BANK_MENU =
             registerMenuType("bank_menu", BankMenu::new);
@@ -108,6 +114,7 @@ public class ModMenuTypes {
             MenuScreens.register(CONFIG_MENU.get(), ConfigScreen::new);
             MenuScreens.register(SPIRITGATHERING_MENU.get(), SpiritGatheringaltarScreen::new);
             MenuScreens.register(SELL_MENU.get(), SellScreen::new);
+            MenuScreens.register(BUY_MENU.get(), BuyScreen::new);
             MenuScreens.register(BANK_MENU.get(), BankScreen::new);
             MenuScreens.register(BANK_TAB_MENU.get(), BankStorageScreen::new);
         }

@@ -241,28 +241,43 @@ public class LiandanluScreen extends KunlunContainerScreen<LiandanluMenu> {
         if (hasBottle == 0) {
             statusText = "缺少聚魂瓶";
             color = 0xFF5555;
-        } else if (bottleStack.isEmpty()) {
+        } else if (bottleStack.isEmpty()
+                && cachedRecipe.map(LiandanRecipe::getEnergyCost).orElse(0) > 0) {
+            // 只有「这个配方确实要能量」时，缺瓶才需要等同步；
+            // 无需能量的配方直接往下走，显示"无需能量"。
             statusText = "同步中...";
             color = 0xAAAAAA;
         } else {
             if (!AlchemicalCalculator.hasAnyMaterial(this.menu.getMaterialStacks())) {
-                statusText = "请放入内丹...";
+                // 内丹只是众多炼材之一（返气草、归元草等都不需要内丹），
+                // 写死"请放入内丹"会误导用植物类配方的玩家
+                statusText = "请放入炼丹材料...";
                 color = 0xFFCC00;
             } else if (cachedRecipe.isEmpty()) {
                 statusText = "配方未匹配";
                 color = 0xFF5555;
-            } else if (bottleStack.getItem() instanceof SoulGatheringBottleItem bottle) {
-                int cost = cachedRecipe.get().getEnergyCost();
-                if (bottle.getNengliang(null, bottleStack) < cost) {
-                    statusText = "能量不足: " + cost;
-                    color = 0xFF5555;
-                } else {
-                    statusText = "消耗能量: " + cost;
-                    color = 0x55FF55;
-                }
             } else {
-                statusText = "槽位异常";
-                color = 0xFF5555;
+                // ⚠️ 能量提示必须覆盖所有配方，不能只认「有聚魂瓶」的分支。
+                //    草药类特殊配方（isSpecial）不需要聚魂瓶，玩家自然不会放瓶 ——
+                //    旧实现遇到这种情况会落进「槽位异常 / 同步中」，永远看不到消耗能量。
+                int cost = cachedRecipe.get().getEnergyCost();
+
+                if (cost <= 0) {
+                    statusText = "无需能量";
+                    color = 0x55FF55;
+                } else if (bottleStack.getItem() instanceof SoulGatheringBottleItem bottle) {
+                    if (bottle.getNengliang(null, bottleStack) < cost) {
+                        statusText = "能量不足: " + cost;
+                        color = 0xFF5555;
+                    } else {
+                        statusText = "消耗能量: " + cost;
+                        color = 0x55FF55;
+                    }
+                } else {
+                    // 需要能量但没放聚魂瓶
+                    statusText = "需要聚魂瓶 (能量: " + cost + ")";
+                    color = 0xFF5555;
+                }
             }
         }
         guiGraphics.drawString(this.font, statusText, this.leftPos + 8, this.topPos + 62, color, true);

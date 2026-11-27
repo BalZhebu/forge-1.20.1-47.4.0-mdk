@@ -233,6 +233,20 @@ public class ModBlockStateProvider extends BlockStateProvider {
         itemModels().withExistingParent("summon_tower",
                 new ResourceLocation(KlMain.MOD_ID, "block/summon_tower"));
 
+        // 两个上半格：模型留空（视觉全在主方块那个 32 高的模型上），
+        // 否则会把主方块的贴图再叠一遍
+        // ⚠️ 空模型会导致破坏时掉「黑紫方块」粒子 —— 粒子纹理取的是模型的 particle 贴图，
+        //    没有就是 missingno。这里挂 block/block 作父（无 elements → 不渲染几何体），
+        //    再单独指定 particle = 原版石头，粒子就正常了。
+        simpleBlock(ModBlocks.STONE_STAMP_UPPER.get(),
+                models().getBuilder("stone_stamp_upper")
+                        .parent(new ModelFile.UncheckedModelFile("block/block"))
+                        .texture("particle", "minecraft:block/stone"));
+        simpleBlock(ModBlocks.SUMMON_TOWER_UPPER.get(),
+                models().getBuilder("summon_tower_upper")
+                        .parent(new ModelFile.UncheckedModelFile("block/block"))
+                        .texture("particle", "minecraft:block/stone"));
+
         Block spirit = ModBlocks.SPIRIT_GATHERING_ALTAR.get();        simpleBlock(spirit, new ModelFile.UncheckedModelFile(
                 new ResourceLocation(KlMain.MOD_ID, "block/spirit_gathering_altar")));
         itemModels().withExistingParent("spirit_gathering_altar",

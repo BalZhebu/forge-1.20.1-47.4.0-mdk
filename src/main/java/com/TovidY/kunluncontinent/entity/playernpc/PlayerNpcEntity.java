@@ -422,9 +422,11 @@ public class PlayerNpcEntity extends PathfinderMob implements Merchant {
 
     @Override
     public MerchantOffers getOffers() {
-        if (this.offers == null) {
-            int npcLevel = this.soulCapability.getDengji();
-            this.offers = NpcTradeCatalog.generate(npcLevel);
+        // ⚠️ 判空要用 isEmpty 而不是 == null：老存档里 Offers 可能是个空 CompoundTag，
+        //    反序列化出来是「非 null 的空表」，只判 null 会让这个 NPC 永远没有商品。
+        if (this.offers == null || this.offers.isEmpty()) {
+            int npcLevel = this.soulCapability != null ? this.soulCapability.getDengji() : 1;
+            this.offers = NpcTradeCatalog.generate(Math.max(1, npcLevel));
         }
         return this.offers;
     }

@@ -11,6 +11,7 @@ import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import com.TovidY.kunluncontinent.network.SynsAPI;
 import com.TovidY.kunluncontinent.network.server.S2CCastingSyncPacket;
 import net.minecraft.core.Direction;
+import com.TovidY.kunluncontinent.godclass.egg.EggGodPath;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -107,6 +108,25 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
     private float wuchuan = 1;
     private int dengji = 0;  // 玩家等级，默认0
     private float maxjingyan = 20;  // 最大经验值，默认20，达到该经验后升级
+
+    // ==================== 彩蛋神位（自创神位） ====================
+    /** 99 级岔路：0 = 还没选，1 = 去找现成的神位，2 = 我独自成神。选定后永久不变。 */
+    private int eggGodChoice = 0;
+    /** 信仰之力（只有选了 2 才累积，杀敌对生物获得，1000 万封神）。 */
+    private float faithPower = 0f;
+    /** 封神所需经验（选 2 时按当时 maxjingyan × 10000 算一次并存下）。 */
+    private float eggGodTargetExp = 0f;
+    /** 玩家给自创神位取的名字（不超过 10 个字符）。 */
+    private String customGodName = "";
+
+    /**
+     * 蒲团修炼模式：{@code -1 = 还没选}、{@code 0 = 挂机打坐}、{@code 2 = 仅恢复精神力}。
+     *
+     * <p>放进 capability 而不是 persistentData，是因为<b>客户端要读它</b>
+     * （{@code ModUiRenderHandler} 据此决定要不要显示剩余修炼时间）。
+     * persistentData 不会同步给客户端。</p>
+     */
+    private int putuanMode = -1;
     private float shengminghuifu = 1.0f;
     private float tupochenggonglv = 99.0f;  // 突破成功率，默认99%
 
@@ -192,7 +212,8 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
                     //    所以这里不给它默认位 —— 想要粒子的玩家自己去面板打开。
                     | (1L << 14)   // index 14 神环渐变     ← 默认开启
                     | (1L << 15)   // index 15 普通魂环显示 ← 默认开启
-                    | (1L << 16);  // index 16 交易自动取币 ← 默认开启（见 BankAccount#CONFIG_AUTO_TRADE）
+                    | (1L << 16)   // index 16 交易自动取币 ← 默认开启（见 BankAccount#CONFIG_AUTO_TRADE）
+                    | (1L << 21);  // index 21 满级提示     ← 默认开启（走自创路的玩家会自动静默）
 
     private long configFlags = DEFAULT_CONFIG_FLAGS;
 
@@ -209,9 +230,10 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
      *   <li>v2 —— 补 index 14「神环渐变」+ index 15「普通魂环显示」</li>
      *   <li>v3 —— 补 index 16「交易自动取币」（不在配置面板里，开关在商人界面右侧）</li>
      *   <li>v4 —— index 13 的默认值<b>整体翻面</b>：默认改为着色器，所以把老存档这一位清 0</li>
+     *   <li>v5 —— 补 index 21「满级提示」（99 级经验溢出时的 Title，默认开）</li>
      * </ul>
      */
-    private static final int CONFIG_FLAGS_VERSION = 4;
+    private static final int CONFIG_FLAGS_VERSION = 5;
 
     /**
      * 配置位 17：<b>数值显示模式反转</b>。
@@ -441,12 +463,27 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         bankTradeCounts.forEach(tradeCounts::putInt);
         tag.put("BankTradeCounts", tradeCounts);
 
+        // 彩蛋神位
+        tag.putInt("EggGodChoice", eggGodChoice);
+        tag.putFloat("FaithPower", faithPower);
+        tag.putFloat("EggGodTargetExp", eggGodTargetExp);
+        tag.putString("CustomGodName", customGodName);
+        tag.putInt("PutuanMode", putuanMode);
+
         return tag;
     }
 
     @Override
     public void deserializeNBT(CompoundTag nbt) {
         this.initialized = nbt.getBoolean("Initialized");
+
+        // 彩蛋神位（老存档没有这些键 → 默认 0 / 空，等于没选过）
+        this.eggGodChoice = nbt.contains("EggGodChoice") ? nbt.getInt("EggGodChoice") : 0;
+        this.faithPower = nbt.getFloat("FaithPower");
+        this.eggGodTargetExp = nbt.getFloat("EggGodTargetExp");
+        this.customGodName = nbt.getString("CustomGodName");
+        // 老存档没有这个键 → -1，等同"没选"，坐上去会重新弹选择界面
+        this.putuanMode = nbt.contains("PutuanMode") ? nbt.getInt("PutuanMode") : -1;
         this.shengming = nbt.getFloat("Shengming");
         this.maxshengming = nbt.getFloat("MaxShengming");
         this.jingshenli = nbt.getFloat("Jingshenli");
@@ -509,6 +546,10 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         // v3：index 16「交易自动取币」—— 同样是后加的位，默认开。
         if (nbt.getInt("ConfigFlagsVersion") < 3) {
             this.configFlags |= (1L << 16);
+        }
+        // v5：index 21「满级提示」—— 默认开，老存档补上
+        if (nbt.getInt("ConfigFlagsVersion") < 5) {
+            this.configFlags |= (1L << 21);
         }
         // v4：index 13 的默认值整体翻面 —— 现在「默认 = 着色器」，所以把这一位清掉。
         //     老存档里它基本是 1（= 粒子），不清的话升级后还是老表现，玩家会以为新特效没做。
@@ -672,6 +713,10 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
     public String getGodName() { return godName; }
 
     public void startGodExam(String godId) {
+        // 走了「我独自成神」的玩家不能再接任何正常神考 —— 只能靠信仰/经验自创
+        if (this.eggGodChoice == EggGodPath.CHOICE_SELF) {
+            return;
+        }
         this.godName = godId;
         this.currentStage = 1;
         this.taskProgress = 0;
@@ -700,6 +745,15 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
 
     public int getGodTaskProgress() { return taskProgress; }
     public void setGodTaskProgress(int progress) { this.taskProgress = progress; }
+
+    /** 直接设置神位 id（自创神位用；不经过 {@link #startGodExam} 的岔路拦截）。 */
+    public void setGodName(String godId) { this.godName = godId == null ? "" : godId; }
+
+    /** 直接设置封神状态（自创神位走这条，绕开九考流程）。 */
+    public void setGod(boolean value) { this.isGod = value; }
+
+    /** 直接设置神考阶段（自创神位直接置 9）。 */
+    public void setCurrentStage(int stage) { this.currentStage = Math.max(0, stage); }
     public void addGodTaskProgress(int amount) { this.taskProgress += amount; }
 
     public boolean isGod() { return isGod; }
@@ -1057,6 +1111,27 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
 
     public float getMaxjingyan() { return maxjingyan; }
     public void setMaxjingyan(float maxjingyan) { this.maxjingyan = maxjingyan; }
+
+    // ==================== 彩蛋神位 ====================
+
+    /** 0 = 未选，1 = 寻找其他神位，2 = 独自成神。 */
+    public int getEggGodChoice() { return eggGodChoice; }
+    public void setEggGodChoice(int choice) { this.eggGodChoice = choice; }
+
+    public float getFaithPower() { return faithPower; }
+    /** ⚠️ 不设下限：杀和平生物/村民的惩罚可以把信仰扣成负数（用户明确要求可无限扣）。 */
+    public void setFaithPower(float faithPower) { this.faithPower = faithPower; }
+    public void addFaithPower(float delta) { setFaithPower(this.faithPower + delta); }
+
+    public float getEggGodTargetExp() { return eggGodTargetExp; }
+    public void setEggGodTargetExp(float value) { this.eggGodTargetExp = value; }
+
+    /** -1 = 还没选，0 = 挂机打坐，2 = 仅恢复精神力。 */
+    public int getPutuanMode() { return putuanMode; }
+    public void setPutuanMode(int mode) { this.putuanMode = mode; }
+
+    public String getCustomGodName() { return customGodName == null ? "" : customGodName; }
+    public void setCustomGodName(String name) { this.customGodName = name == null ? "" : name; }
     
     public float getTupochenggonglv() { return tupochenggonglv; }
     public void setTupochenggonglv(float tupochenggonglv) { this.tupochenggonglv = tupochenggonglv; }

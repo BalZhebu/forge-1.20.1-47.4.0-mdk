@@ -34,8 +34,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 .add(ModBlocks.DIVINE_REALM_GRASS.get());
         tag(BlockTags.REPLACEABLE_BY_TREES)
                 .add(ModBlocks.DIVINE_REALM_GRASS.get());
-        tag(BlockTags.DIRT)
-                .add(ModBlocks.DIVINE_REALM_GRASS.get());
+        // ⚠️ 不要把神界草加进 BlockTags.DIRT：草地不是泥土，
+        //    而且 mayPlaceOn 一旦用 DIRT 判断，它就会「允许种在自己身上」，能无限叠。
 
         //斧子
         tag(BlockTags.MINEABLE_WITH_AXE)

@@ -94,7 +94,8 @@ public class SkillLeijinhu1 extends BaseSkillItem {
 
             for (Entity target : targets) {
                 if (target instanceof LivingEntity livingTarget && target != player) {
-                    float damage = 10.0f * getDamageMultiplier() * powerMultiplier;
+                    // ⚠️ 原来写死 10.0f —— 完全不含攻击力（实测 233 攻击力只打 21 伤害的元凶）
+                    float damage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier;
                     dealSkillDamage(livingTarget, damage, level.damageSources().playerAttack(player));
                     livingTarget.knockback(0.5, player.getX() - target.getX(), player.getZ() - target.getZ());
                     if (fx != null) {

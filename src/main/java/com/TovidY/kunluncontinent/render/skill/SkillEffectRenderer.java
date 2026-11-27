@@ -163,8 +163,6 @@ public final class SkillEffectRenderer {
                 @Override
                 protected void apply(Void unused, ResourceManager resourceManager, ProfilerFiller profiler) {
                     SkillShaders.invalidate();
-                    // 顺手重新武装「特效已创建」日志，方便不重启游戏连续排查
-                    SkillEffects.resetLogThrottle();
                 }
             });
         }

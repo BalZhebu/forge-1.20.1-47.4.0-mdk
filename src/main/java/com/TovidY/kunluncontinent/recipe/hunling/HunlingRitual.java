@@ -2,6 +2,8 @@ package com.TovidY.kunluncontinent.recipe.hunling;
 
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,6 +36,16 @@ public interface HunlingRitual {
 
     /** 匹配时是否连 NBT 一起比。 */
     boolean isStrictNbt();
+
+    /**
+     * 维度限制；{@code null} = 随便哪个维度都能举行。
+     *
+     * <p>默认没有，只有需要限定的配方（比如雪帝只能在极寒冰域召唤）才覆写。</p>
+     */
+    @Nullable
+    default RitualDimension getDimensionRequirement() {
+        return null;
+    }
 
     /** 副物品总件数（= 基座上应有的物品总数）。 */
     default int getTotalItemCount() {

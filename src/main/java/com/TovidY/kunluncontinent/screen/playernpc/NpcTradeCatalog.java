@@ -126,7 +126,7 @@ public class NpcTradeCatalog {
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 100, ModItems.SUNKEN_SILVER_CHESTPLATE.get().asItem(),         1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 95, ModItems.SUNKEN_SILVER_LEGGINGS.get().asItem(),           1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 55, ModItems.SUNKEN_SILVER_BOOTS.get().asItem(),               1),
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 120, ModItems.FOUR_DECOMPOSITION_GOSSIP.get().asItem(),          1),
+            new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 120, ModItems.FOUR_DECOMPOSITION_GOSSIP.get().asItem(),          1),
             new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 80, ModItems.SOUL_GATHERING_BOTTLE_4.get().asItem(),       1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 10, ModItems.NEIDAN5.get().asItem(),                          1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 1, ModItems.RESET_SCROLL.get().asItem(), 1),

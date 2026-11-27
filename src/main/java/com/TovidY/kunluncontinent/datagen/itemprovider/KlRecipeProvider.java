@@ -209,6 +209,16 @@ public final class KlRecipeProvider {
                 .duration(DURATION_30S)
                 .save(pWriter, KlMain.MOD_ID + ":hunling_ritual_top_liandan_core");
 
+        //王冠
+        HunlingRitualRecipeBuilder.create(ModItems.SUNKEN_SILVER_EMPRESS_CROWN.get(),
+                        ModItems.ICE_EMPRESS_CROWN.get())
+                .ingredient(ModItems.EXTREME_COLD_ESSENCE.get(), 4)
+                .ingredient(ModBlocks.COLD_HEARTED_STEEL_BLOCK.get(), 2)
+                .ingredient(ModBlocks.RINSEI_BLOCK.get(), 2)
+                .spiritCost(5000)
+                .duration(2000)
+                .save(pWriter, KlMain.MOD_ID + ":hunling_sunken_empress_crown");
+
         // =====================================================================
         //  顶级魂环存储核心（原工作台配方 → 已删）
         //     主材料：刻刀（原配方用的是 ENGRAVING_KNIFE 标签，铁/钻石刻刀都行；
@@ -246,6 +256,30 @@ public final class KlRecipeProvider {
                 .spiritCost(1000)
                 .duration(DURATION_30S)
                 .save(pWriter, KlMain.MOD_ID + ":hunling_ritual_top_cold_protection");
+
+        // =====================================================================
+        //  召唤 · 雪帝（BOSS 级演出）
+        //     主材料：雪帝王冠
+        //     副物品：极寒碎片 ×3 + 星辰石 ×3 + 寒心钢块 ×3 + 凛晶块 ×3（共 12 件）
+        //     精神力 8000，持续 120 秒（2400 tick）
+        //     召唤前摇 140 tick（7 秒）：三层堆叠法阵 → 冰蓝气旋聚集 → 冰蓝闪光 → 雪帝现身
+        //     ⚠️ 不写年限 —— 雪帝的年限范围内置在项目里，配方不该覆盖
+        //     ⚠️ 展示物用雪帝刷怪蛋（项目里已经注册了 ice_empress_spawn_egg）
+        //     ⚠️ spawn_effect 写 "ice_empress" 才会走那套法阵演出，留空就是普通召唤
+        // =====================================================================
+        HunlingSpawnRitualRecipeBuilder.create(ModItems.ICE_EMPRESS_CROWN.get(),
+                        "kunluncontinent:ice_empress", ModItems.ICE_EMPRESS_SPAWN_EGG.get())
+                .ingredient(ModItems.EXTREME_COLD_ESSENCE.get(), 3)
+                .ingredient(ModItems.STARLIGHT_STONE.get(), 3)
+                .ingredient(ModBlocks.COLD_HEARTED_STEEL_BLOCK.get(), 3)
+                .ingredient(ModBlocks.RINSEI_BLOCK.get(), 3)
+                .spiritCost(8000)
+                .duration(2400)
+                .prespawn(140)
+                .spawnEffect("ice_empress")
+                .dimension("kunluncontinent:polar_ice_realm",
+                        ModItems.EXTREME_COLD_SNOWFLAKE.get(), "需要仪式在维度：极寒冰域")
+                .save(pWriter, KlMain.MOD_ID + ":hunling_spawn_ice_empress");
 
         // =====================================================================
         //  召唤生物（测试配方，保留参考）

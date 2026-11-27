@@ -93,6 +93,15 @@ public class BurstEffect extends SkillEffect {
             new Style(SHADER_VORTEX_LIGHT, true, 0.90F, 0xFFE075, 0x993806);
 
     /**
+     * 雪帝召唤：冰蓝色的爆裂光（和现有那批金/红/紫的爆点做区分）。
+     *
+     * <p>核心近白（0xE8FBFF），边缘压到深湖蓝（0x2E7FB8）——
+     * 加法混合下边缘那圈会自然过渡成"寒气"的感觉，不用再加额外贴图。</p>
+     */
+    public static final Style ICE_SUMMON_BURST =
+            new Style(SHADER_BURST, false, 0.0F, 0xE8FBFF, 0x2E7FB8);
+
+    /**
      * 天使之翼（天使 2）：展开瞬间在施法者<b>身上</b>爆开的圣光。
      *
      * <p>用「体内爆裂」那套（{@code skill_burst}，加法混合）：核心会被玩家模型挡住，

@@ -104,6 +104,44 @@ public abstract class BaseSkillItem extends Item {
         return -1.0F;
     }
 
+    /**
+     * 诊断：把一次技能释放的伤害链路逐项打印出来。
+     *
+     * <p>用于定位「技能伤害远低于普攻」这类问题 —— 光看代码算不出偏差在哪一环，
+     * 直接把 {@code gongji} / 武器攻击 / 基底 / 技能倍率 / 年限倍率 / 最终值 打出来最快。</p>
+     */
+    public void debugDamage(Player player, long nianxian) {
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
+            return;
+        }
+        float gongji = com.TovidY.kunluncontinent.capability.ModAttributeAPI.getGongji(player);
+        float weapon = (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        float base = getSkillBaseDamage(player);
+        float dmgMul = getDamageMultiplier();
+        float powerMul = getPowerMultiplier(nianxian);
+        float finalDamage = base * dmgMul * powerMul;
+
+        sp.sendSystemMessage(net.minecraft.network.chat.Component.literal("§6===== 技能伤害诊断 ====="));
+        sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§7技能: §f" + getName(net.minecraft.world.item.ItemStack.EMPTY).getString()));
+        sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§7魂环年限: §f" + String.format("%,d", nianxian)));
+        sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§7gongji(自定义属性): §e" + String.format("%.1f", gongji)));
+        sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§7ATTACK_DAMAGE(原版): §e" + String.format("%.1f", weapon)));
+        sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§7技能基底 getSkillBaseDamage: §b" + String.format("%.1f", base)));
+        sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§7技能倍率 getDamageMultiplier: §a×" + String.format("%.2f", dmgMul)));
+        sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§7年限倍率 getPowerMultiplier: §a×" + String.format("%.2f", powerMul)));
+        sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§6最终伤害(未过防御): §c" + String.format("%.1f", finalDamage)));
+        sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§8（实际扣血还要 × 目标防御系数 / 暴击 / 词条减伤等）"));
+    }
+
     public void executeEffect(Level level, Player player, float powerMultiplier) {
         if (!level.isClientSide) {
             float finalDamage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier;

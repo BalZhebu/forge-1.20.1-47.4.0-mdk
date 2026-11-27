@@ -16,7 +16,8 @@ import java.util.function.Supplier;
 // PacketXiulianChoice.java
 
 public class PacketXiulianChoice {
-    private final int action; // 0: 挂机打坐, 1: 一键跳过
+    /** 0 = 挂机打坐（扣时间给经验）、1 = 一键闭关（跳过）、2 = 仅恢复精神力。 */
+    private final int action;
 
     public PacketXiulianChoice(int action) {
         this.action = action;
@@ -37,8 +38,22 @@ public class PacketXiulianChoice {
 
             player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
                 if (msg.action == 0) {
+                    // 挂机打坐：会扣修炼时间、给经验
+                    cap.setPutuanMode(0);
+                    SynsAPI.synsPlayerAttribute(player);
                     int remainMin = (int) Math.ceil(cap.getXiulianTime() / 60.0f);
                     player.sendSystemMessage(Component.literal("§e你选择静心打坐，预计剩余时间：" + remainMin + " 分钟"));
+                } else if (msg.action == 2) {
+                    // 仅恢复精神力：不扣修炼时间、不给经验
+                    if (player.getVehicle() == null
+                            || !player.getVehicle().getTags().contains("putuan_seat")) {
+                        player.sendSystemMessage(Component.literal("§c请先坐上蒲团再打坐！"));
+                        return;
+                    }
+                    cap.setPutuanMode(2);
+                    SynsAPI.synsPlayerAttribute(player);
+                    player.sendSystemMessage(Component.literal(
+                            "§e你选择静心调息：只恢复精神力，不消耗修炼时间。"));
                 } else if (msg.action == 1) {
                     // 防作弊校验：选择界面只会在坐上蒲团后打开，但这个包本身可以被任意客户端伪造 ——
                     // 不校验的话，玩家站在副本里/刷怪时发包就能凭空白嫖经验 + 瞬间回满精神力。

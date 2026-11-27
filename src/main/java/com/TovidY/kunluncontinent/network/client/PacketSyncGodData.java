@@ -31,7 +31,8 @@ public class PacketSyncGodData {
         // ⚠️ 兜底用空串，**不能用 "无"** —— displayName 会覆盖客户端的 godName，
         //    而 AttributeTabs 的页签显示条件曾拿 godName.equals("无") 判 false，
         //    导致页签直接消失（必须重登才恢复）。空串不触发任何"无"字样比较。
-        this.displayName = (info != null) ? info.getName() : "";
+        // 自创神位的 id 是 custom，GodRegistry 里没有它 → 必须走 displayName（读玩家自定义名）
+        this.displayName = com.TovidY.kunluncontinent.godclass.egg.EggGodPath.displayName(cap);
 
         this.rewardDesc = (info != null) ? info.getRewardTooltip(this.stage) : "无";
 
