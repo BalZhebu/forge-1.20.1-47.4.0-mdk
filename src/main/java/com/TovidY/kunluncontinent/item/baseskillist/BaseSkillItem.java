@@ -55,6 +55,47 @@ public abstract class BaseSkillItem extends Item {
         super(new Item.Properties().stacksTo(1).fireResistant());
     }
 
+    // ==================================================================================
+    //  单体魂技锁定释放（V 键准心选中）
+    // ==================================================================================
+
+    /**
+     * 单体魂技的「锁定选中距离」（格）。
+     *
+     * <p>客户端按准心方向在此距离内拾取目标（命中框放宽 0.6 格，不需要贴脸），
+     * 服务端按同一距离 + 0.5 容差校验。想整体调远/调近只改这一个数。</p>
+     */
+    public static final float TARGETING_RANGE = 7.0f;
+
+    /**
+     * 这个魂技是不是<b>单体</b>魂技（只能作用于一个实体）。
+     *
+     * <p>返回 {@code true} 后，玩家按 V 键会进入「锁定释放」流程：</p>
+     * <ul>
+     *   <li>长按：准心对准的生物（{@link #TARGETING_RANGE} 格内）出现发光边框，
+     *       松开 V 释放，技能直接命中那个生物；</li>
+     *   <li>点按：立刻选中准心所指的生物释放。</li>
+     * </ul>
+     *
+     * <p>服务端拿到目标后走 {@link #executeEffect(Level, Player, float, float, LivingEntity)}
+     * 五参重载 —— 单体技能在那里<b>直接命中指定目标</b>，不受自身内部扫描范围限制
+     * （解决「技能攻击距离短，目标在 7 格内但按玩家自身范围算打不到」的问题）。
+     * 目标为 {@code null}（NPC 释放 / 没锁到人）时技能自己兜底扫描，行为与旧版一致。</p>
+     */
+    /**
+     * 这个单体魂技的<b>锁定选中距离</b>（格）。
+     *
+     * <p>默认 {@link #TARGETING_RANGE}（7 格）。个别超远距离单体技（蓝银霸皇枪 100 格）
+     * 覆盖本方法放大 —— 客户端准心拾取与服务端复验共用这一个值。</p>
+     */
+    public float getTargetingRange() {
+        return TARGETING_RANGE;
+    }
+
+    public boolean isSingleTarget() {
+        return false;
+    }
+
     public abstract float getBaseCost();
     public abstract float getDamageMultiplier();
     public abstract int getCastTime();
@@ -198,6 +239,21 @@ public abstract class BaseSkillItem extends Item {
 
     }
 
+    /**
+     * 带<b>锁定目标</b>的释放入口（单体魂技走这里）。
+     *
+     * <p>默认实现忽略目标、直接回落到四参版本 —— 所以普通（非单体）技能
+     * 不需要关心这个方法。单体技能覆盖它：目标非空时直接结算那个目标，
+     * <b>不要</b>再按玩家自身范围扫描（否则目标离得稍远就打不到）。</p>
+     *
+     * @param designatedTarget 锁定目标。{@code null} = 没锁到人（NPC 释放 /
+     *                         客户端没选中），技能自行兜底
+     */
+    public void executeEffect(Level level, Player player, float powerMultiplier, float finalDamage,
+                              LivingEntity designatedTarget) {
+        this.executeEffect(level, player, powerMultiplier, finalDamage);
+    }
+
     public String getDescriptionKey() {
         return this.getDescriptionId() + ".description";
     }
@@ -263,6 +319,19 @@ public abstract class BaseSkillItem extends Item {
      *         （精神力不足 / 冷却中 / 只是关闭动作），调用方据此决定
      *         要不要刷新冷却时间戳
      */
+    /**
+     * 释放这个技能。
+     *
+     * <p>⚠️ <b>本方法是"无锁定目标"的唯一实现</b>，子类（尤其是开关型真身
+     * {@code BaseZhenshenSkill}）重写的都是<b>这个三参版本</b>。
+     * 四参版本在没锁目标时回落这里 —— <b>千万不要在这里再回调四参</b>，
+     * 两个版本互相委托会无限递归直接 StackOverflow（2026-11-28 踩过：
+     * 瞬发的缠绕 / 穿刺表现为"完全放不出来"，异常被包处理层吞掉、无崩溃报告）。</p>
+     *
+     * @return 本次释放是否真的生效。{@code false} 表示没做事
+     *         （精神力不足 / 冷却中 / 只是关闭动作），调用方据此决定
+     *         要不要刷新冷却时间戳
+     */
     public boolean handleRelease(Level level, Player player, int nianxian) {
         float costMultiplier = getCostMultiplier(nianxian);
         float finalCost = getFinalCost(costMultiplier);
@@ -273,6 +342,37 @@ public abstract class BaseSkillItem extends Item {
                 float powerMultiplier = getPowerMultiplier(nianxian);
                 float finalDamage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier;
                 executeEffect(level, player, powerMultiplier, finalDamage);
+
+                applyPenalty(player, costMultiplier);
+                player.getCooldowns().addCooldown(this, getCooldownTicks());
+                SynsAPI.synsPlayerAttribute(player);
+                cast[0] = true;
+            }
+        });
+        return cast[0];
+    }
+
+    /**
+     * 带<b>锁定目标</b>的释放（单体魂技锁定释放路径）。
+     *
+     * <p>⚠️ 没锁目标时必须回落到三参 {@link #handleRelease(Level, Player, int)} ——
+     * 那是<b>子类真正重写的那个方法</b>（开关型真身 {@code BaseZhenshenSkill#handleRelease}
+     * 是 {@code final} 覆盖的三参版本）。四参版本自己再写一份校验/扣费会把真身的
+     * 开/关状态机整个绕过（2026-11-28 实测：第七魂技变成一次性贴 800 tick 增益）。</p>
+     */
+    public boolean handleRelease(Level level, Player player, int nianxian, LivingEntity designatedTarget) {
+        if (designatedTarget == null) {
+            return handleRelease(level, player, nianxian);
+        }
+        float costMultiplier = getCostMultiplier(nianxian);
+        float finalCost = getFinalCost(costMultiplier);
+
+        boolean[] cast = {false};
+        player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
+            if (cap.getJingshenli() >= finalCost && !player.getCooldowns().isOnCooldown(this)) {
+                float powerMultiplier = getPowerMultiplier(nianxian);
+                float finalDamage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier;
+                executeEffect(level, player, powerMultiplier, finalDamage, designatedTarget);
 
                 applyPenalty(player, costMultiplier);
                 player.getCooldowns().addCooldown(this, getCooldownTicks());

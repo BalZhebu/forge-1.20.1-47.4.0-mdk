@@ -80,6 +80,7 @@ public final class JinguChainRenderer {
         boolean any = false;
         for (Entity e : level.entitiesForRendering()) {
             if (e instanceof LivingEntity le && le.hasEffect(ModEffects.JINGU.get())
+                    && !hasLanyinMarker(le)
                     && le.distanceToSqr(cam) <= MAX_DISTANCE * MAX_DISTANCE) {
                 any = true;
                 break;
@@ -115,7 +116,8 @@ public final class JinguChainRenderer {
             buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
             for (Entity e : level.entitiesForRendering()) {
-                if (!(e instanceof LivingEntity living) || !living.hasEffect(ModEffects.JINGU.get())) {
+                if (!(e instanceof LivingEntity living) || !living.hasEffect(ModEffects.JINGU.get())
+                        || hasLanyinMarker(living)) {
                     continue;
                 }
                 if (living.distanceToSqr(cam) > MAX_DISTANCE * MAX_DISTANCE) {
@@ -174,5 +176,14 @@ public final class JinguChainRenderer {
         buffer.vertex(cx + lx - (float) cam.x, cy - (float) cam.y, cz + lz - (float) cam.z)
                 .color((u + 1.0F) * 0.5F, (v + 1.0F) * 0.5F, 0.0F, RING_ALPHA)
                 .endVertex();
+    }
+
+    /**
+     * 蓝银皇的缠绕 / 蛛网自带绿色枝条 / 蛛网渲染（{@link LanyinBindRenderer}），
+     * 这两种控制效果<b>不再叠金色锁链</b> —— 否则绿藤和铁链糊在一起，两种风格互相打架。
+     */
+    private static boolean hasLanyinMarker(LivingEntity entity) {
+        return entity.hasEffect(ModEffects.LANYIN_VINE_BIND.get())
+                || entity.hasEffect(ModEffects.LANYIN_WEB_BIND.get());
     }
 }

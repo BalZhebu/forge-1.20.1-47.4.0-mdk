@@ -257,6 +257,8 @@ public class ModItems {
     public static final RegistryObject<Item> GUOSHI_QISHAJIAN = ITEMS.register("guoshi_qishajian",()->new WuhunguoshiItem(new Item.Properties().food(new FoodProperties.Builder().alwaysEat().build()).stacksTo(1)).setWuhunname(Wuhunname.qishajian));
     public static final RegistryObject<Item> GUOSHI_LEIJINHU = ITEMS.register("guoshi_leijinhu",()->new WuhunguoshiItem(new Item.Properties().food(new FoodProperties.Builder().alwaysEat().build()).stacksTo(1)).setWuhunname(Wuhunname.liejinhu));
     public static final RegistryObject<Item> GUOSHI_PANSHIJUYUAN = ITEMS.register("guoshi_panshijuyuan",()->new WuhunguoshiItem(new Item.Properties().food(new FoodProperties.Builder().alwaysEat().build()).stacksTo(1)).setWuhunname(Wuhunname.panshijuyuan));
+    public static final RegistryObject<Item> GUOSHI_LANYINHUANG = ITEMS.register("guoshi_lanyinhuang",()->new WuhunguoshiItem(new Item.Properties().food(new FoodProperties.Builder().alwaysEat().build()).stacksTo(1)).setWuhunname(Wuhunname.lanyinhuang));
+
     public static final RegistryObject<Item> GUOSHI_TIANSHI = ITEMS.register("guoshi_tianshi", ()-> new WuhunguoshiItem(new Item.Properties().food(new FoodProperties.Builder().alwaysEat().build()).stacksTo(1)).setWuhunname(Wuhunname.tianshi));
 
     //材料物品（普通物品）
@@ -989,6 +991,21 @@ public class ModItems {
                     .skill(9, "七杀·灭魂", SkillQisha9::new)
                     .build();
 
+    public static final com.TovidY.kunluncontinent.item.wuhun.WuhunDef WUHUN_LANYINHUANG =
+            com.TovidY.kunluncontinent.item.wuhun.WuhunRegistry
+                    .define("lanyinhuang", Wuhunname.lanyinhuang,
+                            com.TovidY.kunluncontinent.item.wuhun.WuhunDef.Category.BEAST, "§a")
+                    .skill(1, "缠绕", com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang.SkillLanyin1::new)
+                    .skill(2, "穿刺", com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang.SkillLanyin2::new)
+                    .skill(3, "蛛网束缚", com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang.SkillLanyin3::new)
+                    .skill(4, "蓝银突刺阵", com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang.SkillLanyin4::new)
+                    .skill(5, "蓝银霸皇枪", com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang.SkillLanyin5::new)
+                    .skill(6, "寄生种子", com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang.SkillLanyin6::new)
+                    .skill(7, "蓝银真身", com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang.SkillLanyin7::new)
+                    .skill(8, "蓝银邪魔镜之灭", com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang.SkillLanyin8::new)
+                    .skill(9, "蓝银天青龙之魂", com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang.SkillLanyin9::new)
+                    .build();
+
     public static ArrayList<RegistryObject<? extends Item>> HUNJILIST = new ArrayList<>();
     static {
         HUNJILIST.add(SKILL_LEIJINHU_1);
@@ -1009,6 +1026,7 @@ public class ModItems {
         WUHUNGUOSHI.add(GUOSHI_PANSHIJUYUAN);
         WUHUNGUOSHI.add(GUOSHI_TIANSHI);
         WUHUNGUOSHI.add(GUOSHI_QISHAJIAN);
+        WUHUNGUOSHI.add(GUOSHI_LANYINHUANG);
     }
 
     public static ArrayList<RegistryObject<Item>> NORMALITEMSLIST = new ArrayList<>();

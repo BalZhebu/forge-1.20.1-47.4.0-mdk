@@ -224,4 +224,61 @@ public record SigilPreset(
             3, 0.8F,
             1,
             0xBFF7FF, 0x0B3042);
+
+    // =====================================================================
+    //  蓝银皇（蓝银绿）1~9 魂技
+    // =====================================================================
+    /** 缠绕：十二边 + 六芒，蔓藤绿。 */
+    public static final SigilPreset LANYIN_VINE = new SigilPreset(
+            12.0F, 0.76F,
+            6.0F, 0.28F, 0.68F,
+            0.30F,
+            2, 0.4F,
+            2,
+            0x9FFFB0, 0x0B3D2E);
+
+    /** 蛛网束缚：十六边 + 八芒 + 四道网线刀痕。 */
+    public static final SigilPreset LANYIN_WEB = new SigilPreset(
+            16.0F, 0.88F,
+            8.0F, 0.24F, 0.80F,
+            0.42F,
+            4, 0.0F,
+            3,
+            0x8CFFC4, 0x0A3524);
+
+    /** 蓝银突刺阵：十二边 + 九芒 + 两道突刺痕。 */
+    public static final SigilPreset LANYIN_SPIKE = new SigilPreset(
+            12.0F, 0.82F,
+            9.0F, 0.26F, 0.74F,
+            0.36F,
+            2, 0.6F,
+            3,
+            0xA8FFC2, 0x0D4A32);
+
+    /** 蓝银真身：贴身小阵，八芒 + 四藤痕，亮绿。 */
+    public static final SigilPreset LANYIN_ZHENSHEN = new SigilPreset(
+            8.0F, 0.72F,
+            8.0F, 0.30F, 0.66F,
+            0.28F,
+            4, 0.5F,
+            2,
+            0xB2FFD0, 0x0E4E36);
+
+    /** 邪魔镜：贴身镜面阵，正十二边 + 六芒，蓝银冷色。 */
+    public static final SigilPreset LANYIN_MIRROR = new SigilPreset(
+            12.0F, 0.78F,
+            6.0F, 0.26F, 0.70F,
+            0.30F,
+            0, 0.0F,
+            2,
+            0x7CE8FF, 0x0B3A4A);
+
+    /** 天青龙：十六边 + 十二芒 + 三道爪痕，砸地大阵。 */
+    public static final SigilPreset LANYIN_DRAGON = new SigilPreset(
+            16.0F, 0.88F,
+            12.0F, 0.22F, 0.82F,
+            0.44F,
+            3, 0.8F,
+            3,
+            0x9FFFBE, 0x08281C);
 }

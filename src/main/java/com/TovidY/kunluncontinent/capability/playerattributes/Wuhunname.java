@@ -11,4 +11,7 @@ public class Wuhunname {
     public static final String liejinhu = "裂金虎";
     public static final String panshijuyuan = "磐石巨猿";
     public static final String tianshi = "天使";
+
+    //植物武魂
+    public static final String lanyinhuang = "蓝银皇";
 }

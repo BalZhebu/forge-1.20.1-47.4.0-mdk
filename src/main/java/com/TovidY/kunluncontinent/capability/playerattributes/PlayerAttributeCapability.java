@@ -45,6 +45,14 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
     /** 正在吟唱的技能所在槽位；-1 = 没在吟唱（见 {@link #getCastingSlot()}）。 */
     private int castingSlot = -1;
     /**
+     * 单体魂技锁定释放：吟唱开始时锁定的目标实体 ID；-1 = 没锁目标。
+     *
+     * <p>只存在于服务端内存（<b>不写 NBT</b>，断线即作废）：
+     * 吟唱型单体技能（破甲 / 扑杀）在 V 键松开那一刻锁定目标，
+     * 吟唱完成结算时用它 {@code level().getEntity(id)} 取回实体。</p>
+     */
+    private int castingTargetEntityId = -1;
+    /**
      * 本次吟唱是否带抗打断。
      *
      * <p>抗打断在<b>吟唱开始的那一刻只掷一次骰</b>：掷中就代表整段吟唱全程不可被打断，
@@ -1175,6 +1183,15 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         return this.castingProtected;
     }
 
+    /** 吟唱开始时锁定的单体目标实体 ID；-1 = 没锁目标（见字段注释）。 */
+    public int getCastingTargetEntityId() {
+        return this.castingTargetEntityId;
+    }
+
+    public void setCastingTargetEntityId(int entityId) {
+        this.castingTargetEntityId = entityId;
+    }
+
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
         if (cap == PlayerAttributeCapabilityProvider.CAPABILITY) {
@@ -1270,6 +1287,7 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         this.castingTick = 0;
         this.requiredCastTick = 0;
         this.castingProtected = false;
+        this.castingTargetEntityId = -1;
 
         removeCastingSlowdown(player);
 

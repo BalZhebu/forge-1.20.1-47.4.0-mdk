@@ -55,6 +55,11 @@ public abstract class SkillEffect {
         return radius;
     }
 
+    /** 发包时记录的锚点坐标（「从 A 到 B」类特效的终点用，如穿刺枝条、霸皇枪）。 */
+    protected Vec3 fallbackOrigin() {
+        return fallbackOrigin;
+    }
+
     public int durationTicks() {
         return durationTicks;
     }

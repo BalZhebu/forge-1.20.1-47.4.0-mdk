@@ -167,4 +167,32 @@ public record BeamPreset(
             0.0F,
             0.05F, 1.6F,
             0x9FF6FF, 0x06222E);
+
+    // =====================================================================
+    //  蓝银皇（蓝银绿）
+    // =====================================================================
+    /**
+     * 蓝银霸皇枪：蓝色长枪光束。⚠️ {@code length = -1} 是特殊约定 ——
+     * {@code BeamEffect} 对负长度用包里的 {@code radius} 当长度
+     * （霸皇枪的枪长 = 与目标的实际距离，100 格内外都贴着目标收笔）。
+     */
+    public static final BeamPreset LANYIN_SPEAR = new BeamPreset(
+            0.5F, -1.0F, false, false,
+            1.2F,
+            0.16F, 2.8F,
+            0x7CE8FF, 0x08203A);
+
+    /** 蓝银绿竖直光柱：5 格高，轻微上涌。 */
+    public static final BeamPreset LANYIN_PILLAR = new BeamPreset(
+            0.8F, 5.0F, true, false,
+            0.0F,
+            0.10F, 1.8F,
+            0x9FFFB0, 0x0B3D2E);
+
+    /** 天青龙：30 格巨型龙柱从天而降，粗壮、低抖、高速流动。 */
+    public static final BeamPreset LANYIN_HEAVEN = new BeamPreset(
+            3.2F, 30.0F, true, false,
+            0.0F,
+            0.05F, 3.0F,
+            0xA8FFC2, 0x08281C);
 }

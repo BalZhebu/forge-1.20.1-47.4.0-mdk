@@ -61,6 +61,9 @@ public class NpcSoulGenerator {
                 MobAttributeCapability rawRingCap = createBaseRingCapability(nianxian);
 
                 MobAttributeCapability weakenedRing = HunhuanWeakener.weaken(rawRingCap);
+                // NPC 的环同样吃武魂特色配比（与玩家同一条规则，避免"NPC 的环没特色"）
+                com.TovidY.kunluncontinent.capability.hunhuanattributes.WuhunAttributeProfile
+                        .apply(weakenedRing, chosenWuhun);
                 npcRings.add(weakenedRing);
             }
 

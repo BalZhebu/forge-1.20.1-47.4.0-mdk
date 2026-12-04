@@ -57,6 +57,12 @@ public class WuhunguoshiItem extends Item {
                     break;
             case Wuhunname.tianshi:
                 itemStack = new ItemStack(ModItems.GUOSHI_TIANSHI.get());
+                break;
+            case Wuhunname.lanyinhuang:
+                itemStack = new ItemStack(ModItems.GUOSHI_LANYINHUANG.get());
+                break;
+            case Wuhunname.qishajian:
+                itemStack = new ItemStack(ModItems.GUOSHI_QISHAJIAN.get());
         }
         return itemStack;
     }

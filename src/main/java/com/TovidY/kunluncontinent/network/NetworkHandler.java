@@ -52,6 +52,7 @@ public class NetworkHandler {
         register(CPacketAllocatePoint.class, CPacketAllocatePoint::encode, CPacketAllocatePoint::decode, CPacketAllocatePoint::handle);
         register(CPacketResetPoints.class, CPacketResetPoints::encode, CPacketResetPoints::decode, CPacketResetPoints::handle);
         register(S2CCastingSyncPacket.class, S2CCastingSyncPacket::encode, S2CCastingSyncPacket::decode, S2CCastingSyncPacket::handle);
+        register(S2CSelectedSlotPacket.class, S2CSelectedSlotPacket::encode, S2CSelectedSlotPacket::decode, S2CSelectedSlotPacket::handle);
         register(S2CPoleVaultPacket.class, S2CPoleVaultPacket::encode, S2CPoleVaultPacket::decode, S2CPoleVaultPacket::handle);
         register(S2CSkillFieldPacket.class, S2CSkillFieldPacket::encode, S2CSkillFieldPacket::decode, S2CSkillFieldPacket::handle);
 

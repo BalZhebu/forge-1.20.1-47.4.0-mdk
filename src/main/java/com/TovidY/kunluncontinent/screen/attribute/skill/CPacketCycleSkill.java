@@ -4,6 +4,7 @@ import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCap
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import com.TovidY.kunluncontinent.network.NetworkHandler;
 import com.TovidY.kunluncontinent.network.client.SyncShenciAttributesPacket;
+import com.TovidY.kunluncontinent.network.server.S2CSelectedSlotPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,6 +39,8 @@ public class CPacketCycleSkill {
                 int currentIndex = cap.getSelectedSkillSlot();
                 int nextIndex = (currentIndex + 1) % 9;
                 cap.setSelectedSkillSlot(nextIndex);
+                // 服务端权威同步：客户端瞄准（单体锁定）靠它校正镜像漂移
+                S2CSelectedSlotPacket.send(player, nextIndex);
                 BaseSkillItem[] skills = cap.getWuhunSkillsMap().get(currentWuhun);
                 if (skills != null && skills[nextIndex] != null) {
                     player.displayClientMessage(

@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import com.TovidY.kunluncontinent.effect.ParticleFx;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import static com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem.dealSkillDamage;
+import static com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem.TARGETING_RANGE;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -21,6 +22,15 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * 第三魂技 · 破甲（单体）。
+ *
+ * <p>单体锁定释放：V 键长按/点按选中准心所指的生物后，突刺直接命中那个目标，
+ * <b>不再受自身周围扫描范围的限制</b>（锁定距离见 {@link #TARGETING_RANGE}）。</p>
+ *
+ * <p>目标为 {@code null}（NPC 用 FakePlayer 释放、或锁定失败）时，
+ * 保留旧版兜底逻辑：向前冲刺 + 在自身周围扫描「最近的、在准心方向上的」一个敌人。</p>
+ */
 public class SkillPohun3 extends BaseSkillItem {
 
     @Override public float getBaseCost() { return 150f; }
@@ -29,6 +39,8 @@ public class SkillPohun3 extends BaseSkillItem {
 
     @Override public int getCastTime() { return 20; }
 
+    @Override public boolean isSingleTarget() { return true; }
+
     @Override
     public String getDescriptionKey() {
         return "skill.pohunqiang.three.description";
@@ -36,27 +48,56 @@ public class SkillPohun3 extends BaseSkillItem {
 
     @Override
     public void executeEffect(Level level, Player player, float powerMultiplier, float finalDamage) {
-        this.runSkillLogic(level, player, powerMultiplier, finalDamage);
+        this.runSkillLogic(level, player, powerMultiplier, finalDamage, null);
     }
 
-    private void runSkillLogic(Level level, Player player, float powerMultiplier, float finalDamage) {
-        Vec3 look = player.getLookAngle();
-        player.setDeltaMovement(look.x * 2.5, 0.1, look.z * 2.5);
-        player.hurtMarked = true;
+    @Override
+    public void executeEffect(Level level, Player player, float powerMultiplier, float finalDamage,
+                              LivingEntity designatedTarget) {
+        this.runSkillLogic(level, player, powerMultiplier, finalDamage, designatedTarget);
+    }
+
+    private void runSkillLogic(Level level, Player player, float powerMultiplier, float finalDamage,
+                               LivingEntity designated) {
+        LivingEntity target = designated;
+        boolean locked = target != null && target.isAlive();
+
+        // 冲刺方向：锁了目标就朝目标冲；没锁到人（兜底路径）才按准心冲
+        if (locked) {
+            Vec3 toTarget = target.position().subtract(player.position());
+            if (toTarget.horizontalDistanceSqr() > 1.0e-4) {
+                Vec3 flat = new Vec3(toTarget.x, 0, toTarget.z).normalize();
+                player.setDeltaMovement(flat.x * 2.5, 0.1, flat.z * 2.5);
+                player.hurtMarked = true;
+            }
+        } else {
+            Vec3 look = player.getLookAngle();
+            player.setDeltaMovement(look.x * 2.5, 0.1, look.z * 2.5);
+            player.hurtMarked = true;
+        }
 
         if (!level.isClientSide) {
             ServerLevel serverLevel = (ServerLevel) level;
-            AABB area = player.getBoundingBox().inflate(3.5);
-            List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, area,
-                    e -> e != player && e.isAlive() && player.distanceTo(e) <= 4.0);
 
-            LivingEntity target = targets.stream()
-                    .filter(e -> {
-                        Vec3 toTarget = e.position().subtract(player.position()).normalize();
-                        return look.dot(toTarget) > 0.4;
-                    })
-                    .min(Comparator.comparingDouble(player::distanceTo))
-                    .orElse(null);
+            if (locked) {
+                // 锁定释放：目标只要还在锁定距离内就直接命中（原版扫描只有 4 格，够不着远目标）
+                if (player.distanceTo(target) > TARGETING_RANGE + 0.5F) {
+                    target = null;
+                }
+            } else {
+                // ---- 旧版兜底：NPC / 没锁到人 ----
+                AABB area = player.getBoundingBox().inflate(3.5);
+                List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, area,
+                        e -> e != player && e.isAlive() && player.distanceTo(e) <= 4.0);
+
+                target = targets.stream()
+                        .filter(e -> {
+                            Vec3 toTarget = e.position().subtract(player.position()).normalize();
+                            return player.getLookAngle().dot(toTarget) > 0.4;
+                        })
+                        .min(Comparator.comparingDouble(player::distanceTo))
+                        .orElse(null);
+            }
 
             if (target != null) {
                 dealSkillDamage(target, finalDamage, level.damageSources().indirectMagic(player, player));

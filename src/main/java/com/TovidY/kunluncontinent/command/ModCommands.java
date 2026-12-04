@@ -87,6 +87,8 @@ public class ModCommands {
         // ---- 属性与养成 ----
         KLCommands.register(d, AttributeCommand.node());
         KLCommands.register(d, TianfuCommand.node());
+        // /kunluncontinent wuhunattr recalc [武魂] | list
+        KLCommands.register(d, com.TovidY.kunluncontinent.command.tovid.WuhunAttrCommand.node());
 
         // ---- 内丹与掉落 ----
         KLCommands.register(d, NeidanCommand.node());

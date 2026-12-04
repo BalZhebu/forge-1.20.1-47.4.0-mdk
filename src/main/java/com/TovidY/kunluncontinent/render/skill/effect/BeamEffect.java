@@ -115,6 +115,9 @@ public class BeamEffect extends SkillEffect {
         }
         Vec3 side = computeSide(direction);
 
+        // ---- 长度：预设 length < 0 = 动态长度，用包里的 radius（如霸皇枪按与目标的实际距离）----
+        float length = preset.length() < 0.0F ? radius() : preset.length();
+
         // ---- 起点：施法者位置（帧间插值，否则走动时整条带子会跳）+ 预设的高度偏移 ----
         Vec3 anchorPos = anchor(partialTick);
         double sx = anchorPos.x - cameraPos.x;
@@ -124,7 +127,7 @@ public class BeamEffect extends SkillEffect {
         setUniform(shader, "Start", (float) sx, (float) sy, (float) sz);
         setUniform(shader, "Dir", (float) direction.x, (float) direction.y, (float) direction.z);
         setUniform(shader, "Side", (float) side.x, (float) side.y, (float) side.z);
-        setUniform(shader, "Length", preset.length());
+        setUniform(shader, "Length", length);
         setUniform(shader, "HalfWidth", preset.halfWidth());
         setUniform(shader, "Time", elapsedSeconds);
         setUniform(shader, "Age", progress(gameTime, partialTick));
@@ -149,9 +152,9 @@ public class BeamEffect extends SkillEffect {
         double rx = side.x * w;
         double ry = side.y * w;
         double rz = side.z * w;
-        double ex = sx + direction.x * preset.length();
-        double ey = sy + direction.y * preset.length();
-        double ez = sz + direction.z * preset.length();
+        double ex = sx + direction.x * length;
+        double ey = sy + direction.y * length;
+        double ez = sz + direction.z * length;
 
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);

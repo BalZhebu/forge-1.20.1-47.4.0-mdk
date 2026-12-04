@@ -149,6 +149,23 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add("skill.tianshi.eight.description", "消耗%s点精神力，圣裁之域：展开半径 20 格的圣光领域，持续 20 秒。每 2 秒从中心推翻出一圈光波，被扫到的敌人受到伤害并被禁锢 10 秒；范围内除你以外的生物无法离开");
         add("skill.tianshi.nine.description", "消耗%s点精神力，终焉救赎：巨大的圣光从天而降砸向准星所指的地面，落地后光波向外扩散至 30 格，扫到的敌人受到极高倍率伤害，并有 1%% 概率无视实力直接斩杀");
 
+        //蓝银皇 1~9
+        add("skill.lanyinhuang.one.description", "消耗%s点精神力，缠绕：对面前6格扇形内的生物施加缠绕并造成一次伤害。");
+        add("skill.lanyinhuang.two.description", "消耗%s点精神力，穿刺：绿色蓝银草化作藤蔓刺去，对面前7格内的所有敌人造成一次群体伤害");
+        add("skill.lanyinhuang.three.description", "消耗%s点精神力，蛛网束缚：对自身周围20格（高度8格）内的所有生物施加缠绕后并造成伤害。");
+        add("skill.lanyinhuang.four.description", "消耗%s点精神力，蓝银突刺阵：对周围 25 格的敌人造成一次范围高伤害，每个敌人脚下炸出绿色突刺");
+        add("skill.lanyinhuang.five.description", "消耗%s点精神力，蓝银霸皇枪：单体爆发魂技（V 键锁定），凝聚一把蓝色长枪刺向 100 格内锁定的目标，造成高额单体伤害");
+        add("skill.lanyinhuang.six.description", "消耗%s点精神力，寄生种子：对面前8格内的敌人施加寄生，每0.5秒扣除其最大生命值的0.1%%，扣除血量的数值×10恢复给玩家自身，持续 30 秒；寄生结束后目标若存活，有60%%概率获得5分钟的免疫寄生");
+        add("skill.lanyinhuang.7.description", "开启蓝银真身：基础属性全属性增幅 100%%，生命上限（面板）+30%%；维持消耗为普通武魂的10倍，精神力低于上限10%%时自动解除，再次释放可提前关闭。开启后进入冷却");
+        add("skill.lanyinhuang.eight.description", "消耗%s点精神力，蓝银邪魔镜之灭：附加一面绝对护盾，可绝对免疫一次伤害；免疫后或15秒到时镜面破碎，对周围40格（高度8格）内所有生物造成一次高额群体攻击。");
+        add("skill.lanyinhuang.nine.description", "消耗%s点精神力，蓝银天青龙之魂：光芒砸向地面，对面前 50×50×30 范围内的敌人造成一次巨额伤害（倍率极高）");
+
+        add("effect.kunluncontinent.lanyinhuang", "§a蓝银真身");
+        add("effect.kunluncontinent.jisheng", "§a寄生");
+        add("effect.kunluncontinent.jisheng_mianyi", "§a免疫寄生");
+        add("effect.kunluncontinent.lanyin_vine_bind", "§a缠绕");
+        add("effect.kunluncontinent.lanyin_web_bind", "§a蛛网束缚");
+        add("effect.kunluncontinent.mirror_shield", "§b邪魔镜");
 
         //锻造模版
         add(ModItems.RINSEI_FORGING_TEMPLATE.get(), "§b凛晶锻造模版");
@@ -240,8 +257,8 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add("tooltip.sunken_silver_ore.tooltip","生成在末地的 0 ~ 128 高度之间");
         add("tooltip.cold_hearterd_steel_ore.tooltip","生成在极寒冰域的 -64 ~ 0 高度之间");
         add("tooltip.ruby_ore.tooltip","生成在主世界的 -64 ~ -5 高度之间");
-        add("tooltip.amethyst_ore.tooltip","生成在地狱的 -0 ~ 100 高度之间");
-        add("tooltip.sapphire_ore.tooltip","生成在末地的 -0 ~ 100 高度之间");
+        add("tooltip.amethyst_ore.tooltip","生成在末地的 -0 ~ 100 高度之间");
+        add("tooltip.sapphire_ore.tooltip","生成在地狱的 -0 ~ 100 高度之间");
         add("tooltip.starlight_stone_ore.tooltip","生成在极寒冰域的 -64 ~ 0 高度之间");
 
         add("item.kunluncontinent.guide_book.tooltip","§7第一次进入游戏即可获得");
@@ -755,6 +772,7 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add(ModItems.GUOSHI_QISHAJIAN.get(), "§c武魂精华 - 七杀剑");
         add(ModItems.GUOSHI_LEIJINHU.get(), "§c武魂精华 - 裂金虎");
         add(ModItems.GUOSHI_PANSHIJUYUAN.get(), "§c武魂精华 - 磐石巨猿");
+        add(ModItems.GUOSHI_LANYINHUANG.get(), "§c武魂精华 - 蓝银皇");
         add(ModItems.GUOSHI_TIANSHI.get(), "§c武魂精华 - 天使");
         add("服用后觉醒武魂", "§2服用后觉醒%s武魂");
 

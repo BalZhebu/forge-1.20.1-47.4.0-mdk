@@ -3,6 +3,7 @@ package com.TovidY.kunluncontinent.screen.attribute.skill;
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapabilityProvider;
 import com.TovidY.kunluncontinent.network.NetworkHandler;
 import com.TovidY.kunluncontinent.network.client.SyncShenciAttributesPacket;
+import com.TovidY.kunluncontinent.network.server.S2CSelectedSlotPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -30,6 +31,8 @@ public class CPacketReleaseDirectSkill {
             if (player != null) {
                 player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
                     cap.setSelectedSkillSlot(msg.slot);
+                    // 服务端权威同步：客户端瞄准（单体锁定）靠它校正镜像漂移
+                    S2CSelectedSlotPacket.send(player, msg.slot);
                     NetworkHandler.INSTANCE.sendTo(
                             new SyncShenciAttributesPacket(cap),
                             player.connection.connection,

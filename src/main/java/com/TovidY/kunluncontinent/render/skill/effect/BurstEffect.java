@@ -140,6 +140,17 @@ public class BurstEffect extends SkillEffect {
     public static final Style JUYUAN_BURST =
             new Style(SHADER_BURST, false, 0.0F, 0xE8B44C, 0x3A2A10);
 
+    // ---- 蓝银皇（蓝银绿） ----
+    /** 通用爆点：穿刺 / 霸皇枪 / 突刺阵 / 天青龙收尾。 */
+    public static final Style LANYIN_BURST =
+            new Style(SHADER_BURST, false, 0.0F, 0xA8FFC2, 0x0B3D2E);
+    /** 寄生种子：目标身上种子萌发的绿色小爆点。 */
+    public static final Style LANYIN_PARASITE =
+            new Style(SHADER_BURST, false, 0.0F, 0x9FFFB0, 0x14523A);
+    /** 邪魔镜破碎：蓝银冷色大爆点。 */
+    public static final Style LANYIN_MIRROR_BREAK =
+            new Style(SHADER_BURST, false, 0.0F, 0x7CE8FF, 0x0B3A4A);
+
 
     private final Style style;
 

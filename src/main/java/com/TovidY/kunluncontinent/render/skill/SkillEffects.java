@@ -13,6 +13,9 @@ import com.TovidY.kunluncontinent.render.skill.effect.QishaSwordFallEffect;
 import com.TovidY.kunluncontinent.render.skill.effect.SigilEffect;
 import com.TovidY.kunluncontinent.render.skill.effect.SigilPreset;
 import com.TovidY.kunluncontinent.render.skill.effect.ShockwaveEffect;
+import com.TovidY.kunluncontinent.render.skill.effect.SpearEffect;
+import com.TovidY.kunluncontinent.render.skill.effect.VineSpikeEffect;
+import com.TovidY.kunluncontinent.render.skill.effect.VineTendrilEffect;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -198,6 +201,32 @@ public final class SkillEffects {
                 (ownerEntityId, origin, radius, startTick, durationTicks) ->
                         new ArcEffect(ownerEntityId, origin, radius, startTick, durationTicks,
                                 0xFF4A5A, 0x8B0016));
+
+        // =====================================================================
+        //  蓝银皇 1~9：复用 sigil / beam / burst / shock / arc，只加自己的蓝银绿预设
+        // =====================================================================
+        register(SkillEffectStyles.SIGIL_LANYIN_VINE, sigil(SigilPreset.LANYIN_VINE));
+        register(SkillEffectStyles.SIGIL_LANYIN_WEB, sigil(SigilPreset.LANYIN_WEB));
+        register(SkillEffectStyles.SIGIL_LANYIN_SPIKE, sigil(SigilPreset.LANYIN_SPIKE));
+        register(SkillEffectStyles.SIGIL_LANYIN_ZHENSHEN, sigil(SigilPreset.LANYIN_ZHENSHEN));
+        register(SkillEffectStyles.SIGIL_LANYIN_MIRROR, sigil(SigilPreset.LANYIN_MIRROR));
+        register(SkillEffectStyles.SIGIL_LANYIN_DRAGON, sigil(SigilPreset.LANYIN_DRAGON));
+        register(SkillEffectStyles.BEAM_LANYIN_SPEAR, beam(BeamPreset.LANYIN_SPEAR));
+        register(SkillEffectStyles.BEAM_LANYIN_PILLAR, beam(BeamPreset.LANYIN_PILLAR));
+        register(SkillEffectStyles.BEAM_LANYIN_HEAVEN, beam(BeamPreset.LANYIN_HEAVEN));
+        register(SkillEffectStyles.BURST_LANYIN, burst(BurstEffect.LANYIN_BURST));
+        register(SkillEffectStyles.BURST_LANYIN_PARASITE, burst(BurstEffect.LANYIN_PARASITE));
+        register(SkillEffectStyles.BURST_LANYIN_MIRROR_BREAK, burst(BurstEffect.LANYIN_MIRROR_BREAK));
+        register(SkillEffectStyles.SHOCK_LANYIN, ShockwaveEffect::new);
+        // 三维几何类（POSITION_COLOR 直接拼枝条 / 长枪，平面 fsh 画不出来）
+        register(SkillEffectStyles.VINE_TENDRIL, VineTendrilEffect::new);
+        register(SkillEffectStyles.VINE_SPIKE, VineSpikeEffect::new);
+        register(SkillEffectStyles.SPEAR_LANYIN, SpearEffect::new);
+        // 穿刺：绿色藤蔓横扫（复用天使的 ArcEffect，只换配色）
+        register(SkillEffectStyles.SLASH_LANYIN,
+                (ownerEntityId, origin, radius, startTick, durationTicks) ->
+                        new ArcEffect(ownerEntityId, origin, radius, startTick, durationTicks,
+                                0x8CFFC4, 0x0A3524));
     }
 
     /**

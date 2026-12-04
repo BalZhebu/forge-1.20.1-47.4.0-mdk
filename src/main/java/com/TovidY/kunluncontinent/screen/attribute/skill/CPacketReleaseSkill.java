@@ -12,6 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.network.NetworkEvent;
@@ -41,14 +42,29 @@ public class CPacketReleaseSkill {
      */
     public static final int BATCH_CAST_TICKS = 70;
 
+    /**
+     * 单体魂技锁定释放：客户端选中的目标实体 ID。
+     *
+     * <p>{@code -1} = 没锁目标（客户端准心没对准任何生物 / 旧客户端没传）。
+     * 服务端会校验目标合法性（存活、不是自己、距离 ≤ {@link BaseSkillItem#TARGETING_RANGE} + 容差），
+     * 不合法就当作没锁目标，技能走自己的兜底扫描。</p>
+     */
+    private final int targetEntityId;
+
     public CPacketReleaseSkill() {
+        this(-1);
+    }
+
+    public CPacketReleaseSkill(int targetEntityId) {
+        this.targetEntityId = targetEntityId;
     }
 
     public static void encode(CPacketReleaseSkill msg, FriendlyByteBuf buffer) {
+        buffer.writeInt(msg.targetEntityId);
     }
 
     public static CPacketReleaseSkill decode(FriendlyByteBuf buffer) {
-        return new CPacketReleaseSkill();
+        return new CPacketReleaseSkill(buffer.readInt());
     }
 
     public static void handle(CPacketReleaseSkill msg, Supplier<NetworkEvent.Context> ctx) {
@@ -58,7 +74,7 @@ public class CPacketReleaseSkill {
                 return;
             }
             player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap ->
-                    executeRelease(player, cap));
+                    executeRelease(player, cap, msg.targetEntityId));
         });
         ctx.get().setPacketHandled(true);
     }
@@ -125,10 +141,43 @@ public class CPacketReleaseSkill {
 
     /** 释放当前选中槽位（轮盘释放键 / V 键 / 左侧快捷绑定）。 */
     public static void executeRelease(ServerPlayer player, PlayerAttributeCapability cap) {
-        Result result = tryRelease(player, cap, cap.getSelectedSkillSlot(), ReleaseMode.SINGLE);
+        executeRelease(player, cap, -1);
+    }
+
+    /**
+     * 释放当前选中槽位，并把客户端锁定的目标传进去（单体魂技锁定释放路径）。
+     *
+     * <p>目标合法性在 {@link #tryRelease} 里、拿到技能之后统一校验
+     * （校验距离用的是<b>该技能自己的</b> {@link BaseSkillItem#getTargetingRange()}），
+     * 不合法一律当作没锁目标 —— 技能自己兜底扫描，行为与旧版一致。</p>
+     */
+    public static void executeRelease(ServerPlayer player, PlayerAttributeCapability cap, int targetEntityId) {
+        Result result = tryRelease(player, cap, cap.getSelectedSkillSlot(), ReleaseMode.SINGLE, targetEntityId);
         if (result == Result.TOGGLE_OFF || result == Result.SUCCESS || result == Result.FAILED) {
             SynsAPI.synsPlayerAttribute(player);
         }
+    }
+
+    /**
+     * 校验并解析客户端传来的锁定目标。
+     *
+     * @param range 该技能允许的最大锁定距离
+     * @return 合法目标；任何一项不满足都返回 {@code null}（视为没锁到人）
+     */
+    private static LivingEntity resolveTarget(ServerPlayer player, int entityId, float range) {
+        if (entityId < 0) {
+            return null;
+        }
+        if (!(player.level().getEntity(entityId) instanceof LivingEntity living)) {
+            return null;
+        }
+        if (living == player || !living.isAlive() || living.isSpectator()) {
+            return null;
+        }
+        if (player.distanceTo(living) > range + 0.5F) {
+            return null;
+        }
+        return living;
     }
 
     /**
@@ -146,6 +195,28 @@ public class CPacketReleaseSkill {
      * @return 本次尝试的结果，调用方据此决定提示、回同步与排队
      */
     public static Result tryRelease(ServerPlayer player, PlayerAttributeCapability cap, int slot, ReleaseMode mode) {
+        return tryRelease(player, cap, slot, mode, -1);
+    }
+
+    /**
+     * 尝试释放某个槽位。
+     *
+     * @param mode 释放模式（单发 / 批量允许吟唱 / 批量禁止吟唱）。
+     *             批量模式下：<ul>
+     *                <li><b>不打印失败类提示</b> —— 否则 9 个技能会把 ActionBar 刷成一片，
+     *                    玩家只看得到最后一条，根本不知道哪些成功哪些失败。
+     *                    放完会由 {@code SkillBatchRelease} 给一条汇总；</li>
+     *                <li><b>不做开关型技能的开 / 关</b> —— 一键释放不该顺手改变「真身开着」这种状态；</li>
+     *                <li><b>一批最多只发起一次吟唱</b>：第一次遇到的吟唱技能锁死
+     *                    {@link #BATCH_CAST_TICKS}（3.5 秒），之后的吟唱技能直接跳过。</li>
+     *              </ul>
+     * @param targetEntityId 单体魂技锁定释放的目标实体 ID（-1 = 没锁目标）。
+     *                       拿到技能后按<b>该技能自己的</b> {@code getTargetingRange()} 校验，
+     *                       不合法当没锁目标（走技能自身兜底）。
+     * @return 本次尝试的结果，调用方据此决定提示、回同步与排队
+     */
+    public static Result tryRelease(ServerPlayer player, PlayerAttributeCapability cap, int slot, ReleaseMode mode,
+                                    int targetEntityId) {
         String currentWuhun = cap.getWuhunName();
         if (currentWuhun == null) {
             if (!mode.quiet()) {
@@ -166,6 +237,10 @@ public class CPacketReleaseSkill {
             }
             return Result.EMPTY_SLOT;
         }
+
+        // 单体魂技锁定释放：目标合法性在这里校验（距离按该技能自己的锁定距离）
+        LivingEntity target = resolveTarget(player, targetEntityId,
+                skill.isSingleTarget() ? skill.getTargetingRange() : BaseSkillItem.TARGETING_RANGE);
 
         // 该槽位对应魂环的年限（决定消耗系数与威力倍率）
         int nianxian = 10;
@@ -234,6 +309,8 @@ public class CPacketReleaseSkill {
                     player.getRandom().nextFloat() < ModAttributeAPI.getKangdapan(player);
 
             cap.startCasting(skill, slot, effectiveCastTime, protectedCast);
+            // 单体魂技锁定释放：把锁定的目标交给吟唱，完成结算时用它
+            cap.setCastingTargetEntityId(target != null ? target.getId() : -1);
             AttributeInstance speedAttr = player.getAttribute(Attributes.MOVEMENT_SPEED);
             if (speedAttr != null && !speedAttr.hasModifier(CASTING_SLOWDOWN_MODIFIER)) {
                 speedAttr.addTransientModifier(CASTING_SLOWDOWN_MODIFIER);
@@ -256,9 +333,13 @@ public class CPacketReleaseSkill {
             return Result.STARTED_CASTING;
         }
 
-        boolean cast = skill.handleRelease(player.level(), player, nianxian);
+        boolean cast = skill.handleRelease(player.level(), player, nianxian, target);
         if (cast) {
             cap.setSkillLastUsedTime(currentWuhun, slot, currentTime);
+        } else if (!mode.quiet()) {
+            // ⚠️ handleRelease 返回 false 原来是**静默**的（只有它自己内部才知道原因），
+            //    玩家看到的现象就是"按了技能完全没反应"。这里必须给反馈。
+            player.displayClientMessage(Component.literal("§c魂技未能生效（冷却中或精神力不足）"), true);
         }
         return cast ? Result.SUCCESS : Result.FAILED;
     }

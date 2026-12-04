@@ -43,6 +43,20 @@ public final class SkillFieldSender {
     }
 
     /**
+     * <b>双端点</b>特效：owner 仍挂施法者（用于取起点 / 朝向），但锚点坐标是另一个点。
+     *
+     * <p>给「从施法者飞到目标」这一类用（穿刺藤蔓、霸皇枪）：客户端同时拿到
+     * 施法者实体（起点）与包里的 origin（终点），自己算整条轨迹。
+     * ⚠️ 不能用 {@link #send} —— 那个的 owner 是 -1，客户端取不到起点。</p>
+     */
+    public static void sendAnchored(ServerPlayer caster, int style, double x, double y, double z,
+                                    float radius, int durationTicks) {
+        NetworkHandler.INSTANCE.send(
+                PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> caster),
+                new S2CSkillFieldPacket(style, caster.getId(), x, y, z, radius, durationTicks));
+    }
+
+    /**
      * 方块 / 世界事件用的广播：发给该维度里 {@value #BROADCAST_RANGE} 格内的所有玩家。
      *
      * <p>没有「施法者实体」时不能走 {@code TRACKING_ENTITY_AND_SELF}（那需要实体），

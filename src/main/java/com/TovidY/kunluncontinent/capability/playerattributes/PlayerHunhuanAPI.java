@@ -229,6 +229,10 @@ public class PlayerHunhuanAPI {
                 }
 
                 MobAttributeCapability weakenedCap = HunhuanWeakener.weaken(monsterCap);
+                // 武魂特色：按「这枚环归属的武魂」改写 11 项属性配比
+                // （高攻武魂攻高防低 / 铁壁武魂反过来 —— 见 WuhunAttributeProfile）
+                com.TovidY.kunluncontinent.capability.hunhuanattributes.WuhunAttributeProfile
+                        .apply(weakenedCap, activeName);
                 listForActive.add(weakenedCap);
 
                 player.sendSystemMessage(Component.literal("成功吸收" + monsterCap.getNianxian() + "年魂环！"));

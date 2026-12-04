@@ -161,6 +161,22 @@ public final class ClientPacketHandlers {
         }
     }
 
+    /**
+     * 选中魂技槽位的服务端权威同步（单体魂技「锁定释放」）。
+     *
+     * <p>写入客户端 capability 的 {@code selectedSkillIndexMap} ——
+     * 客户端判断「当前选中槽位是不是单体技」全靠这份表，
+     * 镜像漂移时靠本包校正。</p>
+     */
+    public static void selectedSlotSync(int slot) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY)
+                .ifPresent(cap -> cap.setSelectedSkillSlot(slot));
+    }
+
     /** NPC 的魂环数据写入客户端缓存。 */
     public static void npcWuhun(int entityId, List<Integer> nianxianList) {
         ClientLevel level = Minecraft.getInstance().level;

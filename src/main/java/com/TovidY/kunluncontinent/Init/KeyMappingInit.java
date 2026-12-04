@@ -2,6 +2,7 @@ package com.TovidY.kunluncontinent.Init;
 
 import com.TovidY.kunluncontinent.KlMain;
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapabilityProvider;
+import com.TovidY.kunluncontinent.event.client.SkillTargetingClient;
 import com.TovidY.kunluncontinent.network.NetworkHandler;
 import com.TovidY.kunluncontinent.network.client.CPacketOpenAttrubuteGUI;
 import com.TovidY.kunluncontinent.network.client.CPacketQiehuanWuhun;
@@ -70,7 +71,12 @@ public class KeyMappingInit {
         public static void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null || mc.level == null) return;
+            if (mc.player == null || mc.level == null) {
+                SkillTargetingClient.resetAiming();
+                return;
+            }
+            // 瞄准过程中打开了别的界面 → 静默取消（不发包），并清掉发光边框
+            SkillTargetingClient.cancelIfInvalid(mc);
 
             // R 键轮盘长按/短按逻辑
             if (SKILL_WHEEL.isDown()) {
@@ -82,6 +88,7 @@ public class KeyMappingInit {
                 }
             } else {
                 if (rKeyDownTicks > 0 && rKeyDownTicks <= 5) {
+                    SkillTargetingClient.mirrorCycleSelection(mc);
                     NetworkHandler.INSTANCE.sendToServer(new CPacketCycleSkill());
                 }
                 rKeyDownTicks = 0;
@@ -89,9 +96,30 @@ public class KeyMappingInit {
 
             if (mc.screen == null) {
 
-                while (RELEASE_SKILL.consumeClick()) {
-                    NetworkHandler.INSTANCE.sendToServer(new CPacketReleaseSkill());
+                // ============ V 键：单体魂技「锁定释放」流程 ============
+                // 长按：V 按下那一刻，若当前选中槽位是单体魂技 → 进入瞄准模式，
+                //       每刻准心 7 格内拾取目标（发光边框标亮），松开才发包释放；
+                // 点按 / 非单体魂技：保持原来的「按下立即释放」。
+                if (!SkillTargetingClient.isAiming() && RELEASE_SKILL.isDown()) {
+                    SkillTargetingClient.tryBeginAiming(mc);
                 }
+                if (SkillTargetingClient.isAiming()) {
+                    // 吃掉按下事件产生的 click，避免松开瞬间又触发一次普通释放
+                    while (RELEASE_SKILL.consumeClick()) {
+                    }
+                    SkillTargetingClient.clientTick(mc);
+                } else {
+                    while (RELEASE_SKILL.consumeClick()) {
+                        // 亚 tick 内按下即松开（点按）：单体魂技也带上准心目标；
+                        // 非单体魂技目标恒为 -1，服务端当没锁目标处理（行为与旧版一致）
+                        NetworkHandler.INSTANCE.sendToServer(new CPacketReleaseSkill(SkillTargetingClient.quickPickTargetId(mc)));
+                    }
+                }
+                if (SkillTargetingClient.isAiming() && !RELEASE_SKILL.isDown()) {
+                    SkillTargetingClient.endAiming(mc);
+                }
+                // ============ V 键流程结束 ============
+
                 while (ATTRIBUTE_MAPPING.consumeClick()) {
                     NetworkHandler.INSTANCE.sendToServer(new CPacketOpenAttrubuteGUI());
                 }
@@ -109,6 +137,8 @@ public class KeyMappingInit {
                     List<Integer> distinctSlots = new ArrayList<>(new LinkedHashSet<>(firedSlots));
                     if (distinctSlots.size() == 1) {
                         int slot = distinctSlots.get(0);
+                        // 快捷键直发会改服务端选中槽位，客户端同步镜像（单体瞄准靠它判断）
+                        SkillTargetingClient.mirrorDirectSelection(mc, slot);
                         for (int i = 0; i < firedSlots.size(); i++) {
                             NetworkHandler.INSTANCE.sendToServer(new CPacketReleaseDirectSkill(slot));
                         }

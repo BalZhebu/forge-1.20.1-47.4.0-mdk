@@ -288,4 +288,42 @@ public final class SkillEffectStyles {
      * 外阵 ALTAR(68) / 中阵 HEXA(76) / 内阵 SEAL(77)，颜色本来就是冰蓝到近白。</p>
      */
     public static final int BURST_ICE_SUMMON = 78;
+
+    // =====================================================================
+    //  蓝银皇（蓝银绿）1~9 魂技 —— 复用 sigil / beam / burst / shock / arc 五条 fsh，只加预设
+    // =====================================================================
+    /** 缠绕：脚下蔓藤法阵（12 边 + 6 芒）。 */
+    public static final int SIGIL_LANYIN_VINE = 80;
+    /** 蛛网束缚：20 格蛛网大阵（16 边 + 8 芒 + 4 刀痕）。 */
+    public static final int SIGIL_LANYIN_WEB = 81;
+    /** 蓝银突刺阵：中心大阵（12 边 + 9 芒）。 */
+    public static final int SIGIL_LANYIN_SPIKE = 82;
+    /** 蓝银霸皇枪：蓝色长枪光束（length 预设为负 = 用 radius 当长度）。 */
+    public static final int BEAM_LANYIN_SPEAR = 83;
+    /** 蓝银绿竖直光柱（突刺阵 / 真身）。 */
+    public static final int BEAM_LANYIN_PILLAR = 84;
+    /** 天青龙：天空砸下的巨型龙柱。 */
+    public static final int BEAM_LANYIN_HEAVEN = 85;
+    /** 寄生种子：目标身上种子萌发的爆点。 */
+    public static final int BURST_LANYIN_PARASITE = 86;
+    /** 蓝银绿通用爆点（穿刺 / 霸皇枪 / 突刺阵）。 */
+    public static final int BURST_LANYIN = 87;
+    /** 邪魔镜破碎的大爆点。 */
+    public static final int BURST_LANYIN_MIRROR_BREAK = 88;
+    /** 蓝银真身：贴身蔓藤大阵。 */
+    public static final int SIGIL_LANYIN_ZHENSHEN = 89;
+    /** 邪魔镜：贴身镜面阵。 */
+    public static final int SIGIL_LANYIN_MIRROR = 90;
+    /** 天青龙：龙头砸地大阵（16 边 + 12 芒 + 三爪痕）。 */
+    public static final int SIGIL_LANYIN_DRAGON = 91;
+    /** 蓝银绿冲击环（ShockwaveEffect）。 */
+    public static final int SHOCK_LANYIN = 92;
+    /** 穿刺：绿色藤蔓横扫（ArcEffect）。 */
+    public static final int SLASH_LANYIN = 93;
+    /** 穿刺：绿色枝条从施法者甩出、扎进目标体内（三维几何）。 */
+    public static final int VINE_TENDRIL = 94;
+    /** 突刺阵：从目标脚底钻出的藤蔓突刺（三维几何）。 */
+    public static final int VINE_SPIKE = 95;
+    /** 霸皇枪：几何长枪飞向目标（三维几何）。 */
+    public static final int SPEAR_LANYIN = 96;
 }

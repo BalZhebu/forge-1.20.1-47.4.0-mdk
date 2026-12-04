@@ -52,6 +52,18 @@ public class ModEffects {
     //禁锢（圣光锁链 / 圣裁之域）：移速归零 + 无法攻击
     public static final RegistryObject<MobEffect> JINGU = REGISTER.register("jingu", JinguEffect::new);
 
+    //蓝银皇
+    public static final RegistryObject<MobEffect> LANYINHUANG = REGISTER.register("lanyinhuang", com.TovidY.kunluncontinent.potion.skilleffect.wuhun.LanyinhuangEffect::new);
+    //寄生（蓝银皇六魂技）：可见标记，扣血走 LanyinParasite 调度器
+    public static final RegistryObject<MobEffect> JISHENG = REGISTER.register("jisheng", com.TovidY.kunluncontinent.potion.specialeffects.JishengEffect::new);
+    //免疫寄生：寄生结束 60% 概率获得，5 分钟内不能再被种下寄生
+    public static final RegistryObject<MobEffect> JISHENG_IMMUNE = REGISTER.register("jisheng_mianyi", com.TovidY.kunluncontinent.potion.specialeffects.JishengImmuneEffect::new);
+    //缠绕 / 蛛网束缚的客户端渲染标记（禁锢本体仍走 JINGU）
+    public static final RegistryObject<MobEffect> LANYIN_VINE_BIND = REGISTER.register("lanyin_vine_bind", com.TovidY.kunluncontinent.potion.specialeffects.LanyinVineBindEffect::new);
+    public static final RegistryObject<MobEffect> LANYIN_WEB_BIND = REGISTER.register("lanyin_web_bind", com.TovidY.kunluncontinent.potion.specialeffects.LanyinWebBindEffect::new);
+    //邪魔镜护盾的客户端渲染标记（护盾状态机在 LanyinShield）
+    public static final RegistryObject<MobEffect> MIRROR_SHIELD = REGISTER.register("mirror_shield", com.TovidY.kunluncontinent.potion.specialeffects.MirrorShieldEffect::new);
+
     //神之凝视
     public static final RegistryObject<MobEffect> THE_GAZE_OF_GOD = REGISTER.register("the_gaze_of_god", TheGazeOfGodEffect::new);
 

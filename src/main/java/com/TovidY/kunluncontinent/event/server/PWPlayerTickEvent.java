@@ -764,7 +764,20 @@ public class PWPlayerTickEvent {
             }
             float powerMultiplier = castingSkill.getPowerMultiplier(nianxian);
             float costMultiplier = castingSkill.getCostMultiplier(nianxian);
-            castingSkill.executeEffect(player.level(), player, powerMultiplier);
+            // 单体魂技锁定释放：取回吟唱开始时锁定的目标。
+            // 允许吟唱期间目标跑远一点（+3 格容差），死了才回落 null（技能自行兜底）。
+            LivingEntity castTarget = null;
+            int castTargetId = cap.getCastingTargetEntityId();
+            float castRange = castingSkill.getTargetingRange();
+            if (castTargetId >= 0
+                    && player.level().getEntity(castTargetId) instanceof LivingEntity living
+                    && living.isAlive()
+                    && player.distanceTo(living) <= castRange + 3.0F) {
+                castTarget = living;
+            }
+            float finalDamage = castingSkill.getSkillBaseDamage(player)
+                    * castingSkill.getDamageMultiplier() * powerMultiplier;
+            castingSkill.executeEffect(player.level(), player, powerMultiplier, finalDamage, castTarget);
             castingSkill.applyPenalty(player, costMultiplier);
             cap.setSkillLastUsedTime(currentWuhun, castSlot, gameTime);
             player.displayClientMessage(Component.translatable("gui.kunluncontinent.cast_shifa"), true);

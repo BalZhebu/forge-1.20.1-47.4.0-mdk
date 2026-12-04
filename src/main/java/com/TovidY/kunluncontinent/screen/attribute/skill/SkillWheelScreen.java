@@ -5,6 +5,7 @@ import com.TovidY.kunluncontinent.Init.KeyMappingInit;
 import com.TovidY.kunluncontinent.capability.mobattributes.MobAttributeCapability;
 import com.TovidY.kunluncontinent.capability.playerattributes.FlySpeedTuning;
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapability;
+import com.TovidY.kunluncontinent.event.client.SkillTargetingClient;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import com.TovidY.kunluncontinent.network.NetworkHandler;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -370,6 +371,8 @@ public class SkillWheelScreen extends KunlunScreenBase {
     @Override
     public void onClose() {
         if (hoveredSlot != -1) {
+            // 客户端同步镜像选中槽位（单体魂技锁定释放靠客户端这份表判断）
+            SkillTargetingClient.mirrorWheelSelection(Minecraft.getInstance(), hoveredSlot);
             NetworkHandler.INSTANCE.sendToServer(new CPacketSelectSkill(hoveredSlot));
         }
         super.onClose();

@@ -143,6 +143,13 @@ public class MobAttributeCapability extends CapabilityAttributeBase implements I
         nbt.putBoolean("isWeakened", isWeakened); // 保存削弱标记
         nbt.putString("towerSkillsTag", towerSkillsTag); // 挑战塔词条标签（同步给客户端画词条行）
         nbt.putString("sourceType", sourceType); // 来源生物实体类型 ID（特殊魂环判定用）
+        // 武魂配比快照（WuhunAttributeProfile）：改写前的 11 项原值，重算时从这里出发
+        if (profileBase != null) {
+            nbt.put("profileBase", profileBase.copy());
+        }
+        if (!profileWuhun.isEmpty()) {
+            nbt.putString("profileWuhun", profileWuhun);
+        }
         return nbt;
     }
 
@@ -156,6 +163,31 @@ public class MobAttributeCapability extends CapabilityAttributeBase implements I
         if (nbt.contains("isWeakened")) this.isWeakened = nbt.getBoolean("isWeakened"); // 读取削弱标记
         this.towerSkillsTag = nbt.getString("towerSkillsTag");
         this.sourceType = nbt.getString("sourceType");
+        if (nbt.contains("profileBase")) {
+            this.profileBase = nbt.getCompound("profileBase").copy();
+        }
+        this.profileWuhun = nbt.getString("profileWuhun");
+    }
+
+    /** 武魂配比改写前的属性快照（{@code WuhunAttributeProfile} 专用，空 = 没被任何武魂改写过）。 */
+    private CompoundTag profileBase = null;
+    /** 上一次套用的武魂名（调试 / 换武魂重算用）。 */
+    private String profileWuhun = "";
+
+    public CompoundTag getProfileBase() {
+        return profileBase;
+    }
+
+    public void setProfileBase(CompoundTag profileBase) {
+        this.profileBase = profileBase == null ? null : profileBase.copy();
+    }
+
+    public String getProfileWuhun() {
+        return profileWuhun == null ? "" : profileWuhun;
+    }
+
+    public void setProfileWuhun(String profileWuhun) {
+        this.profileWuhun = profileWuhun == null ? "" : profileWuhun;
     }
 
     /** 挑战塔词条标签（仅用于客户端名牌第二行显示，空串 = 无词条）。 */
