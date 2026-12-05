@@ -54,6 +54,10 @@ public class SkillPanshijuyuan2 extends BaseBuffSkill {
     @Override
     protected float getUpkeepMultiplier() { return 8.000000f; }
 
+    /** 常驻：关闭武魂后石肤继续生效，维持费改为单独结算。 */
+    @Override
+    protected boolean persistsWithoutWuhun() { return true; }
+
     @Override
     protected String getActiveMessage() { return "§6§l石肤"; }
 

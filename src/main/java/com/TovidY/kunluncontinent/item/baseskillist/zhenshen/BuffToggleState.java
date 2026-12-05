@@ -35,10 +35,15 @@ import java.util.function.Function;
  *
  * <h3>自动关闭条件（每 20 tick 检查一次，由 {@code PWPlayerTickEvent} 调用）</h3>
  * <ul>
- *   <li>武魂被关闭 → 该条目关闭；</li>
- *   <li><b>切换武魂</b> → 条目所属武魂 ≠ 当前武魂，全部自动关闭；</li>
- *   <li>精神力跌破最大值 × {@link #AUTO_CLOSE_RATIO} → 全部关闭。</li>
+ *   <li>武魂被关闭 → 该条目关闭，<b>除非条目带 {@code Persist}（常驻）标记</b>；</li>
+ *   <li><b>切换武魂</b> → 条目所属武魂 ≠ 当前武魂，自动关闭；常驻条目同样例外；</li>
+ *   <li>精神力跌破最大值 × {@link #AUTO_CLOSE_RATIO} → 全部关闭（常驻条目也一样，否则等于白嫖）。</li>
  * </ul>
+ *
+ * <h3>常驻（Persist）</h3>
+ * <p>只有少数指定技能（磐石巨猿的石肤 / 搬山）声明常驻：开启后即使关闭武魂也继续运行。
+ * 这类条目的维持费在武魂关闭后<b>单独结算</b> —— 只扣它自己的额外倍率
+ * （{@link #persistExtraMultiplier}），不再重复算一份基础武魂维持。</p>
  *
  * <h3>维持费</h3>
  * <p>每个条目有自己的增量（石肤 8 倍、啸月 12 倍…），总增量 =
@@ -98,13 +103,40 @@ public final class BuffToggleState {
         return max <= 0.0F || cap.getJingshenli() > max * AUTO_CLOSE_RATIO;
     }
 
+    /** 是否有「关闭武魂后仍继续运行」的常驻增益。 */
+    public static boolean hasPersistActive(Player player) {
+        for (CompoundTag tag : entries(player)) {
+            if (tag.getBoolean("Persist")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 常驻增益在<b>武魂关闭后</b>的维持费额外倍率。
+     *
+     * <p>返回的是 {@code Σ(条目倍率 - 1)}，<b>不含</b>「基础 1 份」——
+     * 武魂已经关了，没有再扣一份基础武魂维持的道理。武魂开启时不要用它，
+     * 走 {@link #upkeepMultiplier} 才和原公式一致。</p>
+     */
+    public static float persistExtraMultiplier(Player player) {
+        float extra = 0.0F;
+        for (CompoundTag tag : entries(player)) {
+            if (tag.getBoolean("Persist")) {
+                extra += Math.max(0.0F, tag.getFloat("Mult") - 1.0F);
+            }
+        }
+        return extra;
+    }
+
     // ==================================================================================
     //  开关
     // ==================================================================================
 
     /** 开启（调用方负责 {@link #canActivate} 校验与提示）。 */
     public static void activate(ServerPlayer player, String toggleId, MobEffect effect,
-                                int amplifier, float upkeepMultiplier, String wuhun) {
+                                int amplifier, float upkeepMultiplier, String wuhun, boolean persist) {
         // 同一个开关不允许重复挂
         deactivate(player, toggleId);
 
@@ -116,6 +148,8 @@ public final class BuffToggleState {
         tag.putInt("Amp", amplifier);
         tag.putFloat("Mult", Math.max(1.0F, upkeepMultiplier));
         tag.putString("Wuhun", wuhun);
+        // 常驻：关闭 / 切换武魂都不消散，维持费在武魂关闭后单独结算
+        tag.putBoolean("Persist", persist);
         list.add(tag);
         data.put(NBT_LIST, list);
 
@@ -169,8 +203,10 @@ public final class BuffToggleState {
         boolean changed = false;
 
         for (CompoundTag tag : entries) {
-            // 1. 武魂被关闭 / 中途换了武魂 → 全部自动关闭
-            if (current == null || !current.equals(tag.getString("Wuhun"))) {
+            // 1. 武魂被关闭 / 中途换了武魂 → 自动关闭；
+            //    Persist（常驻）条目例外：石肤 / 搬山要求关掉武魂也继续跑
+            boolean persist = tag.getBoolean("Persist");
+            if (!persist && (current == null || !current.equals(tag.getString("Wuhun")))) {
                 removeEffect(player, tag.getString("Effect"));
                 changed = true;
                 continue;

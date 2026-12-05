@@ -46,6 +46,17 @@ public abstract class BaseBuffSkill extends BaseSkillItem {
     /** 开启期间的维持费增量：8 = 武魂维持消耗 +7 倍。 */
     protected abstract float getUpkeepMultiplier();
 
+    /**
+     * 是否「常驻」：关闭武魂（或切换武魂）后仍继续运行。
+     *
+     * <p>默认 {@code false} —— 只有明确指定的技能覆盖它（当前是磐石巨猿的石肤 / 搬山）。
+     * 常驻条目在武魂关闭后仍然扣维持费，见
+     * {@link BuffToggleState#persistExtraMultiplier}。</p>
+     */
+    protected boolean persistsWithoutWuhun() {
+        return false;
+    }
+
     /** 开启期间贴在 ActionBar 上的状态文案（简短，如「石肤」「啸月」）。 */
     protected abstract String getActiveMessage();
 
@@ -112,7 +123,7 @@ public abstract class BaseBuffSkill extends BaseSkillItem {
 
         // 同一个武魂下的增益开关可以叠加（石肤 + 搬山 + 石铠 同时开），维持费按条目累加
         BuffToggleState.activate(sp, getToggleId(), resolveBuffEffect(sp),
-                getBuffAmplifier(), getUpkeepMultiplier(), cap.getWuhunName());
+                getBuffAmplifier(), getUpkeepMultiplier(), cap.getWuhunName(), persistsWithoutWuhun());
         playActivateFx(sl, sp);
         return true;   // true = 真的开了，调用方据此刷新冷却
     }

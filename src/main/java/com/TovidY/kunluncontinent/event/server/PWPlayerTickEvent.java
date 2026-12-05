@@ -1083,19 +1083,30 @@ public class PWPlayerTickEvent {
             player.onUpdateAbilities();
         }
 
-// 1. 只要开启了武魂（无论飞不飞），每 20 tick (1秒) 必定扣除武魂维持消耗
-        //    ⚠️ 武魂真身开启时这份维持费 ×10（ZhenshenState.UPKEEP_MULTIPLIER），
+// 1. 每 20 tick (1秒) 结算一次维持消耗：武魂开启时是「武魂维持」，
+        //    武魂关闭后只剩「常驻增益」自己的那部分。
+        //    ⚠️ 武魂真身开启时这份维持费 ×20（ZhenshenState.UPKEEP_MULTIPLIER），
         //    这是「真身贵 10 倍」的唯一落地点，别在别处再乘一次。
         //
         //    注意：本方法开头对创造/旁观模式直接 return，所以这两个模式<b>不扣维持费</b>
         //    （改动前的既有行为，保持不动）。因此「真身的状态机」不能写在这里，
         //    否则创造模式玩家会看到「增益 5 秒后凭空消失」—— 见 onPlayerTick 里的 1b。
-        if (capability.getWuhunName() != null && gameTime % 20 == 0) {
-            // 总维持费 = 基础 × 真身倍率 × 增益开关倍率（多个增益按条目累加）
-            float cost = wuhunUpkeepCost(capability.getDengji())
-                    * ZhenshenState.upkeepMultiplier(player)
-                    * BuffToggleState.upkeepMultiplier(player);
-            capability.setJingshenli(capability.getJingshenli() - cost);
+        if (gameTime % 20 == 0) {
+            float base = wuhunUpkeepCost(capability.getDengji());
+            float cost;
+            if (capability.getWuhunName() != null) {
+                // 武魂开启：原公式不动 —— 基础 × 真身倍率 × 全部增益倍率（多个增益按条目累加）
+                cost = base
+                        * ZhenshenState.upkeepMultiplier(player)
+                        * BuffToggleState.upkeepMultiplier(player);
+            } else {
+                // 武魂关闭：只结算常驻增益的额外倍率（Σ(mult-1)），
+                // 不再重复算一份基础武魂维持，也不叠真身（真身已随武魂消散）
+                cost = base * BuffToggleState.persistExtraMultiplier(player);
+            }
+            if (cost > 0.0F) {
+                capability.setJingshenli(capability.getJingshenli() - cost);
+            }
         }
 
         // 2. 只有在飞行时，每 10 tick 额外扣除飞行消耗（与武魂无关）

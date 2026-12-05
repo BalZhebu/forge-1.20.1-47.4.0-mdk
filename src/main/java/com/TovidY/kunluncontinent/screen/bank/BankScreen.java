@@ -372,9 +372,9 @@ public class BankScreen extends KunlunContainerScreen<BankMenu> {
     private static String priceText(BankExchange.Trade trade, int silverPerGold, int copperPerSilver) {
         return switch (trade) {
             case GOLD_TO_SILVER -> "1 金 = " + silverPerGold + " 银";
-            case SILVER_TO_GOLD -> BankRates.GOLD_BUY_PRICE_SILVER + " 银 = 1 金";
+            case SILVER_TO_GOLD -> BankRates.buyPrice(Math.max(1, silverPerGold)) + " 银 = 1 金";
             case SILVER_TO_COPPER -> "1 银 = " + copperPerSilver + " 铜";
-            case COPPER_TO_SILVER -> BankRates.SILVER_BUY_PRICE_COPPER + " 铜 = 1 银";
+            case COPPER_TO_SILVER -> BankRates.buyPrice(Math.max(1, copperPerSilver)) + " 铜 = 1 银";
         };
     }
 

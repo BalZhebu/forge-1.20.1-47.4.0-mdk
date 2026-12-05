@@ -34,6 +34,11 @@ import net.minecraft.world.phys.Vec3;
  *   <li>飞行伤害削减取消（{@code CombatEventHandler#getFlyingDamageMultiplier} 返回 1.0）；</li>
  *   <li>精神力跌破上限的 {@link #AUTO_CLOSE_RATIO} → 自动关闭。</li>
  * </ol>
+ *
+ * <h3>不依赖武魂</h3>
+ * <p>本状态存在 capability 的 {@code angelWingsActive} 字段里，<b>关闭 / 切换武魂都不会收翼</b>：
+ * mayfly 由 {@code PWPlayerTickEvent#updatePlayerFly} 按 {@link #isActive} 维持，
+ * 飞行消耗也按飞行状态独立结算 —— 所以关闭武魂后仍可继续飞行，代价照扣。</p>
  */
 public final class AngelWings {
 

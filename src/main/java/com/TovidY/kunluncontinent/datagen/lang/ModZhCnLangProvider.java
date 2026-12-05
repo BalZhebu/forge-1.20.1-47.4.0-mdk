@@ -130,9 +130,9 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add("skill.panshijuyuan.one.c.description", "消耗%s点精神力，石刺：在面前唤出成排石刺，对直线上的敌人造成伤害并大幅减速");
         add("skill.panshijuyuan.one.d.description", "消耗%s点精神力，石波：向面前推出一道石浪，对长7格内的敌人造成伤害并击退");
         add("skill.panshijuyuan.one.e.description", "消耗%s点精神力，磐石之怒：怒吼获得力量2与抗性1，持续15秒");
-        add("skill.panshijuyuan.two.description","开启石肤（可再次释放关闭）：对自身附加30%%的防御力。开启期间武魂维持消耗大幅增加，切换武魂或精神力见底时自动关闭。");
+        add("skill.panshijuyuan.two.description","开启石肤（可再次释放关闭）：对自身附加30%%的防御力。开启期间武魂维持消耗大幅增加；关闭或切换武魂后仍持续生效（常驻），维持费单独结算；精神力见底时自动关闭。");
         add("skill.panshijuyuan.three.description","消耗%s点精神力，释放震地：对10格内敌人造成巨额伤害");
-        add("skill.panshijuyuan.four.description", "开启搬山（可再次释放关闭）：给自身附加80%%的攻击力。开启期间武魂维持消耗大幅增加，切换武魂或精神力见底时自动关闭。");
+        add("skill.panshijuyuan.four.description", "开启搬山（可再次释放关闭）：给自身附加80%%的攻击力。开启期间武魂维持消耗大幅增加；关闭或切换武魂后仍持续生效（常驻），维持费单独结算；精神力见底时自动关闭。");
         add("skill.panshijuyuan.five.description", "开启撼地（可再次释放关闭）：给自身附加85%%的攻击力与70%%的防御力。开启期间武魂维持消耗大幅增加，切换武魂或精神力见底时自动关闭。");
         add("skill.panshijuyuan.six.description", "消耗%s点精神力，释放裂地：强制跳起来5格以上高度，狠狠砸向地面，对范围20格内敌人造成高额伤害");
         add("skill.panshijuyuan.7.description", "开启磐石巨猿真身：持续增幅自身；维持消耗为普通武魂的10倍，精神力低于上限10%时自动解除，再次释放可提前关闭。开启后进入冷却");

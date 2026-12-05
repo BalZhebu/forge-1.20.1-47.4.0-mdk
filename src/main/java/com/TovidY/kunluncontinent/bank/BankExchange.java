@@ -9,14 +9,21 @@ import net.minecraft.world.entity.player.Player;
 /**
  * 银行换钱：<b>只在银行余额之间倒，不碰玩家背包</b>。
  *
- * <h3>四个方向</h3>
+ * <h3>四个方向（面值 100，当日行情 97~103 + 3 点差）</h3>
  * <table border="1">
  *   <tr><th>方向</th><th>价格</th><th>等级门槛</th></tr>
- *   <tr><td>金 → 银</td><td>当日汇率（30~75）</td><td>无</td></tr>
- *   <tr><td>银 → 金</td><td>固定 90 银</td><td>&gt; 75 级</td></tr>
- *   <tr><td>银 → 铜</td><td>当日汇率（20~50）</td><td>无</td></tr>
- *   <tr><td>铜 → 银</td><td>固定 60 铜</td><td>&gt; 55 级</td></tr>
+ *   <tr><td>金 → 银</td><td>当日行情 97~103 银</td><td>无</td></tr>
+ *   <tr><td>银 → 金</td><td>当日行情 + 3 = 100~106 银</td><td>&ge; 56 级</td></tr>
+ *   <tr><td>银 → 铜</td><td>当日行情 97~103 铜</td><td>无</td></tr>
+ *   <tr><td>铜 → 银</td><td>当日行情 + 3 = 100~106 铜</td><td>&ge; 38 级</td></tr>
  * </table>
+ *
+ * <p>买卖同用一个日行情、买价只比卖价贵 3 枚，所以：</p>
+ * <ul>
+ *   <li><b>同一天来回换</b>恒定小亏约 3%（永远不可能当场刷钱）；</li>
+ *   <li><b>看行情做波段</b>：97 那天买、103 那天卖 → <b>+3%</b>；</li>
+ *   <li>反过来 103 买、97 卖 → <b>-8.5%</b>（用户要求的"最亏 8%"）。</li>
+ * </ul>
  *
  * <h3>单笔上限</h3>
  * <p>除了余额，还受<b>目标币种的 2000 万上限</b>约束：装不下的部分不换（余额不动），
@@ -40,9 +47,9 @@ public final class BankExchange {
      */
     public enum Trade {
         GOLD_TO_SILVER(Coin.GOLD, Coin.SILVER, "金 → 银", 0),
-        SILVER_TO_GOLD(Coin.SILVER, Coin.GOLD, "银 → 金", 76),
+        SILVER_TO_GOLD(Coin.SILVER, Coin.GOLD, "银 → 金", 56),
         SILVER_TO_COPPER(Coin.SILVER, Coin.COPPER, "银 → 铜", 0),
-        COPPER_TO_SILVER(Coin.COPPER, Coin.SILVER, "铜 → 银", 56);
+        COPPER_TO_SILVER(Coin.COPPER, Coin.SILVER, "铜 → 银", 38);
 
         private final Coin from;
         private final Coin to;
@@ -133,9 +140,9 @@ public final class BankExchange {
                     Math.max(1, copperPerSilver), amount);
             // 向上换：固定买价，不随汇率浮动（防跨日套利）
             case SILVER_TO_GOLD -> buyUp(cap, Coin.SILVER, silver, Coin.GOLD, gold,
-                    BankRates.GOLD_BUY_PRICE_SILVER, amount);
+                    BankRates.buyPrice(Math.max(1, silverPerGold)), amount);
             case COPPER_TO_SILVER -> buyUp(cap, Coin.COPPER, copper, Coin.SILVER, silver,
-                    BankRates.SILVER_BUY_PRICE_COPPER, amount);
+                    BankRates.buyPrice(Math.max(1, copperPerSilver)), amount);
         };
 
         // 只有真的成交才计一次

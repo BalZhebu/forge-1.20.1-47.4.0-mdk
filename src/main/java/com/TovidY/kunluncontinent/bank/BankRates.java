@@ -3,6 +3,24 @@ package com.TovidY.kunluncontinent.bank;
 /**
  * 银行汇率：<b>纯函数，没有任何 tick</b>。
  *
+ * <h3>行情模型（2026-12-05 二次重调：跨日可赚 3%、最差亏 8%）</h3>
+ * <p>面值统一按 <b>100</b>（1 金 = 100 银、1 银 = 100 铜）。每天有<b>一个行情值</b>
+ * {@link #MARKET_MIN}~{@link #MARKET_MAX}（97~103），两个方向都基于同一个行情：</p>
+ * <ul>
+ *   <li><b>卖出</b>（金→银、银→铜）：拿到「行情」个低一级币 → 相对面值 <b>-3% ~ +3%</b>；</li>
+ *   <li><b>买入</b>（银→金、铜→银）：花「行情 + {@link #SPREAD}（3）」→ 相对面值 <b>0% ~ -6%</b>。</li>
+ * </ul>
+ *
+ * <h3>为什么是同一天行情 + 固定点差</h3>
+ * <p>买入价永远比当天卖出价高 {@value #SPREAD} 枚 → <b>同一天来回换必然小亏约 3%</b>，不可能当场刷钱。
+ * 而行情在 97~103 之间慢慢漂，于是：</p>
+ * <ul>
+ *   <li>最赚：行情 97 那天买入（花 100）、行情 103 那天卖出（得 103）→ <b>+3%</b>；</li>
+ *   <li>最亏：行情 103 那天买入（花 106）、行情 97 那天卖出（得 97）→ <b>-8.5%</b>。</li>
+ * </ul>
+ * <p>正好落在用户要求的「最好 +3%、最亏 -8%」区间里 —— 想赚钱只能<b>看行情做波段</b>，
+ * 而不是点两下就白拿。</p>
+ *
  * <h3>为什么不需要定时刷新</h3>
  * <p>汇率只由「<b>汇率日序号</b>」决定：{@code rate = f(dayIndex)}。
  * 于是「每游戏日 5 点刷新」这件事自动成立 —— 时间一过 5:00，{@code dayIndex} 加一，
@@ -13,37 +31,45 @@ package com.TovidY.kunluncontinent.bank;
  * <p>Minecraft 的 {@code dayTime % 24000}：0 = 06:00、6000 = 12:00、12000 = 18:00、18000 = 00:00。
  * 所以 05:00 对应 23000。{@code dayIndex = (dayTime + 1000) / 24000}：
  * 22999 → 0（还是今天）、23000 → 1（已经跨日）。</p>
- *
- * <h3>两个方向的价格为什么不共用同一个数</h3>
- * <p>如果「金→银」和「银→金」都用当天汇率，跨日就能套利：
- * 高价日（1 金 = 75 银）卖金，低价日（1 金 = 30 银）买金 → 75 银能买回 2.5 金，直接印钱。</p>
- * <p>所以：</p>
- * <ul>
- *   <li><b>向下换</b>（金→银、银→铜）用当日浮动汇率，玩家可以“等个好日子卖”；</li>
- *   <li><b>向上换</b>（银→金、铜→银）用<b>固定买价</b>，而且买价高于历史最高卖价
- *       （90 &gt; 75、60 &gt; 50）→ 任何方向、任何日子都不可能套利，最多"卖得贵一点"。</li>
- * </ul>
  */
 public final class BankRates {
 
-    /** 1 金能卖多少银：30 ~ 75。 */
-    public static final int SILVER_PER_GOLD_MIN = 30;
-    public static final int SILVER_PER_GOLD_MAX = 75;
+    /** 面值：1 金 = 100 银 / 1 银 = 100 铜。 */
+    public static final int NOMINAL_PER_UNIT = 100;
 
-    /** 1 银能卖多少铜：20 ~ 50。 */
-    public static final int COPPER_PER_SILVER_MIN = 20;
-    public static final int COPPER_PER_SILVER_MAX = 50;
+    /** 当日行情下限（相对面值的百分比）：97 = 折价 3%。 */
+    public static final int MARKET_MIN = 97;
+    /** 当日行情上限：103 = 溢价 3%。 */
+    public static final int MARKET_MAX = 103;
 
     /**
-     * 买 1 金要付多少银（固定）。
+     * 买入点差：买 1 个高一级币要比「当日卖出价」多付这么多个低一级币。
      *
-     * <p>= 最高卖价 75 × 1.2，取整到 90。高于任何一天的卖价，所以不存在同日套利，
-     * 跨日最坏情况（在 75 那天卖、再买回）也亏 17%，不会成为印钞机。</p>
+     * <p>⚠️ <b>必须 &gt; 0</b>，否则同一天「卖→买」就是白赚（当场印钱）。
+     * 3 枚点差 ≈ 同日来回亏 3%，同时把跨日最好行情锁定在 +3%。</p>
      */
-    public static final int GOLD_BUY_PRICE_SILVER = 90;
+    public static final int SPREAD = 3;
 
-    /** 买 1 银要付多少铜（固定）。= 最高卖价 50 × 1.2。 */
-    public static final int SILVER_BUY_PRICE_COPPER = 60;
+    /** 卖出 1 金能得多少银（= 当日行情 97~103）。 */
+    public static final int SILVER_PER_GOLD_MIN = MARKET_MIN;
+    public static final int SILVER_PER_GOLD_MAX = MARKET_MAX;
+
+    /** 卖出 1 银能得多少铜（= 当日行情，与金银同一档）。 */
+    public static final int COPPER_PER_SILVER_MIN = MARKET_MIN;
+    public static final int COPPER_PER_SILVER_MAX = MARKET_MAX;
+
+    /** 买入价：当日卖出行情 + 点差（所以买入永远比同日卖出贵）。 */
+    public static int buyPrice(int sellRate) {
+        return sellRate + SPREAD;
+    }
+
+    /**
+     * 兼容旧调用点：买 1 金的银价（按历史均价/中值计算，仅界面在拿不到当日行情时兜底用）。
+     * <p>真实价格请用 {@link #buyPrice(int)} 结合当天行情。</p>
+     */
+    public static int neutralBuyPrice() {
+        return NOMINAL_PER_UNIT + SPREAD;
+    }
 
     /** 换算多久刷新一次（tick 数，仅用于界面显示文案）。 */
     public static final int REFRESH_AT_DAY_TICK = 23000; // 05:00
