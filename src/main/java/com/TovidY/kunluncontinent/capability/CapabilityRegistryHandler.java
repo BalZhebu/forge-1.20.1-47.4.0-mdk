@@ -40,6 +40,9 @@ public class CapabilityRegistryHandler {
         if (entity instanceof Player) {
             PlayerAttributeCapabilityProvider provider = new PlayerAttributeCapabilityProvider();
             event.addCapability(new ResourceLocation(KlMain.MOD_ID, "player_attribute"), provider);
+            // 阵营白名单（同盟）：只存 UUID，随玩家 NBT 常驻
+            event.addCapability(new ResourceLocation(KlMain.MOD_ID, "faction"),
+                    new com.TovidY.kunluncontinent.capability.faction.FactionCapabilityProvider());
         }
         // 2. 为怪物附加属性 (只附加能力，移除 monsterJoin 的过早调用)
         if (entity instanceof Mob || entity instanceof HunhuanEntity) {

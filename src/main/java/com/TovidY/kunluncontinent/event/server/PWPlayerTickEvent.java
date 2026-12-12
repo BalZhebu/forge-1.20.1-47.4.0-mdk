@@ -777,7 +777,14 @@ public class PWPlayerTickEvent {
             }
             float finalDamage = castingSkill.getSkillBaseDamage(player)
                     * castingSkill.getDamageMultiplier() * powerMultiplier;
-            castingSkill.executeEffect(player.level(), player, powerMultiplier, finalDamage, castTarget);
+            // 施法者上下文：吟唱结束时技能效果是<b>直接 executeEffect</b> 的（不走 handleRelease），
+            // 这里不压一份的话，吟唱类技能对同盟的负面效果就挡不住（见 FactionProtectionHandler）
+            com.TovidY.kunluncontinent.capability.faction.FactionAPI.pushCaster(player);
+            try {
+                castingSkill.executeEffect(player.level(), player, powerMultiplier, finalDamage, castTarget);
+            } finally {
+                com.TovidY.kunluncontinent.capability.faction.FactionAPI.popCaster();
+            }
             castingSkill.applyPenalty(player, costMultiplier);
             cap.setSkillLastUsedTime(currentWuhun, castSlot, gameTime);
             player.displayClientMessage(Component.translatable("gui.kunluncontinent.cast_shifa"), true);

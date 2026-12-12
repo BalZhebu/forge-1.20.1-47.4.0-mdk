@@ -64,12 +64,16 @@ public class JEIHunlingCategory implements IRecipeCategory<HunlingRitualRecipe> 
      * </ul>
      */
     public static int baseSlotCount(java.util.List<RitualIngredient> ingredients) {
+        // 无副物品的仪式（神位定轨）不画基座：画一个空槽会让玩家以为还缺材料
+        if (ingredients == null || ingredients.isEmpty()) {
+            return 0;
+        }
         int total = 0;
         for (RitualIngredient ing : ingredients) {
             total += ing.count();
         }
         int slots = total <= MAX_BASE_SLOTS ? total : ingredients.size();
-        return Math.max(1, Math.min(MAX_BASE_SLOTS, slots));
+        return Math.max(0, Math.min(MAX_BASE_SLOTS, slots));
     }
 
     /**
@@ -79,7 +83,7 @@ public class JEIHunlingCategory implements IRecipeCategory<HunlingRitualRecipe> 
      * 不挪的话两者会叠在一起，「汇灵台」看起来就像多出来的一座基座。</p>
      */
     public static int[][] baseSlotPositions(int count) {
-        int n = Math.max(1, Math.min(MAX_BASE_SLOTS, count));
+        int n = Math.max(0, Math.min(MAX_BASE_SLOTS, count));
         int[][] out = new int[n][2];
         for (int i = 0; i < n; i++) {
             double angle = Math.toRadians(-90.0 + 360.0 * i / n);

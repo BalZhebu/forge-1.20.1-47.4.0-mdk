@@ -13,6 +13,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -155,6 +156,23 @@ public class PWRenderPlayerEvent {
 
     private static final Map<UUID, EntityWuhunCache> entityWuhunCacheMap = new HashMap<>();
 
+    /**
+     * 当前帧编号（{@code AFTER_ENTITIES} 每帧 +1）。
+     *
+     * <p>只用于「这一帧原版渲染器到底有没有画过玩家」的判定，见
+     * {@link #renderRingsFallback}。</p>
+     */
+    private static int renderFrame;
+
+    /**
+     * 玩家 → 最近一次被 {@code RenderPlayerEvent.Post} 画过的帧号。
+     *
+     * <p>{@code RenderPlayerEvent} 只在原版 {@code PlayerRenderer} 里触发，
+     * YSM 这类「接管/替换玩家模型」的 mod 会让它整个不触发 → 魂环消失。
+     * 有了这个帧号，兜底逻辑就能准确判断「这一帧没人画」而不是靠猜渲染器类型。</p>
+     */
+    private static final Map<UUID, Integer> playerRingDrawnFrame = new HashMap<>();
+
     private static EntityWuhunCache getOrCreateCache(UUID uuid) {
         return entityWuhunCacheMap.computeIfAbsent(uuid, k -> new EntityWuhunCache());
     }
@@ -195,6 +213,9 @@ public class PWRenderPlayerEvent {
         Player localPlayer = Minecraft.getInstance().player;
         Player entity = event.getEntity();
         if (localPlayer == null || entity == null || !entity.isAlive()) return;
+
+        // 记一笔「这一帧原版渲染器画过这个玩家」—— 兜底渲染据此避免重复绘制
+        playerRingDrawnFrame.put(entity.getUUID(), renderFrame + 1);
 
         if (localPlayer.distanceToSqr(entity) > 2304) return;
 
@@ -286,9 +307,94 @@ public class PWRenderPlayerEvent {
         poseStack.popPose();
     }
 
+    /**
+     * 玩家魂环的<b>兜底渲染</b>：给 YSM（Yes Steve Model）这类「接管/替换玩家模型」的 mod 用。
+     *
+     * <h3>为什么需要</h3>
+     * <p>玩家魂环画在 {@code RenderPlayerEvent.Post}，而这个事件只在原版
+     * {@code PlayerRenderer#render} 里触发。YSM 要么换了渲染器、要么把原版渲染整个取消，
+     * 结果是那个事件<b>完全不再触发</b> → 玩家模型一换，魂环就整块消失（和雪魔换 GeckoLib 是同一类问题）。</p>
+     *
+     * <h3>怎么判断要不要自己画</h3>
+     * <p>不靠「渲染器类型像不像原版」去猜（YSM 的实现方式可能变），而是看
+     * {@link #playerRingDrawnFrame}：{@code RenderPlayerEvent.Post} 每帧都会盖章，
+     * 到 {@code AFTER_ENTITIES} 时如果发现<b>这一帧没有章</b>，就说明原版那一路没跑，
+     * 由这里补一次。原版正常工作时会盖章 → 这里直接跳过，不会重复画。</p>
+     *
+     * <p>位置口径与 {@code Post} 完全一致：相机相对坐标里平移到玩家脚底。
+     * 第一人称的自己仍交给 {@link #renderFirstPersonRings}（那边有单独的配置开关）。</p>
+     */
+    @SubscribeEvent
+    public static void renderRingsFallback(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            return;
+        }
+        int frame = ++renderFrame;
+
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer localPlayer = mc.player;
+        ClientLevel level = mc.level;
+        if (localPlayer == null || level == null) {
+            return;
+        }
+        boolean firstPersonSelf = mc.options.getCameraType().isFirstPerson()
+                && mc.getCameraEntity() == localPlayer;
+
+        float partialTick = event.getPartialTick();
+        Vec3 camPos = event.getCamera().getPosition();
+        PoseStack poseStack = event.getPoseStack();
+
+        for (Player player : level.players()) {
+            if (player == null || !player.isAlive()) {
+                continue;
+            }
+            // 这一帧原版渲染器已经画过了 → 不重复画
+            if (playerRingDrawnFrame.getOrDefault(player.getUUID(), Integer.MIN_VALUE) == frame) {
+                continue;
+            }
+
+            boolean isSelf = player == localPlayer;
+            // 第一人称的自己由 renderFirstPersonRings 负责（那里有配置 12 的总开关）
+            if (isSelf && firstPersonSelf) {
+                continue;
+            }
+            if (localPlayer.distanceToSqr(player) > 2304) {
+                continue;
+            }
+            if (isSelf) {
+                boolean isOpen = player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY)
+                        .map(cap -> cap.isConfigOpen(2)).orElse(true);
+                if (!isOpen) {
+                    continue;
+                }
+            }
+
+            EntityWuhunCache cache = entityWuhunCacheMap.get(player.getUUID());
+            if (cache == null && isSelf) {
+                List<Integer> nianxians = getLocalPlayerRingNianxians(player);
+                if (!nianxians.isEmpty()) {
+                    cache = getOrCreateCache(player.getUUID());
+                    cache.update(nianxians, getLocalPlayerRingShenciGod(player));
+                    cache.divine = isLocalGod(player);
+                }
+            }
+            if (cache == null || cache.renderDataList.isEmpty()) {
+                continue;
+            }
+
+            double px = Mth.lerp(partialTick, player.xOld, player.getX());
+            double py = Mth.lerp(partialTick, player.yOld, player.getY());
+            double pz = Mth.lerp(partialTick, player.zOld, player.getZ());
+
+            poseStack.pushPose();
+            poseStack.translate(px - camPos.x, py - camPos.y, pz - camPos.z);
+            renderRingsForEntity(player, cache, poseStack, partialTick);
+            poseStack.popPose();
+        }
+    }
+
     // 统一渲染调度
-    private static void renderRingsForEntity(Entity entity, EntityWuhunCache cache, PoseStack poseStack, float partialTick) {
-        List<HunhuanRenderData> list = cache.renderDataList;
+    private static void renderRingsForEntity(Entity entity, EntityWuhunCache cache, PoseStack poseStack, float partialTick) {        List<HunhuanRenderData> list = cache.renderDataList;
         int totalRings = list.size();
         int maxDraw = Math.min(20, totalRings);
 

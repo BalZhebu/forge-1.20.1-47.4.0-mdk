@@ -31,7 +31,9 @@ public final class GodBuffs {
             SeaGodBuff.INSTANCE,
             AngelGodBuff.INSTANCE,
             AsuraGodBuff.INSTANCE,
-            LuoshaGodBuff.INSTANCE
+            LuoshaGodBuff.INSTANCE,
+            IceGodBuff.INSTANCE,
+            LoneBambooGodBuff.INSTANCE
     );
 
     /** 按神位 id 取被动；没有实现被动就返回 null。 */

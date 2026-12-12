@@ -49,6 +49,10 @@ public class HunlingRitualRecipeBuilder implements RecipeBuilder {
     @Nullable
     private RitualDimension dimension;
 
+    /** 神位定轨 id；null = 普通物品仪式。 */
+    @Nullable
+    private String godDestiny;
+
     private HunlingRitualRecipeBuilder(ItemStack catalyst, ItemStack result) {
         this.catalyst = catalyst;
         this.result = result;
@@ -118,6 +122,17 @@ public class HunlingRitualRecipeBuilder implements RecipeBuilder {
         return this;
     }
 
+    /**
+     * 把这场仪式标记成<b>神位定轨</b>：成功后给启动仪式者写入该神位 id，
+     * 下一次触发神考必定是这个神位；同时启用「每秒扣 1% 最大生命、失败不返还主物品」。
+     *
+     * @param godId {@code GodRegistry} 的 key，如 {@code sea_god}
+     */
+    public HunlingRitualRecipeBuilder godDestiny(String godId) {
+        this.godDestiny = godId;
+        return this;
+    }
+
     @Override
     public void save(Consumer<FinishedRecipe> consumer, ResourceLocation id) {
         consumer.accept(new FinishedRecipe() {
@@ -143,6 +158,9 @@ public class HunlingRitualRecipeBuilder implements RecipeBuilder {
                 }
                 if (strictNbt) {
                     json.addProperty("strict_nbt", true);
+                }
+                if (godDestiny != null) {
+                    json.addProperty("god_destiny", godDestiny);
                 }
             }
 

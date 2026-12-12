@@ -18,6 +18,8 @@ import com.TovidY.kunluncontinent.entity.hunhuan.HunhuanEntity;
 import com.TovidY.kunluncontinent.entity.playernpc.PlayerNpcEntity;
 import com.TovidY.kunluncontinent.event.client.CoinDropHandler;
 import com.TovidY.kunluncontinent.godclass.GodExamFeedback;
+import com.TovidY.kunluncontinent.godclass.GodRegistry;
+import com.TovidY.kunluncontinent.godclass.interfac.GodInfo;
 import com.TovidY.kunluncontinent.godclass.interfac.GodTaskType;
 import com.TovidY.kunluncontinent.item.ModItems;
 import com.TovidY.kunluncontinent.item.neidanitems.NeidanDropHandler;
@@ -668,6 +670,21 @@ public class KLivingDeathEvent {
     }
 
     private static void triggerGodExam(ServerPlayer player, PlayerAttributeCapability cap, String godId, String godName) {
+        // 神位定轨：不管这次是从哪个渠道触发（神之遗迹 / 挑战塔），都强制改成定轨目标，
+        // 并立刻消费掉 —— 定轨是一次性的，用完即清。
+        String destined = cap.getDestinedGodId();
+        if (destined != null && !destined.isEmpty()) {
+            GodInfo destinedInfo = GodRegistry.GODS.get(destined);
+            if (destinedInfo != null) {
+                godId = destined;
+                godName = "§6" + destinedInfo.getName();
+                cap.setDestinedGodId("");
+                player.displayClientMessage(Component.literal(
+                        "§6§l【神位定轨】§f神考已锁定：§6" + destinedInfo.getName() + "§f！"), true);
+                SynsAPI.synsPlayerAttribute(player);
+            }
+        }
+
         cap.initializeGodExam(player, godId);
         AchievementAPI.onGodExamStart(player);
         MinecraftServer server = player.getServer();

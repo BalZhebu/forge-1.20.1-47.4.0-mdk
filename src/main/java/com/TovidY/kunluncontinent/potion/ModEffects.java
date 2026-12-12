@@ -49,12 +49,15 @@ public class ModEffects {
     public static final RegistryObject<MobEffect> TIANSHI = REGISTER.register("tianshi", TianshiEffect::new);
     public static final RegistryObject<MobEffect> QISHA_ZHENSHEN = REGISTER.register("qisha_zhenshen", QishaZhenshenEffect::new);
 
-    //禁锢（圣光锁链 / 圣裁之域）：移速归零 + 无法攻击
+    //禁锢
     public static final RegistryObject<MobEffect> JINGU = REGISTER.register("jingu", JinguEffect::new);
 
-    //蓝银皇
+    //霜冻（雪帝的冻结 debuff：移速归零、位移清零，但**不禁攻击**）
+    public static final RegistryObject<MobEffect> FROZEN = REGISTER.register("frozen",
+            com.TovidY.kunluncontinent.potion.specialeffects.FrozenEffect::new);
+
     public static final RegistryObject<MobEffect> LANYINHUANG = REGISTER.register("lanyinhuang", com.TovidY.kunluncontinent.potion.skilleffect.wuhun.LanyinhuangEffect::new);
-    //寄生（蓝银皇六魂技）：可见标记，扣血走 LanyinParasite 调度器
+
     public static final RegistryObject<MobEffect> JISHENG = REGISTER.register("jisheng", com.TovidY.kunluncontinent.potion.specialeffects.JishengEffect::new);
     //免疫寄生：寄生结束 60% 概率获得，5 分钟内不能再被种下寄生
     public static final RegistryObject<MobEffect> JISHENG_IMMUNE = REGISTER.register("jisheng_mianyi", com.TovidY.kunluncontinent.potion.specialeffects.JishengImmuneEffect::new);

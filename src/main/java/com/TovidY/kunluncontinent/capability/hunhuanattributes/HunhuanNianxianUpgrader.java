@@ -156,6 +156,16 @@ public final class HunhuanNianxianUpgrader {
      * @return 是否真的改了（年限为 0 的异常环会跳过）
      */
     public static boolean upgradeRing(MobAttributeCapability ring) {
+        return upgradeRing(ring, BONUS_NIANXIAN);
+    }
+
+    /**
+     * 单枚环提升。
+     *
+     * @param bonus 本次增加的年限（普通神位 {@link #BONUS_NIANXIAN}，
+     *              孤竹神走 {@code LoneBambooGodPath.ASCENSION_RING_BONUS} 的 +50 万）
+     */
+    public static boolean upgradeRing(MobAttributeCapability ring, long bonus) {
         if (ring == null) {
             return false;
         }
@@ -164,7 +174,7 @@ public final class HunhuanNianxianUpgrader {
             // 年限 0 说明这枚环没被正常初始化过，动它只会把 0 乘成 0
             return false;
         }
-        long newNianxian = oldNianxian + BONUS_NIANXIAN;
+        long newNianxian = oldNianxian + bonus;
         if (newNianxian < oldNianxian) {
             return false;   // long 溢出兜底
         }
@@ -231,6 +241,16 @@ public final class HunhuanNianxianUpgrader {
      * 避免神考代码被重复触发（debug 命令 / 积攒型奖励重发）导致叠好几次。</p>
      */
     public static Result upgradeAll(ServerPlayer player) {
+        return upgradeAll(player, BONUS_NIANXIAN);
+    }
+
+    /**
+     * 把玩家所有武魂的所有魂环年限 <b>+{@code bonus}</b>。
+     *
+     * <p>孤竹神封神走 +50 万（{@code LoneBambooGodPath#ASCENSION_RING_BONUS}），
+     * 其它神位仍是 {@link #BONUS_NIANXIAN}。幂等口径不变。</p>
+     */
+    public static Result upgradeAll(ServerPlayer player, long bonus) {
         PlayerAttributeCapability cap = player
                 .getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).orElse(null);
         if (cap == null) {
@@ -253,7 +273,7 @@ public final class HunhuanNianxianUpgrader {
             }
             boolean touched = false;
             for (MobAttributeCapability ring : rings) {
-                if (upgradeRing(ring)) {
+                if (upgradeRing(ring, bonus)) {
                     ringCount++;
                     touched = true;
                 }

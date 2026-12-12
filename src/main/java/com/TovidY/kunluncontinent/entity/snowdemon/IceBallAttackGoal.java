@@ -20,7 +20,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
  *   <li>高度差 &gt; {@value #FLY_HEIGHT} 也当作"够不着"（玩家飞起来的情形）。</li>
  * </ul>
  *
- * <p>节奏：每 {@link #INTERVAL} tick（0.8 秒）一颗，和普通攻击共用同一套挥手动画。</p>
+ * <p>节奏：每 {@link #INTERVAL} tick（约 1.05 秒）一颗，和普通攻击共用同一套挥手动画
+ * （间隔按动画长度调过，保证一次挥手完整播完）。</p>
  */
 public class IceBallAttackGoal extends Goal {
 
@@ -30,8 +31,14 @@ public class IceBallAttackGoal extends Goal {
     private static final double MAX_RANGE = 32.0D;
     /** 高度差超过这个就当玩家飞起来了。 */
     private static final double FLY_HEIGHT = 2.5D;
-    /** 发射间隔（0.8 秒 = 16 tick）。 */
-    private static final int INTERVAL = 16;
+    /**
+     * 发射间隔：21 tick ≈ 1.05 秒。
+     *
+     * <p>和攻击动画对齐：keyframe 动画 1.55 秒 ÷ {@code SnowDemonEntity#ATTACK_ANIM_SPEED}(1.5)
+     * ≈ 20.6 tick，所以间隔取 21 —— 上一动作刚好播完，下一颗紧接着出手，
+     * 不会出现「动画播到一半被重新触发」的抖动。</p>
+     */
+    private static final int INTERVAL = 21;
     /** 冰球初速（格/tick）。 */
     private static final float BALL_SPEED = 1.9F;
 

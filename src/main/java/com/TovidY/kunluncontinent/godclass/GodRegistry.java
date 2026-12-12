@@ -169,12 +169,47 @@ public class GodRegistry {
                 ;
 
         // ============================================================
-        // 孤竹神（彩蛋路，见 LoneBambooGodPath / LoneBambooTrial）
+        // 极冰神 (Ice God) - 极寒冰域的冰寒之道
         //
-        // 前八考都是「吸收第 N+1 枚孤竹魂环」，由吸收回调自动判定（GodTaskType.TRIAL）；
-        // 第九考是事件考（幽冥登天），只能靠面板上的「开启试炼考核」启动。
-        // 这里的 task 文字只用于面板显示，判定逻辑不在本类。
+        // ⚠️ 神考内容目前是占位草稿（任务 / 奖励数值都先随便写），后续按需改这里即可；
+        //    九考结构、奖励类型、最终神位奖励与其它神位完全一致。
         // ============================================================
+        register("ice_god", "极冰神")
+
+                .addTask(1, GodTaskType.ITEM_CONSUME, "minecraft:blue_ice", 999, "第一考：献上999块蓝冰")
+                .addAttrReward(1, "fangyu", 1000.0f, "§3防御提升：1000点")
+
+                .addTask(2, GodTaskType.KILL, "kunluncontinent:ice_crystal", 150, "第二考：击杀150只冰晶")
+                .addAttrReward(2, "maxjingshenli", 1500.0f, "§3最大精神力提升：1500点")
+
+                .addTask(3, GodTaskType.KILL, "kunluncontinent:snow_demon", 300, "第三考：击杀300只雪魔")
+                .addAttrReward(3, "maxshengming", 100000.0f, "§3最大生命值提升：100000点")
+
+                .addTask(4, GodTaskType.HUNHUAN_NIANXIAN, "any", 500000, "第四考：拥有一枚50万年以上魂环")
+                .addAttrReward(4, "baojishanghai", 100.0f, "§3暴击伤害提升：100%")
+
+                .addTask(5, GodTaskType.ATTRIBUTE, "maxshengming", 3000000, "第五考：最大生命值达到3000000以上")
+                .addAttrReward(5, "baojilv", 20.0f, "§3暴击率提升：20%")
+
+                .addTask(6, GodTaskType.KILL, "kunluncontinent:snow_demon", 5, "第六考：击杀5只雪帝")
+                .addAttrReward(6, "maxjingshenli", 5000.0f, "§3最大精神力提升：5000点")
+
+                .addTask(7, GodTaskType.ITEM_CONSUME, "kunluncontinent:demon_whale_medal", 1, "第七考：献上1个深海勋章")
+                .addAttrReward(7, "fangyu", 3000.0f, "§3防御提升：10000点")
+
+                .addTask(8, GodTaskType.HUNHUAN_NIANXIAN, "any", 3000000, "第八考：拥有一枚300万年以上魂环")
+                .addAttrReward(8, "maxshengming", 500000.0f, "§3最大生命值提升：500000点")
+
+                .addTask(9, GodTaskType.ATTRIBUTE, "fangyu", 400000, "第九考：防御力达到400000以上")
+                .addAttrReward(9, "baojishanghai", 300.0f, "§3暴击伤害提升：300%")
+
+                .addFinalAttrReward("dengji", 1f, "§3神位奖励：百级")
+                .addFinalAttrReward("maxshengming", 500000f, "§3神位奖励：生命值+50万")
+                .addFinalAttrReward("fangyu", 40000f, "§3神位奖励：防御+4万")
+                .addFinalAttrReward("maxjingshenli", 10000f, "§3神位奖励：精神力+10000")
+                ;
+
+        //孤竹神
         String[] cn = {"", "一", "二", "三", "四", "五", "六", "七", "八"};
         GodInfo loneBamboo = register(LoneBambooGodPath.GOD_ID, LoneBambooGodPath.GOD_NAME);
         for (int stage = 1; stage <= 8; stage++) {
@@ -185,9 +220,9 @@ public class GodRegistry {
         }
         loneBamboo
                 .addTask(9, GodTaskType.TRIAL, "any", 1,
-                        "第九考：幽冥登天 —— 在 Y ≤ -60 处以孤竹之力升至 Y ≥ 500（面板点「开启试炼考核」）")
-                .addFinalAttrReward("maxshengming", 200000f, "§2神位奖励：生命值+20万")
-                .addFinalAttrReward("maxjingshenli", 3000f, "§2神位奖励：精神力+3000")
+                        "第九考：跳上神界 —— 在 Y ≤ -60 处以孤竹之力升至 Y ≥ 500（面板点「开启试炼考核」）")
+                .addFinalAttrReward("maxshengming", 400000f, "§2神位奖励：生命值+40万")
+                .addFinalAttrReward("maxjingshenli", 30000f, "§2神位奖励：精神力+30000")
                 .addFinalAttrReward("dengji", 1f, "§2神位奖励：百级");
     }
 

@@ -57,9 +57,13 @@ public class HunlingRitualSerializer implements RecipeSerializer<HunlingRitualRe
         int resultCount = Math.max(1, GsonHelper.getAsInt(resultObj, "count", 1));
         ItemStack result = RitualIngredient.parseStack(resultObj, "item", "nbt", resultCount);
 
+        String godDestiny = json.has("god_destiny")
+                ? GsonHelper.getAsString(json, "god_destiny")
+                : null;
+
         RitualDimension dimension = parseDimension(json);
         return new HunlingRitualRecipe(id, catalyst, ingredients, spiritCost, duration, result, strictNbt,
-                dimension);
+                dimension, godDestiny);
     }
 
     @Nullable
@@ -81,9 +85,11 @@ public class HunlingRitualSerializer implements RecipeSerializer<HunlingRitualRe
         ItemStack result = buffer.readItem();
         boolean strictNbt = buffer.readBoolean();
 
+        String godDestiny = buffer.readBoolean() ? buffer.readUtf() : null;
+
         RitualDimension dimension = readDimension(buffer);
         return new HunlingRitualRecipe(id, catalyst, ingredients, spiritCost, duration, result, strictNbt,
-                dimension);
+                dimension, godDestiny);
     }
 
     // ==================== 维度限制（两个序列化器共用） ====================
@@ -157,6 +163,11 @@ public class HunlingRitualSerializer implements RecipeSerializer<HunlingRitualRe
         buffer.writeVarInt(recipe.getDurationTicks());
         buffer.writeItem(recipe.getResult());
         buffer.writeBoolean(recipe.isStrictNbt());
+        String godDestiny = recipe.getGodDestiny();
+        buffer.writeBoolean(godDestiny != null);
+        if (godDestiny != null) {
+            buffer.writeUtf(godDestiny);
+        }
         writeDimension(buffer, recipe.getDimensionRequirement());
     }
 }

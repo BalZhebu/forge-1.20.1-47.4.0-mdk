@@ -333,7 +333,15 @@ public class CPacketReleaseSkill {
             return Result.STARTED_CASTING;
         }
 
-        boolean cast = skill.handleRelease(player.level(), player, nianxian, target);
+        boolean cast;
+        // 施法者上下文：让 MobEffectEvent.Applicable 知道「这个 debuff 是谁挂的」，
+        // 从而挡下对同盟的负面效果（见 FactionAPI / FactionProtectionHandler）
+        com.TovidY.kunluncontinent.capability.faction.FactionAPI.pushCaster(player);
+        try {
+            cast = skill.handleRelease(player.level(), player, nianxian, target);
+        } finally {
+            com.TovidY.kunluncontinent.capability.faction.FactionAPI.popCaster();
+        }
         if (cast) {
             cap.setSkillLastUsedTime(currentWuhun, slot, currentTime);
         } else if (!mode.quiet()) {

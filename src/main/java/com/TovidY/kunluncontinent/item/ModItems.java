@@ -272,6 +272,14 @@ public class ModItems {
     //未知物品
     public static final RegistryObject<Item> UNKNOWN_ITEM = ITEMS.register("unknown_item",()->new Item(new Item.Properties()));
 
+    //海洋之心
+    public static final RegistryObject<Item> OCEAN_HEART = ITEMS.register("ocean_heart",()->new Item(new Item.Properties()){
+        @Override
+        public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
+            pTooltipComponents.add(Component.translatable("item.ocean_heart.tooltip").withStyle(ChatFormatting.DARK_GRAY));
+        }
+    });
+
     public static final RegistryObject<Item> ICE_EMPRESS_HEART = ITEMS.register("ice_empress_heart",()->new Item(new Item.Properties()){
         @Override
         public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
@@ -856,6 +864,10 @@ public class ModItems {
     public static final RegistryObject<Item> POINT_BUTTON = ITEMS.register("point_button",
             () -> new Item(new Item.Properties().stacksTo(1)));
 
+    /** 阵营面板页签图标 + 「盟约木棍」本体（右键生物拉入同盟，见 AllyWandItem）。 */
+    public static final RegistryObject<Item> ALLY_WAND = ITEMS.register("ally_wand",
+            () -> new com.TovidY.kunluncontinent.item.klitem.AllyWandItem(new Item.Properties()));
+
     //硬币
     public static final RegistryObject<Item> GOLDEN_SOUL_COIN = ITEMS.register("golden_soul_coin",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> SILVER_SOUL_COIN = ITEMS.register("silver_soul_coin",()->new Item(new Item.Properties()));
@@ -891,6 +903,7 @@ public class ModItems {
         KLBUTTON.add(HUNHUAN_BUTTON);
         KLBUTTON.add(SHENKAO_BUTTON);
         KLBUTTON.add(POINT_BUTTON);
+        KLBUTTON.add(ALLY_WAND);
     }
 
     public static ArrayList<RegistryObject<Item>> JUHUNPING = new ArrayList<>();
@@ -1039,6 +1052,7 @@ public class ModItems {
         NORMALITEMSLIST.add(DEMON_WHALE_MEDAL);
         NORMALITEMSLIST.add(DEMON_WHALE_BADGE);
 
+        NORMALITEMSLIST.add(OCEAN_HEART);
         NORMALITEMSLIST.add(ICE_EMPRESS_HEART);
 
         NORMALITEMSLIST.add(DEEPSEA_JINGHUA);

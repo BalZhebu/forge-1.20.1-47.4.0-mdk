@@ -6,6 +6,10 @@ import com.TovidY.kunluncontinent.item.ModItems;
 import com.TovidY.kunluncontinent.recipe.hunling.HunlingRitualRecipeBuilder;
 import com.TovidY.kunluncontinent.recipe.hunling.HunlingSpawnRitualRecipeBuilder;
 import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -295,6 +299,28 @@ public final class KlRecipeProvider {
                 .save(pWriter, KlMain.MOD_ID + ":hunling_spawn_zombie");
 
         // =====================================================================
+        //  神位定轨（独一无二）
+        //     主材料：海洋之心 → 海神；冰帝之心 → 极冰神
+        //     无副物品、无维度限制，放上台即可开始
+        //     精神力 100，99 秒（1980 tick）；期间每秒扣 1% 最大生命，
+        //     玩家死亡 / 仪式中断 → 主物品作为祭品烧毁，不返还
+        //     成功后定轨写入「启动仪式的那名玩家」，下一次触发神考必定是该神位
+        // =====================================================================
+        HunlingRitualRecipeBuilder.create(ModItems.OCEAN_HEART.get(),
+                        destinyResult("sea_god", "§b", "海神"))
+                .spiritCost(100)
+                .duration(1980)
+                .godDestiny("sea_god")
+                .save(pWriter, KlMain.MOD_ID + ":hunling_ritual_god_destiny_sea");
+
+        HunlingRitualRecipeBuilder.create(ModItems.ICE_EMPRESS_HEART.get(),
+                        destinyResult("ice_god", "§3", "极冰神"))
+                .spiritCost(100)
+                .duration(1980)
+                .godDestiny("ice_god")
+                .save(pWriter, KlMain.MOD_ID + ":hunling_ritual_god_destiny_ice");
+
+        // =====================================================================
         //  高级写法参考（注释掉，需要时取消注释改参数）
         // =====================================================================
         // —— 带副产物：消耗水桶返还空桶
@@ -314,5 +340,30 @@ public final class KlRecipeProvider {
         //         .duration(2400)
         //         .strictNbt()
         //         .save(pWriter, KlMain.MOD_ID + ":hunling_ritual_beacon");
+    }
+
+    /**
+     * 定轨仪式的产物：{@code unknown_item} + 定制显示名 / 描述 / 目标神位 id。
+     *
+     * <p>用 NBT 的 {@code display.Name} / {@code display.Lore} 而不是改物品类：
+     * JEI 读的是配方里的 {@code result} ItemStack，NBT 会跟着序列化过去，
+     * 所以 JEI 产物槽和仪式台上显示的都是「XX神定轨」而不是「未知」。</p>
+     */
+    private static ItemStack destinyResult(String godId, String color, String godName) {
+        ItemStack stack = new ItemStack(ModItems.UNKNOWN_ITEM.get());
+        CompoundTag tag = stack.getOrCreateTag();
+
+        CompoundTag display = new CompoundTag();
+        display.putString("Name", Component.Serializer.toJson(
+                Component.literal(color + godName + "定轨")));
+
+        ListTag lore = new ListTag();
+        lore.add(StringTag.valueOf(Component.Serializer.toJson(
+                Component.literal("§7执行这个仪式后你下一次的神考必定是" + color + godName + "§7。"))));
+        display.put("Lore", lore);
+
+        tag.put("display", display);
+        tag.putString("GodDestiny", godId);
+        return stack;
     }
 }

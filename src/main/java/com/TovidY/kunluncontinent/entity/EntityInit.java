@@ -24,7 +24,6 @@ import com.TovidY.kunluncontinent.entity.snowdemon.IceBallEntity;
 import com.TovidY.kunluncontinent.entity.snowdemon.IceBallModel;
 import com.TovidY.kunluncontinent.entity.snowdemon.IceBallRenderer;
 import com.TovidY.kunluncontinent.entity.snowdemon.SnowDemonEntity;
-import com.TovidY.kunluncontinent.entity.snowdemon.SnowDemonNewModel;
 import com.TovidY.kunluncontinent.entity.snowdemon.SnowDemonRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -85,7 +84,12 @@ public class EntityInit {
 
     public static final RegistryObject<EntityType<SnowDemonEntity>> SNOW_DEMON = ENTITY_TYPES.register("snow_demon",
             () -> EntityType.Builder.of(SnowDemonEntity::new, MobCategory.MONSTER)
-                    .sized(4.4F, 8.5F)
+                    // 尺寸跟着 GeckoLib 模型走：geo/mob_1r2ng 的方块绝对范围实测
+                    // 宽 2.75 / 高 2.88 / 深 1.93 格（origin 是<b>模型绝对坐标</b>，
+                    // 不要再加骨骼 pivot —— 之前就是这么算错的，箱子比模型大一圈，
+                    // 头顶和四周留出一整块空白）。
+                    // 这里给模型外沿留 0.02~0.05 的余量，手感上正好贴住身体。
+                    .sized(2.8F, 2.9F)
                     .build("snow_demon"));
 
     /**
@@ -102,6 +106,20 @@ public class EntityInit {
                     .setShouldReceiveVelocityUpdates(true)
                     .build("ice_ball"));
 
+    /**
+     * 雪帝二阶段的大冰球（{@link com.TovidY.kunluncontinent.entity.icempress.FrostCometEntity}）。
+     * <p>比雪魔的小冰球大一圈、飞得更快，命中后冻结 3 秒 + 一次范围爆炸。</p>
+     */
+    public static final RegistryObject<EntityType<com.TovidY.kunluncontinent.entity.icempress.FrostCometEntity>> FROST_COMET =
+            ENTITY_TYPES.register("frost_comet",
+                    () -> EntityType.Builder.<com.TovidY.kunluncontinent.entity.icempress.FrostCometEntity>of(
+                                    com.TovidY.kunluncontinent.entity.icempress.FrostCometEntity::new, MobCategory.MISC)
+                            .sized(1.6F, 1.6F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .setShouldReceiveVelocityUpdates(true)
+                            .build("frost_comet"));
+
     public static final RegistryObject<EntityType<DemonWhaleEntity>> DEMON_WHALE =
             ENTITY_TYPES.register("demon_whale", () -> EntityType.Builder.of(DemonWhaleEntity::new, MobCategory.MONSTER)
                     .sized(8.0F, 6.5F)
@@ -116,9 +134,11 @@ public class EntityInit {
     /** 雪帝：敌对生物，不自然生成（只靠刷怪蛋 / 指令）。 */
     public static final RegistryObject<EntityType<IceEmpressEntity>> ICE_EMPRESS =
             ENTITY_TYPES.register("ice_empress", () -> EntityType.Builder.of(IceEmpressEntity::new, MobCategory.MONSTER)
-                    // 模型在 IceEmpressRenderer 里放大 2 倍（原模型 1.0×2.6），
-                    // 命中箱必须同步放大，否则会出现「看着 5 格高、打不中上半个身子」。
-                    .sized(2.0F, 5.2F)
+                    // 尺寸跟着 GeckoLib 模型走：新模型（geo/mob_148tpw）实测
+                    // 2.31 宽 / 3.01 高 / 1.16 深，渲染器统一放大 1.7 倍 ≈ 3.9 × 5.1。
+                    // 命中箱取 3.0 × 5.1：略窄于裙摆外沿，既不会「打空气掉血」，
+                    // 也不会像旧模型那样出现「上半身是空气墙」。
+                    .sized(3.0F, 5.1F)
                     .clientTrackingRange(10)
                     .build("ice_empress"));
 
@@ -128,12 +148,10 @@ public class EntityInit {
         @SubscribeEvent
         public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(CustomModel.LAYER_LOCATION, CustomModel::createBodyLayer);
-            event.registerLayerDefinition(SnowDemonNewModel.LAYER_LOCATION, SnowDemonNewModel::createBodyLayer);
+            // 雪魔、雪帝都已改用 GeckoLib 模型（SnowDemonGeoModel / IceEmpressGeoModel），不再需要原版 layer 定义
             event.registerLayerDefinition(IceBallModel.LAYER_LOCATION, IceBallModel::createBodyLayer);
             event.registerLayerDefinition(DemonWhaleModel.LAYER_LOCATION, DemonWhaleModel::createBodyLayer);
             event.registerLayerDefinition(LoneBambooModel.LAYER_LOCATION, LoneBambooModel::createBodyLayer);
-            event.registerLayerDefinition(com.TovidY.kunluncontinent.entity.icempress.IceEmpressEntityModel.LAYER_LOCATION,
-                    com.TovidY.kunluncontinent.entity.icempress.IceEmpressEntityModel::createBodyLayer);
         }
 
         @SubscribeEvent
@@ -144,6 +162,8 @@ public class EntityInit {
             EntityRenderers.register(EntityInit.ICE_SHARD.get(), ThrownItemRenderer::new);
             EntityRenderers.register(EntityInit.SNOW_DEMON.get(), SnowDemonRenderer::new);
             EntityRenderers.register(EntityInit.ICE_BALL.get(), IceBallRenderer::new);
+            EntityRenderers.register(EntityInit.FROST_COMET.get(),
+                    com.TovidY.kunluncontinent.entity.icempress.FrostCometRenderer::new);
 
             EntityRenderers.register(EntityInit.DEMON_WHALE.get(), DemonWhaleRenderer::new);
 

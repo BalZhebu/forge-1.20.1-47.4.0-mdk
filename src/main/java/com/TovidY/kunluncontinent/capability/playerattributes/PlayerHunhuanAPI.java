@@ -478,6 +478,8 @@ public class PlayerHunhuanAPI {
             newplayerCapability.setKangbao(newplayerCapability.getKangbao()+oldItemCapability.getKangbao()/20);
             newplayerCapability.setMaxjingshenli((newplayerCapability.getMaxjingshenli()+oldItemCapability.getMaxjingshenli()/20));
             newplayerCapability.setJingshenli(0);
+            // 转生回到 0 级：觉醒门槛跟新角色一致，只能是 1 点（不继承前世的 maxjingyan）
+            newplayerCapability.setMaxjingyan(1.0f);
             newplayerCapability.setZhuanshengshu(newplayerCapability.getZhuanshengshu()+oldItemCapability.getZhuanshengshu()+1);
             newplayerCapability.getHunguInventory().deserializeNBT(oldItemCapability.getHunguInventory().serializeNBT());
 

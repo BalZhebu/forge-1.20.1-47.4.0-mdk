@@ -29,6 +29,10 @@ import net.minecraftforge.fml.common.Mod;
  * 「谁有这个效果」就能画 —— 不需要服务端逐个发包，也不会出现
  * 「效果还在、锁链没了」的不同步。玩家、怪物、NPC 一视同仁。</p>
  *
+ * <p>⚠️ 上面这句原本是错的：<b>原版只同步玩家自己和坐骑的 MobEffect，生物身上的效果不下发</b>
+ * （见 {@code S2CBindTargetsPacket}）。所以生物的金链改成由服务端每 10 tick 推一份
+ * {@link BindTargets} id 快照，玩家自己仍走 {@code hasEffect}。</p>
+ *
  * <h3>几何：几道水平环</h3>
  * <p>每个目标画 {@value #RINGS} 道环（腰、胸、肩），半径按 {@code getBbWidth()} 缩放，
  * 各自以不同角速度绕 Y 轴转，看起来就是「被几道锁链缠住」。
@@ -75,12 +79,12 @@ public final class JinguChainRenderer {
 
         Vec3 cam = event.getCamera().getPosition();
         float pt = event.getPartialTick();
+        long gameTime = level.getGameTime();
 
         // 先扫一遍，没有目标就完全不做（省掉 modelview 的 push/pop）
         boolean any = false;
         for (Entity e : level.entitiesForRendering()) {
-            if (e instanceof LivingEntity le && le.hasEffect(ModEffects.JINGU.get())
-                    && !hasLanyinMarker(le)
+            if (e instanceof LivingEntity le && hasJingu(le, gameTime)
                     && le.distanceToSqr(cam) <= MAX_DISTANCE * MAX_DISTANCE) {
                 any = true;
                 break;
@@ -116,8 +120,7 @@ public final class JinguChainRenderer {
             buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
             for (Entity e : level.entitiesForRendering()) {
-                if (!(e instanceof LivingEntity living) || !living.hasEffect(ModEffects.JINGU.get())
-                        || hasLanyinMarker(living)) {
+                if (!(e instanceof LivingEntity living) || !hasJingu(living, gameTime)) {
                     continue;
                 }
                 if (living.distanceToSqr(cam) > MAX_DISTANCE * MAX_DISTANCE) {
@@ -137,6 +140,22 @@ public final class JinguChainRenderer {
         }
     }
 
+    /**
+     * 该实体这一帧是否该画金链。
+     *
+     * <p>⚠️ <b>不能只判断 {@code hasEffect(JINGU)}</b>：原版 1.20.1 只把「玩家自己」和
+     * 「自己骑乘的载具」上的 MobEffect 发给客户端，<b>生物身上的效果从不下发</b>。
+     * 所以服务端 {@code hasEffect} 为真、移速确实归零，但客户端对生物恒为 false ——
+     * 这就是「禁锢对玩家有金链、对生物什么都没有」的根因。</p>
+     *
+     * <p>生物的情况靠 {@link BindTargets}（{@code S2CBindTargetsPacket} 每 10 tick 推一次
+     * 的 id 快照，30 tick 到期）兜底。</p>
+     */
+    private static boolean hasJingu(LivingEntity living, long gameTime) {
+        return living.hasEffect(ModEffects.JINGU.get())
+                || BindTargets.contains(BindTargets.Kind.JINGU, living.getId(), gameTime);
+    }
+
     /** 给一个生物塞进 {@value #RINGS} 道环的顶点。 */
     private static void appendRings(BufferBuilder buffer, LivingEntity living, Vec3 cam,
                                     float partialTick, float time) {
@@ -144,7 +163,10 @@ public final class JinguChainRenderer {
         float ey = (float) Mth.lerp(partialTick, living.yOld, living.getY());
         float ez = (float) Mth.lerp(partialTick, living.zOld, living.getZ());
         float height = living.getBbHeight();
-        float baseRadius = living.getBbWidth() * 0.85F + 0.18F;
+        // 按碰撞箱宽度定环半径：skill_ring.fsh 的主环在 ringUV 半径 0.8 处，
+        // 所以「四边形半边长」= 碰撞箱半宽 / 0.8 时，环正好贴住碰撞箱外沿；
+        // 再外扩 0.06 格，避免深度测试把环整圈压进模型里（小生物尤其明显）。
+        float baseRadius = living.getBbWidth() * 0.5F / 0.8F + 0.06F;
 
         for (int i = 0; i < RINGS; i++) {
             float cy = ey + height * RING_HEIGHT[i];
@@ -178,12 +200,4 @@ public final class JinguChainRenderer {
                 .endVertex();
     }
 
-    /**
-     * 蓝银皇的缠绕 / 蛛网自带绿色枝条 / 蛛网渲染（{@link LanyinBindRenderer}），
-     * 这两种控制效果<b>不再叠金色锁链</b> —— 否则绿藤和铁链糊在一起，两种风格互相打架。
-     */
-    private static boolean hasLanyinMarker(LivingEntity entity) {
-        return entity.hasEffect(ModEffects.LANYIN_VINE_BIND.get())
-                || entity.hasEffect(ModEffects.LANYIN_WEB_BIND.get());
-    }
 }

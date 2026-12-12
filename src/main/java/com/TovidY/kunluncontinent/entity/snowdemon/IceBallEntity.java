@@ -87,6 +87,13 @@ public class IceBallEntity extends ThrowableProjectile {
         }
         Entity owner = this.getOwner();
         if (result.getEntity() instanceof LivingEntity target && owner instanceof LivingEntity attacker) {
+            // 雪帝阵营内部不互相伤害：雪魔小弟的冰球擦到雪帝本体时，
+            // 不能让本体掉血、更不能让它把小弟当目标
+            if (com.TovidY.kunluncontinent.entity.icempress.IceEmpressEntity.isFriendlyToEmpress(target)) {
+                this.burst();
+                this.discard();
+                return;
+            }
             float damage = (float) attacker.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
             if (target.hurt(this.damageSources().thrown(this, attacker), damage)) {
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SLOW_TICKS, 0));

@@ -5,6 +5,8 @@ import com.TovidY.kunluncontinent.capability.mobattributes.MobAttributeCapabilit
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapability;
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapabilityProvider;
 import com.TovidY.kunluncontinent.effect.ParticleFx;
+import com.TovidY.kunluncontinent.godclass.GodRegistry;
+import com.TovidY.kunluncontinent.godclass.interfac.GodInfo;
 import com.TovidY.kunluncontinent.network.SynsAPI;
 import com.TovidY.kunluncontinent.recipe.hunling.HunlingRitual;
 import com.TovidY.kunluncontinent.recipe.hunling.HunlingRitualRecipe;
@@ -285,6 +287,19 @@ public class HunlingAltarBlockEntity extends BlockEntity {
             }
         }
 
+        // ── ①b 定轨仪式：每秒扣 1% 最大生命（保留至少 1 点，仪式本身不把玩家扣死；
+        //      真正的死亡来自外部伤害，玩家一死 serverTick 开头的 isAlive 就会中断仪式）
+        if (be.isGodDestinyRitual() && be.ritualElapsed % 20 == 0) {
+            float maxHealth = player.getMaxHealth();
+            float drained = maxHealth * 0.01f;
+            float next = Math.max(1.0f, player.getHealth() - drained);
+            if (next < player.getHealth()) {
+                player.setHealth(next);
+                cap.setShengming(next);
+                SynsAPI.synsPlayerAttribute(player);
+            }
+        }
+
         // ── ② 按时间消耗副物品：在「总时长 - 3 秒」之内均匀消耗完
         int window = Math.max(1, be.ritualDuration - CONSUME_TAIL_TICKS);
         int shouldConsumed = (int) Math.min(be.ritualTotalItems,
@@ -297,9 +312,14 @@ public class HunlingAltarBlockEntity extends BlockEntity {
             be.ritualConsumed++;
         }
 
-        if (be.ritualElapsed % 4 == 0) {
-            // 最后 3 秒副物品已经吃空，注入弧线没东西可画 —— 换成台面物品周围的蓄力
+        if (be.isGodDestinyRitual()) {
+            // 定轨仪式：脚底吸收法阵（着色器），每 20 tick 补发一次 25 tick 的实例
+            if (be.ritualElapsed % 20 == 0) {
+                be.drawDestinyAbsorb(serverLevel, player);
+            }
+        } else if (be.ritualElapsed % 4 == 0) {
             if (be.ritualElapsed >= be.ritualDuration - CONSUME_TAIL_TICKS) {
+                // 最后 3 秒副物品已经吃空，注入弧线没东西可画 —— 换成台面物品周围的蓄力
                 be.drawFinaleCharge(serverLevel, player);
             } else {
                 be.drawInjectionArcs(serverLevel, player);
@@ -478,6 +498,17 @@ public class HunlingAltarBlockEntity extends BlockEntity {
         }
     }
 
+    /**
+     * 定轨仪式的「吸收法阵」：<b>着色器场域</b>，锚定施法者本人。
+     *
+     * <p>{@code sendOwned} 把 ownerEntityId 设为玩家，客户端每帧用插值后的玩家位置做锚点，
+     * 所以法阵始终贴在脚底、跟着走。25 tick 一例、服务端每 20 tick 补发一次：
+     * 不断档，并且仪式被打断时最多 1 秒就淡出，不会留下一个 99 秒的长效场域。</p>
+     */
+    private void drawDestinyAbsorb(ServerLevel level, ServerPlayer player) {
+        SkillFieldSender.sendOwned(player, SkillEffectStyles.SIGIL_DESTINY_ABSORB, 2.2F, 25);
+    }
+
     /** 一条二次贝塞尔弧，控制点抬高 1.5 格并向侧面弯出去。 */
     private static void drawArc(ParticleFx fx, Vec3 from, Vec3 to, double phase) {
         Vec3 dir = to.subtract(from);
@@ -537,14 +568,26 @@ public class HunlingAltarBlockEntity extends BlockEntity {
             // ⚠️ 召唤成功也要清台面 —— 必需品是被仪式「烧掉」的，不是留着的。
             setStored(ItemStack.EMPTY);
         } else if (recipe instanceof HunlingRitualRecipe itemRecipe) {
-            setStored(itemRecipe.getResult().copy());
+            if (itemRecipe.isGodDestinyRitual()) {
+                // 定轨仪式：定轨写进「启动仪式的那名玩家」的 capability（player 由 ritualPlayer UUID 解析，
+                // 不是就近玩家）；台面不产出任何实物，祭品直接消失。
+                // 配方里的 unknown_item 只用于 JEI 展示，不会出现在世界里。
+                applyGodDestiny(player, itemRecipe.getGodDestiny());
+                setStored(ItemStack.EMPTY);
+            } else {
+                setStored(itemRecipe.getResult().copy());
+            }
         }
 
         clearRitual(level);
 
         level.playSound(null, worldPosition, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.9f, 1.2f);
-        player.displayClientMessage(
-                Component.literal(spawned ? "§a§l召唤完成！" : "§a§l仪式达成！").withStyle(ChatFormatting.GREEN), true);
+        String done = spawned
+                ? "§a§l召唤完成！"
+                : (recipe instanceof HunlingRitualRecipe r && r.isGodDestinyRitual()
+                        ? "§a§l神位定轨完成！"
+                        : "§a§l仪式达成！");
+        player.displayClientMessage(Component.literal(done).withStyle(ChatFormatting.GREEN), true);
     }
 
     /**
@@ -718,10 +761,15 @@ public class HunlingAltarBlockEntity extends BlockEntity {
      */
     private void failRitual(ServerLevel level) {
         if (!stored.isEmpty()) {
-            Containers.dropItemStack(level,
-                    worldPosition.getX() + 0.5D, worldPosition.getY() + 0.8D, worldPosition.getZ() + 0.5D,
-                    stored);
-            setStored(ItemStack.EMPTY);
+            if (isGodDestinyRitual()) {
+                // 定轨仪式：主物品是祭品，死亡 / 中断一律烧毁，不返还
+                setStored(ItemStack.EMPTY);
+            } else {
+                Containers.dropItemStack(level,
+                        worldPosition.getX() + 0.5D, worldPosition.getY() + 0.8D, worldPosition.getZ() + 0.5D,
+                        stored);
+                setStored(ItemStack.EMPTY);
+            }
         }
         for (BlockPos basePos : ritualBases) {
             if (level.getBlockEntity(basePos) instanceof HunlingAltarBlockEntity base
@@ -733,6 +781,32 @@ public class HunlingAltarBlockEntity extends BlockEntity {
             }
         }
         clearRitual(level);
+    }
+
+    /** 当前仪式是否是神位定轨仪式（决定扣血 / 失败吞主物品 / 成功写定轨）。 */
+    private boolean isGodDestinyRitual() {
+        return ritualRecipe instanceof HunlingRitualRecipe r && r.isGodDestinyRitual();
+    }
+
+    /**
+     * 把定轨写入<b>启动仪式的那名玩家</b>。
+     *
+     * <p>{@code player} 是 {@code serverTick} 里用 {@code ritualPlayer}（UUID）解析出来的，
+     * 不是「谁站在旁边」，所以不会给错人。定轨存在玩家 capability 的
+     * {@code DestinedGodId} 里，随存档持久化，退出重进不会丢。</p>
+     */
+    private void applyGodDestiny(ServerPlayer player, String godId) {
+        if (player == null || godId == null || godId.isEmpty()) {
+            return;
+        }
+        GodInfo info = GodRegistry.GODS.get(godId);
+        String godName = info == null ? godId : info.getName();
+        player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
+            cap.setDestinedGodId(godId);
+            SynsAPI.synsPlayerAttribute(player);
+        });
+        player.displayClientMessage(Component.literal(
+                "§6§l【神位定轨】§f下一次神考必定是 §6" + godName + "§f！"), true);
     }
 
     /** 只清理状态（解锁底座、清计时），不动物品。 */
@@ -771,6 +845,10 @@ public class HunlingAltarBlockEntity extends BlockEntity {
      */
     public void abortRitualOnRemoval(ServerLevel level) {
         if (ritualActive) {
+            // 定轨仪式被拆掉也算中断：祭品已经烧进去了，不返还
+            if (isGodDestinyRitual() && !stored.isEmpty()) {
+                setStored(ItemStack.EMPTY);
+            }
             clearRitual(level);
         }
     }

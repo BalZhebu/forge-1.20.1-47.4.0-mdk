@@ -326,4 +326,14 @@ public final class SkillEffectStyles {
     public static final int VINE_SPIKE = 95;
     /** 霸皇枪：几何长枪飞向目标（三维几何）。 */
     public static final int SPEAR_LANYIN = 96;
+
+    // =====================================================================
+    //  神位定轨仪式（汇灵台）
+    // =====================================================================
+
+    /**
+     * 玩家脚底的冰蓝「吸收法阵」：{@code skill_sigil} 的 {@code Absorb = 1} 模式，
+     * 冲击环从边缘向阵心收、刻度反向转。锚点跟随施法者（{@code sendOwned}）。
+     */
+    public static final int SIGIL_DESTINY_ABSORB = 97;
 }

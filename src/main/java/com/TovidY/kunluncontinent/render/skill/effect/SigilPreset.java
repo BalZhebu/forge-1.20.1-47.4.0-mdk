@@ -273,6 +273,24 @@ public record SigilPreset(
             2,
             0x7CE8FF, 0x0B3A4A);
 
+    // =====================================================================
+    //  神位定轨仪式（汇灵台）
+    // =====================================================================
+
+    /**
+     * 玩家脚底的<b>吸收法阵</b>：冰蓝二十四边 + 十二芒 + 三重环。
+     *
+     * <p>配合 {@code skill_sigil.fsh} 的 {@code Absorb = 1}：冲击环从边缘向阵心收、
+     * 外圈刻度 / 星芒 / 内圈符文全部反向旋转，视觉上是「把生命力卷进阵心」。</p>
+     */
+    public static final SigilPreset DESTINY_ABSORB = new SigilPreset(
+            24.0F, 0.86F,
+            12.0F, 0.24F, 0.74F,
+            0.44F,
+            0, 0.0F,
+            3,
+            0xBFE8FF, 0x0A1A3A);
+
     /** 天青龙：十六边 + 十二芒 + 三道爪痕，砸地大阵。 */
     public static final SigilPreset LANYIN_DRAGON = new SigilPreset(
             16.0F, 0.88F,

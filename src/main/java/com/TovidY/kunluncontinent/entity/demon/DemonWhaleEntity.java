@@ -429,6 +429,10 @@ public class DemonWhaleEntity extends Monster {
             ItemEntity badgeEntity = this.spawnAtLocation(huizhangStack);
             if (badgeEntity != null) badgeEntity.setGlowingTag(true);
 
+            ItemStack haiyangzhixin = new ItemStack(ModItems.OCEAN_HEART.get());
+            ItemEntity haiyangzhixinEntity = this.spawnAtLocation(haiyangzhixin);
+            if (haiyangzhixinEntity != null) haiyangzhixinEntity.setGlowingTag(true);
+
             ItemStack kuangwuStack = new ItemStack(ModItems.COLD_HEARTED_STEEL_INGOT.get());
             int kuangwumin = 3; int kuangwumax = 10;
             int count1 = kuangwumin + this.random.nextInt(kuangwumax - kuangwumin + 1);

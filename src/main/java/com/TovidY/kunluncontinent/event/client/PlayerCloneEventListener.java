@@ -89,9 +89,14 @@ public class PlayerCloneEventListener {
                 }
             });
         });
+        // 阵营白名单：死亡 / 换维度都会走 Clone，不搬的话「常驻」就断了
+        oldPlayer.getCapability(
+                        com.TovidY.kunluncontinent.capability.faction.FactionCapabilityProvider.CAPABILITY)
+                .ifPresent(oldFaction -> newPlayer.getCapability(
+                                com.TovidY.kunluncontinent.capability.faction.FactionCapabilityProvider.CAPABILITY)
+                        .ifPresent(newFaction -> newFaction.deserializeNBT(oldFaction.serializeNBT())));
         oldPlayer.invalidateCaps();
     }
-
     /**
      * 死亡重生落地后：生命回 70%、精神力回满。
      *

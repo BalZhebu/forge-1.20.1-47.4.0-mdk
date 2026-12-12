@@ -1,6 +1,11 @@
 package com.TovidY.kunluncontinent.block.klblock;
 
 import com.TovidY.kunluncontinent.block.blockentity.HunlingAltarBlockEntity;
+import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapability;
+import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapabilityProvider;
+import com.TovidY.kunluncontinent.capability.playerattributes.TianshiWuhun;
+import com.TovidY.kunluncontinent.godclass.GodRegistry;
+import com.TovidY.kunluncontinent.godclass.LoneBambooGodPath;
 import com.TovidY.kunluncontinent.recipe.ModRecipes;
 import com.TovidY.kunluncontinent.recipe.hunling.HunlingRitual;
 import com.TovidY.kunluncontinent.recipe.hunling.HunlingRitualRecipe;
@@ -109,12 +114,9 @@ public class HunlingAltarBlock extends AbstractHunlingAltarBlock {
         }
 
         // 扫描底座
+        // 注意：神位定轨这类仪式<b>不需要副物品</b>，slots 本来就是空的 ——
+        // 不能再在这里直接拒绝，交给 findRecipe 判定；匹配不到时后面会提示。
         List<BaseSlot> slots = scanBases(serverLevel, pos);
-        if (slots.isEmpty()) {
-            player.displayClientMessage(
-                    Component.literal("§7配方错误，请检查配方材料"), true);
-            return InteractionResult.CONSUME;
-        }
 
         List<ItemStack> baseStacks = new ArrayList<>(slots.size());
         for (BaseSlot slot : slots) {
@@ -126,6 +128,46 @@ public class HunlingAltarBlock extends AbstractHunlingAltarBlock {
             player.displayClientMessage(
                     Component.literal("§c没有与之匹配的仪式：检查必需品与基座上的供品"), true);
             return InteractionResult.CONSUME;
+        }
+
+        // 定轨仪式：特殊神位 / 特殊武魂 / 已封神一律不能启动（材料一点都不动）
+        if (recipe instanceof HunlingRitualRecipe destinyRecipe && destinyRecipe.isGodDestinyRitual()) {
+            PlayerAttributeCapability cap = serverPlayer
+                    .getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).orElse(null);
+            if (cap == null) {
+                return InteractionResult.CONSUME;
+            }
+            String godId = destinyRecipe.getGodDestiny();
+            if (godId == null || !GodRegistry.GODS.containsKey(godId)) {
+                player.displayClientMessage(
+                        Component.literal("§c配方里的神位不存在：" + godId), true);
+                return InteractionResult.CONSUME;
+            }
+            if (cap.isGod()) {
+                player.displayClientMessage(
+                        Component.literal("§c你已封神，无需再进行神位定轨。"), true);
+                return InteractionResult.CONSUME;
+            }
+            if (TianshiWuhun.has(cap)) {
+                player.displayClientMessage(
+                        Component.literal("§c【天使武魂】你只遵循天使神的召唤，无法进行神位定轨。"), true);
+                return InteractionResult.CONSUME;
+            }
+            if (LoneBambooGodPath.GOD_ID.equals(cap.getGodName())) {
+                player.displayClientMessage(
+                        Component.literal("§c你已踏上孤竹之道，无法进行神位定轨。"), true);
+                return InteractionResult.CONSUME;
+            }
+            // 已经有进行中的神考：定轨要等这次考完才生效，等于白烧材料 —— 直接拒绝
+            if (!cap.getGodName().isEmpty()) {
+                player.displayClientMessage(
+                        Component.literal("§c你已有正在进行的神考，无法进行神位定轨。"), true);
+                return InteractionResult.CONSUME;
+            }
+            if (!cap.getDestinedGodId().isEmpty()) {
+                player.displayClientMessage(
+                        Component.literal("§7原有的神位定轨将被本次仪式覆盖。"), true);
+            }
         }
 
         // 维度限制：不在指定维度就拒绝启动（材料一点都不动）

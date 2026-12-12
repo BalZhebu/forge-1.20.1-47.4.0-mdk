@@ -166,6 +166,7 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add("effect.kunluncontinent.lanyin_vine_bind", "§a缠绕");
         add("effect.kunluncontinent.lanyin_web_bind", "§a蛛网束缚");
         add("effect.kunluncontinent.mirror_shield", "§b邪魔镜");
+        add("effect.kunluncontinent.frozen", "§b霜冻");
 
         //锻造模版
         add(ModItems.RINSEI_FORGING_TEMPLATE.get(), "§b凛晶锻造模版");
@@ -247,6 +248,7 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add(ModItems.BIG_MONEY_BAG.get(),"§e大钱袋");
 
         add(ModItems.ATTRIBUTE_BUTTON.get(),"属性面板");
+        add(ModItems.ALLY_WAND.get(),"盟约木棍");
         add(ModItems.SOUL_BONE_BUTTON.get(),"魂骨面板");
         add(ModItems.HUNHUAN_BUTTON.get(),"魂环面板");
         add(ModItems.SHENKAO_BUTTON.get(),"神考面板");
@@ -756,10 +758,14 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add(ModBlocks.HUNLING_ALTAR_BASE.get(), "汇灵台基座");
         add(ModBlocks.SOUL_SOIL.get(),"魂土");
         add("item.demon_whale_badge.tooltip","击杀魔鲸必定掉落");
-
         add("item.ice_empress_heart.tooltip","击杀雪帝必定掉落");
 
+        //神考兑换物
+        add(ModItems.OCEAN_HEART.get(), "§b海洋之心");
         add(ModItems.ICE_EMPRESS_HEART.get(), "§b雪帝之心");
+
+        add("item.ocean_heart.tooltip","击杀魔鲸必定掉落");
+
         add(ModItems.EXTREME_COLD_ESSENCE.get(),"§b极寒精华");
 
         add(ModItems.UNKNOWN_ITEM.get(), "未知");

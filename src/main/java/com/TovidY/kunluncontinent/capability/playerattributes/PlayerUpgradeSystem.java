@@ -240,13 +240,20 @@ public class PlayerUpgradeSystem {
         }
         int finalLevel = 1 + talentLevel;
         applyGrowthAndBonus(capability, finalLevel, bonusHP, bonusAtk, bonusDef);
+
+        // 先天资质额外最大精神力：一次性发放，不提示（用户明确不要提示）
+        float talentJingshenBonus = talentMaxJingshenliBonus(talentLevel);
+        if (talentJingshenBonus > 0.0f) {
+            capability.setMaxjingshenli(capability.getMaxjingshenli() + talentJingshenBonus);
+            capability.setJingshenli(capability.getJingshenli() + talentJingshenBonus);
+        }
+
         AttributePoints.grantOnLevelUp(player, capability, finalLevel);
         ModTriggers.LEVEL_TRIGGER.trigger(player, finalLevel);
 
         capability.setXiantianTalent(talentLevel);
 
-        player.sendSystemMessage(Component.literal("§e【觉醒仪式】§f你的魂力已觉醒！"));
-        player.sendSystemMessage(Component.literal("检测到资质：").append(Component.literal(talentName).withStyle(color))
+        player.sendSystemMessage(Component.literal("你的资质为：").append(Component.literal(talentName).withStyle(color))
                 .append(" §f(先天等级: +" + talentLevel + ")"));
         syncAttributesToClient(player, capability);
 
@@ -285,18 +292,59 @@ public class PlayerUpgradeSystem {
     private static void applyGrowthAndBonus(PlayerAttributeCapability capability, int targetLevel, float bHP, float bAtk, float bDef) {
         capability.setDengji(targetLevel);
         capability.setJingyan(0.0f);
+        // ⚠️ 天赋等级也必须走「突破」的同一套公式逐级结算。
+        //    旧代码这里用的是 i*0.5f 一类的小系数，导致天赋 +9 级反而比废物 +2 级少一大截
+        //    （天才觉醒即 10 级，9 级的成长全被旧公式吞掉）。
         for (int i = 1; i <= targetLevel; i++) {
-            capability.setMaxshengming(capability.getMaxshengming() + (i * 0.6f));
-            capability.setFangyu(capability.getFangyu() + (i * 0.2f));
-            capability.setGongji(capability.getGongji() + (i * 0.4f));
-            capability.setJingshenli(capability.getJingshenli() + (i * 0.5f));
-            capability.setMaxjingshenli(capability.getMaxjingshenli() + (i * 0.5f));
-            capability.setMaxjingyan(capability.getMaxjingyan() + (i * 5.0f));
+            applyPerLevelGrowth(capability, i);
         }
         capability.setMaxshengming(capability.getMaxshengming() + bHP);
         capability.setGongji(capability.getGongji() + bAtk);
         capability.setFangyu(capability.getFangyu() + bDef);
         capability.setShengming(capability.getMaxshengming());
+        // 觉醒后按满精神力起步（旧代码是靠循环里加当前值凑满，现在统一由这里兜底）
+        capability.setJingshenli(capability.getMaxjingshenli());
+    }
+
+    /**
+     * 每一级的固定成长 —— <b>觉醒时的天赋等级批量升级</b>、后续突破、神位补级共用这一条公式。
+     *
+     * <p>抽出来的原因：以前觉醒、突破、神位补级各写一份系数，改了一处忘另一处就会出现
+     * 「天赋越高属性越少」这种对不上的结果。</p>
+     *
+     * @param level 本次结算的等级（突破时是 {@code newLevel}，觉醒批量时是 1..targetLevel）
+     */
+    public static void applyPerLevelGrowth(PlayerAttributeCapability capability, int level) {
+        capability.setMaxshengming(capability.getMaxshengming() + (level * 1.4f) * 0.7f);
+        capability.setFangyu(capability.getFangyu() + (level * 0.3f) * 0.7f);
+        capability.setGongji(capability.getGongji() + (level * 0.5f) * 0.65f);
+        capability.setMaxjingshenli(capability.getMaxjingshenli() + (level * 2f) * 1.2f);
+        capability.setMaxjingyan(capability.getMaxjingyan() + (level * 1.4f) * 1.3f);
+        capability.setShengming(capability.getShengming() + 1f);
+        capability.setWuchuan(capability.getWuchuan() + 1f);
+        capability.setShanbi(capability.getShanbi() + 1f);
+        capability.setMingzhong(capability.getMingzhong() + 1f);
+        capability.setKangbao(capability.getKangbao() + 1f);
+    }
+
+    /**
+     * 先天资质等级 → <b>额外最大精神力</b>（获得资质时一次性发放，不提示）。
+     *
+     * <p>等级越高给得越多，用来体现天赋差距：天才(9) +200 … 废物(0) +0。</p>
+     */
+    public static float talentMaxJingshenliBonus(int talentLevel) {
+        return switch (talentLevel) {
+            case 9 -> 200.0f;
+            case 8 -> 150.0f;
+            case 7 -> 130.0f;
+            case 6 -> 100.0f;
+            case 5 -> 70.0f;
+            case 4 -> 30.0f;
+            case 3 -> 15.0f;
+            case 2 -> 10.0f;
+            case 1 -> 5.0f;
+            default -> 0.0f;
+        };
     }
 
     private static boolean attemptUpgrade(PlayerAttributeCapability capability) {
@@ -328,16 +376,7 @@ public class PlayerUpgradeSystem {
         capability.setDengji(newLevel);
         capability.setJingyan(0.0f);
 
-        capability.setMaxshengming(capability.getMaxshengming() + (newLevel * 1.4f) * 0.7f);
-        capability.setFangyu(capability.getFangyu() + (newLevel * 0.3f) * 0.7f);
-        capability.setGongji(capability.getGongji() + (newLevel * 0.5f) * 0.65f);
-        capability.setMaxjingshenli(capability.getMaxjingshenli() + (newLevel * 2f) * 1.2f);
-        capability.setMaxjingyan(capability.getMaxjingyan() + (newLevel * 1.4f) * 1.3f);
-        capability.setShengming(capability.getShengming() + 1f);
-        capability.setWuchuan(capability.getWuchuan() + 1f);
-        capability.setShanbi(capability.getShanbi() + 1f);
-        capability.setMingzhong(capability.getMingzhong() + 1f);
-        capability.setKangbao(capability.getKangbao() + 1f);
+        applyPerLevelGrowth(capability, newLevel);
 
         if (newLevel == 99) {
             sendDeityAnnouncement(player);

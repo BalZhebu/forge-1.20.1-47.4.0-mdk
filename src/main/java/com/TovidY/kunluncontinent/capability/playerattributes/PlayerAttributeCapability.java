@@ -63,6 +63,8 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
     private float uiScale = 1.0f;
 
     private String godName = "";        // 当前进行的神位ID (如 "sea_god")，为空代表无神考
+    /** 神位定轨：下一次触发神考时强制使用该神位 id（空 = 无定轨）。由定轨仪式写入，触发时消费。 */
+    private String destinedGodId = "";
     private int currentStage = 1;       // 当前神考阶段 (1-9)
     private int taskProgress = 0;       // 当前任务的数值进度 (如杀怪数、提交数)
     private boolean isGod = false;      // 是否已完成封神
@@ -115,7 +117,7 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
     private float jingyan = 0;  // 当前经验值，默认0
     private float wuchuan = 1;
     private int dengji = 0;  // 玩家等级，默认0
-    private float maxjingyan = 20;  // 最大经验值，默认20，达到该经验后升级
+    private float maxjingyan = 1;  // 最大经验值，默认1（0 级觉醒门槛：1 点经验即可），达到该经验后升级
 
     // ==================== 彩蛋神位（自创神位） ====================
     /** 99 级岔路：0 = 还没选，1 = 去找现成的神位，2 = 我独自成神。选定后永久不变。 */
@@ -390,6 +392,7 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
 
         // 保存神祇系统数据
         tag.putString("GodName", godName);
+        tag.putString("DestinedGodId", destinedGodId);
         tag.putInt("CurrentGodStage", currentStage);
         tag.putInt("GodTaskProgress", taskProgress);
         tag.putBoolean("IsGod", isGod);
@@ -568,6 +571,7 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
 
         // 读取神祇系统数据
         this.godName = nbt.getString("GodName");
+        this.destinedGodId = nbt.getString("DestinedGodId");
         this.currentStage = nbt.getInt("CurrentGodStage");
         this.taskProgress = nbt.getInt("GodTaskProgress");
         this.isGod = nbt.getBoolean("IsGod");
@@ -719,6 +723,12 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
     }
 
     public String getGodName() { return godName; }
+
+    /** 神位定轨（空 = 无）。 */
+    public String getDestinedGodId() { return destinedGodId == null ? "" : destinedGodId; }
+
+    /** 写入 / 清除神位定轨。 */
+    public void setDestinedGodId(String godId) { this.destinedGodId = godId == null ? "" : godId; }
 
     public void startGodExam(String godId) {
         // 走了「我独自成神」的玩家不能再接任何正常神考 —— 只能靠信仰/经验自创
@@ -1251,6 +1261,7 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
 
     public void resetGodSystem() {
         this.godName = "";           // 移除神位ID
+        this.destinedGodId = "";     // 神位重置，定轨一并清掉
         this.currentStage = 1;       // 回到第一考
         this.taskProgress = 0;       // 进度清零
         this.isGod = false;          // 剥夺神位状态
@@ -1324,7 +1335,7 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         this.kangbao = 1.0f;
         this.jingyan = 0.0f;
         this.dengji = 0;
-        this.maxjingyan = 20.0f;
+        this.maxjingyan = 1.0f;
         this.shengminghuifu = 1.0f;
         this.wuchuan = 1.0f;
         this.xiulianTime = 600;

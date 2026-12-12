@@ -69,6 +69,15 @@ public class PlayerAttributeInit {
                 }
                 attributes.setInitialized(true);
             }
+            // 兼容老存档：0 级玩家的初始觉醒门槛曾写死 20，统一降到 1。
+            // 只认「0 级 + 恰好 20」这个组合，升级过的玩家不受影响；已攒的经验截到 1，
+            // 下次经验检查就会直接满足觉醒条件（这正是想要的效果）。
+            if (attributes.getDengji() == 0 && attributes.getMaxjingyan() == 20.0f) {
+                attributes.setMaxjingyan(1.0f);
+                if (attributes.getJingyan() > 1.0f) {
+                    attributes.setJingyan(1.0f);
+                }
+            }
             syncMaxHealthToPlayer(player, attributes.getMaxshengming());
             syncAllAttributesToClient(player, attributes);
             // 武魂处于开启状态 → 重新广播一次魂环，否则别的玩家看不到他的魂环。

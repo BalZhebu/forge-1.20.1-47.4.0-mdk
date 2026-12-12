@@ -177,12 +177,16 @@ public class GodInfo {
             com.TovidY.kunluncontinent.godclass.GodBlessingRing.grant(player);
         }
 
-        HunhuanNianxianUpgrader.Result ringUpgrade = HunhuanNianxianUpgrader.upgradeAll(player);
+        // 魂环年限提升：孤竹神是 +50 万，其它神位仍是默认的 +5 万
+        long ringBonus = loneBamboo
+                ? com.TovidY.kunluncontinent.godclass.LoneBambooGodPath.ASCENSION_RING_BONUS
+                : HunhuanNianxianUpgrader.BONUS_NIANXIAN;
+        HunhuanNianxianUpgrader.Result ringUpgrade = HunhuanNianxianUpgrader.upgradeAll(player, ringBonus);
         if (ringUpgrade.changed()) {
             player.sendSystemMessage(Component.literal(
                     "§d§l【神考完成】§f你体内 §e" + ringUpgrade.ringCount() + " §f枚魂环（§e"
                             + ringUpgrade.wuhunCount() + " §f个武魂）尽数蜕变，所有武魂魂环年限增加 §e"
-                            + HunhuanNianxianUpgrader.BONUS_NIANXIAN + " §f年！"));
+                            + ringBonus + " §f年！"));
         }
 
         // 孤竹神：在「年限提升」之后再补那枚 10 年普通魂环，保证它发下来就是 10 年
@@ -276,6 +280,7 @@ public class GodInfo {
                 case "maxshengming" -> cap.setMaxshengming(cap.getMaxshengming() + value);
                 case "maxjingshenli" -> cap.setMaxjingshenli(cap.getMaxjingshenli() + value);
                 case "fangyu" -> cap.setFangyu(cap.getFangyu() + value);
+                case "baojilv" -> cap.setBaojilv(cap.getBaojilv() + value);
                 case "baojishanghai" -> cap.setBaojishanghai(cap.getBaojishanghai() + value);
                 case "dengji" -> grantLevels(player, cap, (int) value);
                 default -> {
@@ -347,15 +352,8 @@ public class GodInfo {
      */
     private static void applyLevelStatsOnly(ServerPlayer player, PlayerAttributeCapability capability,
                                             int level, String message) {
-        capability.setMaxshengming(capability.getMaxshengming() + (level * 1.4f) * 0.7f);
-        capability.setFangyu(capability.getFangyu() + (level * 0.3f) * 0.7f);
-        capability.setGongji(capability.getGongji() + (level * 0.5f) * 0.65f);
-        capability.setMaxjingshenli(capability.getMaxjingshenli() + (level * 2f) * 1.2f);
-        capability.setMaxjingyan(capability.getMaxjingyan() + (level * 1.4f) * 1.3f);
-        capability.setShengming(capability.getShengming() + 1f);
-        capability.setWuchuan(capability.getWuchuan() + 1f);
-        capability.setShanbi(capability.getShanbi() + 1f);
-        capability.setKangbao(capability.getKangbao() + 1f);
+        // 与突破 / 觉醒共用同一条成长公式（原来这里复制了一份，容易改一处漏一处）
+        PlayerUpgradeSystem.applyPerLevelGrowth(capability, level);
         if (message != null) {
             player.sendSystemMessage(Component.literal(message));
         }

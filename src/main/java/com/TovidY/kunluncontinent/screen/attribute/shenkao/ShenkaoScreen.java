@@ -115,6 +115,9 @@ public class ShenkaoScreen extends KunlunContainerScreen<ShenkaoMenu> implements
     // ==================== 神考中 ====================
 
     private void renderExamPanel(GuiGraphics g, int textLeft, int top) {
+        int maxWidth = textMaxWidth();
+        int bottom = top + this.imageHeight - 6;
+
         String titleStr = "当前神位: §c" + (GodClientData.godName.isEmpty() ? "无" : GodClientData.godName);
         String stageStr = "考核阶段: 第 " + GodClientData.currentStage + " 考";
         g.drawString(this.font, titleStr, textLeft, top + 14, 0xFFFFFF, true);
@@ -122,19 +125,103 @@ public class ShenkaoScreen extends KunlunContainerScreen<ShenkaoMenu> implements
 
         g.fill(this.leftPos + 10, top + 40, this.leftPos + this.imageWidth - 10, top + 41, 0xFF8A6D3B);
 
+        // 考核目标：按面板宽度自动换行（孤竹第九考那种长句子不会再顶出屏幕）
+        int y = top + 48;
         String rawContent = GodClientData.currentDesc.replace("\n", "");
-        g.drawString(this.font, "§e考核目标: §f" + rawContent, textLeft, top + 48, 0xFFFFFF, true);
-        g.drawString(this.font, "当前进度: §e" + GodClientData.taskProgress
-                + " §f/ §a" + GodClientData.requiredCount, textLeft, top + 62, 0xAAAAAA, true);
+        y = drawWrapped(g, "§e考核目标: §f" + rawContent, textLeft, y, maxWidth, 11, bottom);
 
-        g.drawString(this.font, "§6考核奖励:", textLeft, top + 80, 0xFFFFFF, true);
+        y += 2;
+        y = drawWrapped(g, "当前进度: §e" + GodClientData.taskProgress
+                + " §f/ §a" + GodClientData.requiredCount, textLeft, y, maxWidth, 11, bottom);
+
+        y += 6;
+        if (y > bottom) {
+            return;
+        }
+        g.drawString(this.font, "§6考核奖励:", textLeft, y, 0xFFFFFF, true);
+        y += 14;
+
         String rText = GodClientData.rewardDesc;
         if (rText != null && !rText.isEmpty()) {
-            String[] rewardLines = rText.split("\n");
-            for (int i = 0; i < rewardLines.length; i++) {
-                g.drawString(this.font, rewardLines[i], textLeft, top + 94 + (i * 11), 0xDDDDDD, true);
+            for (String line : rText.split("\n")) {
+                if (line.isEmpty()) {
+                    continue;
+                }
+                if (y > bottom) {
+                    break;
+                }
+                y = drawWrapped(g, line, textLeft, y, maxWidth, 11, bottom);
             }
         }
+    }
+
+    // ==================== 自动换行 ====================
+
+    /** 文本可用宽度：左右各留 15 像素（面板宽 330 → 300）。 */
+    private int textMaxWidth() {
+        return this.imageWidth - 30;
+    }
+
+    /**
+     * 按<b>像素宽度</b>自动换行，返回下一行的 y。
+     *
+     * <p>为什么不用 {@code Font#split}：那条路返回 {@code FormattedText}，
+     * 再取字符串时颜色码会丢；而考核文案是靠 {@code §x} 上色的。</p>
+     *
+     * <p>规则：逐字符累加宽度，超宽就断行；断行后<b>沿用当前颜色码</b>（否则下一行会变回白色）；
+     * {@code §} 与其后的字符作为一个整体处理，绝不从中间切开。</p>
+     *
+     * @param bottomLimit 超过这个 y 就不再绘制（防止文案把面板撑爆）
+     */
+    private int drawWrapped(GuiGraphics g, String text, int x, int y, int maxWidth,
+                           int lineHeight, int bottomLimit) {
+        for (String line : wrapText(text, maxWidth)) {
+            if (y + lineHeight > bottomLimit) {
+                break;
+            }
+            g.drawString(this.font, line, x, y, 0xFFFFFF, true);
+            y += lineHeight;
+        }
+        return y;
+    }
+
+    /** 换行核心：保留 {@code §} 颜色码，按像素宽度切分。 */
+    private java.util.List<String> wrapText(String text, int maxWidth) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        if (text == null || text.isEmpty()) {
+            return lines;
+        }
+        StringBuilder line = new StringBuilder();
+        String currentColor = "";
+        int lineWidth = 0;
+        int i = 0;
+        while (i < text.length()) {
+            char c = text.charAt(i);
+            // 颜色码整体消费
+            if (c == '§' && i + 1 < text.length()) {
+                currentColor = text.substring(i, i + 2);
+                line.append(currentColor);
+                i += 2;
+                continue;
+            }
+            int charWidth = this.font.width(String.valueOf(c));
+            if (lineWidth + charWidth > maxWidth && lineWidth > 0) {
+                lines.add(line.toString());
+                line.setLength(0);
+                // 换行后补回当前颜色，避免下一行变白
+                if (!currentColor.isEmpty()) {
+                    line.append(currentColor);
+                }
+                lineWidth = 0;
+            }
+            line.append(c);
+            lineWidth += charWidth;
+            i++;
+        }
+        if (line.length() > 0) {
+            lines.add(line.toString());
+        }
+        return lines;
     }
 
     // ==================== 神祇面板 ====================
@@ -171,7 +258,9 @@ public class ShenkaoScreen extends KunlunContainerScreen<ShenkaoMenu> implements
         if (buff == null) {
             g.drawString(this.font, "§8（该神位暂无被动）", textLeft, y, 0xFFFFFF, true);
         } else {
-            g.drawString(this.font, buff.toLine().getString(), textLeft, y, 0xFFFFFF, true);
+            // 被动说明也可能很长（孤竹那条就一长句），同样按面板宽度自动换行
+            drawWrapped(g, buff.toLine().getString(), textLeft, y, textMaxWidth(), 11,
+                    top + this.imageHeight - 6);
         }
     }
 

@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -39,6 +40,10 @@ import net.minecraftforge.fml.common.Mod;
  * <p>三个效果都要<b>跟着实体动、持续存在、随状态消失</b>。MobEffect 天然具备这些语义
  * （服务端挂上就同步、时长到就消失、换维度自动重建），客户端每帧扫一遍
  * {@code entitiesForRendering()} 即可 —— 和 {@code JinguChainRenderer} 同一套做法。</p>
+ *
+ * <p>⚠️ 上面「服务端挂上就同步」只对<b>玩家自己</b>成立：原版<b>不下发生物身上的 MobEffect</b>
+ * （见 {@code S2CBindTargetsPacket}）。所以三个标记在客户端还要查服务端每 10 tick 推来的
+ * {@link BindTargets} id 快照 —— 否则绿藤 / 蛛网 / 护盾挂在生物身上永远不显示。</p>
  *
  * <p>⚠️ 顶点坐标口径：世界坐标 - 相机坐标；ModelViewMat 必须手动设成相机矩阵
  * （见 {@link SkillEffectRenderer} 类注释第 2 条，这里照抄了那套 push/set/apply）。</p>
@@ -76,7 +81,7 @@ public final class LanyinBindRenderer {
 
         boolean any = false;
         for (Entity e : level.entitiesForRendering()) {
-            if (e instanceof LivingEntity le && hasAnyMarker(le)
+            if (e instanceof LivingEntity le && hasAnyMarker(le, time)
                     && le.distanceToSqr(cam) <= MAX_DISTANCE * MAX_DISTANCE) {
                 any = true;
                 break;
@@ -103,7 +108,7 @@ public final class LanyinBindRenderer {
             buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
             for (Entity e : level.entitiesForRendering()) {
-                if (!(e instanceof LivingEntity living) || !hasAnyMarker(living)) {
+                if (!(e instanceof LivingEntity living) || !hasAnyMarker(living, time)) {
                     continue;
                 }
                 if (living.distanceToSqr(cam) > MAX_DISTANCE * MAX_DISTANCE) {
@@ -115,13 +120,13 @@ public final class LanyinBindRenderer {
                 float w = living.getBbWidth();
                 float h = living.getBbHeight();
 
-                if (living.hasEffect(ModEffects.LANYIN_VINE_BIND.get())) {
+                if (hasMarker(living, ModEffects.LANYIN_VINE_BIND.get(), BindTargets.Kind.VINE, time)) {
                     appendVines(buf, cam, ex, ey, ez, w, h, seconds);
                 }
-                if (living.hasEffect(ModEffects.LANYIN_WEB_BIND.get())) {
+                if (hasMarker(living, ModEffects.LANYIN_WEB_BIND.get(), BindTargets.Kind.WEB, time)) {
                     appendWeb(buf, cam, ex, ey, ez, w, h, seconds);
                 }
-                if (living.hasEffect(ModEffects.MIRROR_SHIELD.get())) {
+                if (hasMarker(living, ModEffects.MIRROR_SHIELD.get(), BindTargets.Kind.SHIELD, time)) {
                     appendShield(buf, cam, ex, ey, ez, w, h, seconds);
                 }
             }
@@ -136,10 +141,22 @@ public final class LanyinBindRenderer {
         }
     }
 
-    private static boolean hasAnyMarker(LivingEntity entity) {
-        return entity.hasEffect(ModEffects.LANYIN_VINE_BIND.get())
-                || entity.hasEffect(ModEffects.LANYIN_WEB_BIND.get())
-                || entity.hasEffect(ModEffects.MIRROR_SHIELD.get());
+    /**
+     * 三种标记任一存在就画（用于「整帧有没有活干」的短路判断）。
+     *
+     * <p>⚠️ {@code hasEffect} 对<b>生物</b>恒为 false（原版不下发它们的 MobEffect），
+     * 所以还要看服务端推来的 {@link BindTargets} 快照。</p>
+     */
+    private static boolean hasAnyMarker(LivingEntity entity, long gameTime) {
+        return hasMarker(entity, ModEffects.LANYIN_VINE_BIND.get(), BindTargets.Kind.VINE, gameTime)
+                || hasMarker(entity, ModEffects.LANYIN_WEB_BIND.get(), BindTargets.Kind.WEB, gameTime)
+                || hasMarker(entity, ModEffects.MIRROR_SHIELD.get(), BindTargets.Kind.SHIELD, gameTime);
+    }
+
+    /** 单个标记：本地效果（玩家自己）或服务端快照（生物）。 */
+    private static boolean hasMarker(LivingEntity entity, MobEffect effect,
+                                     BindTargets.Kind kind, long gameTime) {
+        return entity.hasEffect(effect) || BindTargets.contains(kind, entity.getId(), gameTime);
     }
 
     // ==================================================================================

@@ -165,6 +165,8 @@ public final class AttributeTabs {
     public static final int PAGE_POINT = 5;
     /** 银行面板：顺序上夹在「魂环配置」和「神考/神祇」中间（id 只是编号，显示顺序看注册顺序）。 */
     public static final int PAGE_BANK = 6;
+    /** 阵营面板：同盟白名单（防技能误伤队友）。 */
+    public static final int PAGE_FACTION = 7;
 
     /**
      * 神考页签的显示条件 = <b>"这个玩家身上有神考数据"</b>。
@@ -224,5 +226,10 @@ public final class AttributeTabs {
                 () -> new ItemStack(ModItems.SHENKAO_BUTTON.get()),
                 new com.TovidY.kunluncontinent.screen.attribute.shenkao.ShenkaoMenu.Provider(),
                 AttributeTabs::hasGodExam);
+
+        // ⭐ 阵营面板：同盟白名单（防技能误伤队友）。图标直接用盟约木棍
+        tab(PAGE_FACTION, "阵营面板",
+                () -> new ItemStack(ModItems.ALLY_WAND.get()),
+                new com.TovidY.kunluncontinent.screen.attribute.faction.FactionMenu.Provider(), null);
     }
 }

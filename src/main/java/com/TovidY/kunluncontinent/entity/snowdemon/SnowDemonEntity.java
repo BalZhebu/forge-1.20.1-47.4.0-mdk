@@ -1,13 +1,12 @@
 package com.TovidY.kunluncontinent.entity.snowdemon;
 
+import com.TovidY.kunluncontinent.capability.mobattributes.MobAttributeCapability;
 import com.TovidY.kunluncontinent.capability.mobattributes.MobAttributeCapabilityProvider;
 import com.TovidY.kunluncontinent.entity.Icecrysta.IceCrystalEntity;
 import com.TovidY.kunluncontinent.item.ModItems;
 import com.TovidY.kunluncontinent.worldgen.ModDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -27,48 +26,110 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.ForgeEventFactory;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-public class SnowDemonEntity extends Monster {
+public class SnowDemonEntity extends Monster implements GeoEntity {
+
+    /** GeckoLib 的动画实例缓存：<b>每个实体一份</b>（不要做成 static，否则所有雪魔共享进度）。 */
+    private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
 
     public SnowDemonEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
     }
 
-    // ── 动画状态 ──
-    public final AnimationState walkAnimationState = new AnimationState();
-    public final AnimationState attackAnimationState = new AnimationState();
-    public final AnimationState jumpAnimationState = new AnimationState();
+    // ==================================================================================
+    //  GeckoLib 动画（idle / walk / attack 三个，名字与 animation.json 里完全一致）
+    // ==================================================================================
 
-    // ── 同步数据：客户端要靠它决定播哪个动画 ──
-    private static final EntityDataAccessor<Boolean> IS_ATTACKING =
-            SynchedEntityData.defineId(SnowDemonEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> IS_JUMPING =
-            SynchedEntityData.defineId(SnowDemonEntity.class, EntityDataSerializers.BOOLEAN);
+    /**
+     * 攻击动画的播放倍率。
+     *
+     * <p>基岩版导出的 attack 动画时长 1.55 秒（31 tick），而雪魔的实际攻速是
+     * <b>近战 20 tick、冰球 21 tick（约 1.05 秒）</b> —— 1× 播的话动画永远播不完就被下一次攻击打断，
+     * 看起来像「抬手一半就砍」。所以整体加速 1.5 倍：1.55 / 1.5 ≈ 1.03 秒 ≈ 20.6 tick，
+     * 正好压在一次攻击周期内，动画能完整播完、下一击刚好接上。</p>
+     */
+    public static final double ATTACK_ANIM_SPEED = 1.5D;
 
-    /** 普通攻击动画时长（ack = 0.85s → 17 tick） */
-    private static final int ATTACK_ANIM_TICKS = 17;
-    /** 跳跃技能动画时长（jump = 1.6s → 32 tick） */
-    private static final int JUMP_ANIM_TICKS = 32;
-
-    private int attackTimer = 0;
-    private int jumpTimer = 0;
-
-    public boolean isAttacking() {
-        return this.entityData.get(IS_ATTACKING);
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        // 基础层：站着播 idle、移动播 walk。transitionLength = 4 tick，切换不会硬跳。
+        controllers.add(new AnimationController<>(this, "movement", 4, this::movementAnimation));
+        // 攻击层：默认 STOP，靠 triggerAnim("attack", "attack") 播一次就停。
+        // 两层叠加 → 走路的腿不动、上半身出拳，不会因为攻击把位移动画打断。
+        // setAnimationSpeed：把 1.55 秒的攻击动画压到 ~1.03 秒，和攻速对齐（见 ATTACK_ANIM_SPEED）。
+        controllers.add(new AnimationController<>(this, "attack", 2, state -> PlayState.STOP)
+                .triggerableAnim("attack", RawAnimation.begin().thenPlay("attack"))
+                .setAnimationSpeed(ATTACK_ANIM_SPEED));
     }
 
-    /** 是否正在播放「跳起砸地」技能动画。刻意不叫 isJumping()，避免和父类潜在的同名方法撞车。 */
-    public boolean isJumpAnimPlaying() {
-        return this.entityData.get(IS_JUMPING);
+    private PlayState movementAnimation(AnimationState<SnowDemonEntity> state) {
+        return state.setAndContinue(state.isMoving()
+                ? RawAnimation.begin().thenLoop("walk")
+                : RawAnimation.begin().thenLoop("idle"));
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(IS_ATTACKING, false);
-        this.entityData.define(IS_JUMPING, false);
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.animationCache;
+    }
+
+    // ==================================================================================
+    //  年限 → 体型（越大年限的雪魔越大，上限 1.8 倍 = 旧模型的 8.5 格高）
+    // ==================================================================================
+
+    /** 体型下限：1 倍（模型实测 2.75 宽 × 2.88 高）。 */
+    public static final float MIN_SCALE = 1.0F;
+    /** 体型上限：1.8 倍（≈ 5.2 格高 × 4.95 格宽，已经是一只大 boss 的存在感，再大就笨重了）。 */
+    public static final float MAX_SCALE = 1.8F;
+    /** 年限区间，和 {@code MonsterYearConfig} 里雪魔的 10000~990000 对应。 */
+    private static final long YEAR_MIN = 10_000L;
+    private static final long YEAR_MAX = 990_000L;
+
+    /**
+     * 当前体型倍率：按魂环年限在 {@link #MIN_SCALE}~{@link #MAX_SCALE} 之间线性插值。
+     *
+     * <p>年限读不到时按 1 倍（宁可小一点也别突然巨大）。</p>
+     */
+    public float getDemonScale() {
+        var optional = this.getCapability(MobAttributeCapabilityProvider.CAPABILITY);
+        if (!optional.isPresent()) {
+            return MIN_SCALE;
+        }
+        MobAttributeCapability capability = optional.orElse(null);
+        if (capability == null) {
+            return MIN_SCALE;
+        }
+        long years = capability.getNianxian();
+        float t = Mth.clamp((float) (years - YEAR_MIN) / (float) (YEAR_MAX - YEAR_MIN), 0.0F, 1.0F);
+        return MIN_SCALE + (MAX_SCALE - MIN_SCALE) * t;
+    }
+
+    /** 命中箱跟着体型一起放大 —— 和渲染器共用 {@link #getDemonScale()}，不会「看着大、打不着」。 */
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return super.getDimensions(pose).scale(this.getDemonScale());
+    }
+
+    /**
+     * 任意同步数据变化时刷新一次命中箱。
+     *
+     * <p>客户端拿到魂环年限（{@code SPacketEntityAttribute}）后不会自动重算尺寸，
+     * 这里兜底；{@code ClientPacketHandlers#entityAttribute} 也会直接刷一次。</p>
+     */
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        this.refreshDimensions();
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -94,52 +155,9 @@ public class SnowDemonEntity extends Monster {
     }
 
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            setupAnimationStates();
-        } else {
-            // 服务端倒计时：结束时把动画标记复位，客户端随之停止播放
-            if (this.attackTimer > 0 && --this.attackTimer <= 0) {
-                this.entityData.set(IS_ATTACKING, false);
-            }
-            if (this.jumpTimer > 0 && --this.jumpTimer <= 0) {
-                this.entityData.set(IS_JUMPING, false);
-            }
-        }
-    }
-
-    private void setupAnimationStates() {
-        // 移动：走路循环
-        if (this.isMoving()) {
-            this.walkAnimationState.startIfStopped(this.tickCount);
-        } else {
-            this.walkAnimationState.stop();
-        }
-
-        // 普通攻击（右拳）
-        if (this.isAttacking()) {
-            this.attackAnimationState.startIfStopped(this.tickCount);
-        } else {
-            this.attackAnimationState.stop();
-        }
-
-        // 技能：跳起砸地
-        if (this.isJumpAnimPlaying()) {
-            this.jumpAnimationState.startIfStopped(this.tickCount);
-        } else {
-            this.jumpAnimationState.stop();
-        }
-    }
-
-    private boolean isMoving() {
-        return this.onGround() && this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-6D;
-    }
-
     /**
      * 近战命中时触发普通攻击动画。
-     * 必须放在 super 之前，否则同步标记会晚一 tick。
+     * <p>GeckoLib 的 {@code triggerAnim} 自带同步：服务端调一次，所有追踪该实体的客户端都会播。</p>
      */
     @Override
     public boolean doHurtTarget(Entity target) {
@@ -148,25 +166,12 @@ public class SnowDemonEntity extends Monster {
     }
 
     /**
-     * 播放一次普通攻击（挥手）动画。
-     * <p>近战命中与<b>扔冰球</b>共用它 —— 远程技能在表现上就是"挥手 + 飞出冰球"。</p>
+     * 播放一次攻击动画（1.55 秒，单次）。
+     * <p>近战命中与<b>扔冰球</b>共用它 —— 远程技能在表现上就是「挥手 + 飞出冰球」。</p>
      */
     public void playAttackAnimation() {
         if (!this.level().isClientSide) {
-            this.attackTimer = ATTACK_ANIM_TICKS;
-            this.entityData.set(IS_ATTACKING, true);
-        }
-    }
-
-    /**
-     * 播放「跳起砸地」技能动画（1.6s）。
-     * 注意：这里只负责动画表现；跳跃位移与落地范围伤害属于技能逻辑，
-     * 由外部（自定义 Goal / 指令 / 事件）调用本方法后自行实现。
-     */
-    public void playJumpAnimation() {
-        if (!this.level().isClientSide && this.jumpTimer <= 0) {
-            this.jumpTimer = JUMP_ANIM_TICKS;
-            this.entityData.set(IS_JUMPING, true);
+            this.triggerAnim("attack", "attack");
         }
     }
 
@@ -188,11 +193,5 @@ public class SnowDemonEntity extends Monster {
         if (this.random.nextFloat() < 0.1F) {
             this.spawnAtLocation(ModItems.RINSEI_INGOT.get());
         }
-    }
-
-    @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        super.onSyncedDataUpdated(key);
-        this.refreshDimensions();
     }
 }

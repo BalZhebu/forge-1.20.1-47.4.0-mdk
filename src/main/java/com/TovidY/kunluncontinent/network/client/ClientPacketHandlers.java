@@ -1,15 +1,18 @@
 package com.TovidY.kunluncontinent.network.client;
 
+import com.TovidY.kunluncontinent.capability.faction.FactionEntry;
 import com.TovidY.kunluncontinent.capability.mobattributes.MobAttributeCapabilityProvider;
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapability;
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapabilityProvider;
 import com.TovidY.kunluncontinent.event.client.PWRenderPlayerEvent;
 import com.TovidY.kunluncontinent.event.client.CastClientState;
 import com.TovidY.kunluncontinent.entity.playernpc.PlayerNpcEntity;
+import com.TovidY.kunluncontinent.render.skill.BindTargets;
 import com.TovidY.kunluncontinent.render.skill.SkillEffect;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectRenderer;
 import com.TovidY.kunluncontinent.render.skill.SkillEffects;
 import com.TovidY.kunluncontinent.screen.attribute.XiulianSelectionScreen;
+import com.TovidY.kunluncontinent.screen.attribute.faction.FactionClientData;
 import com.TovidY.kunluncontinent.screen.god.EggGodScreen;
 import com.TovidY.kunluncontinent.screen.playernpc.NpcDialogScreen;
 import net.minecraft.client.CameraType;
@@ -134,6 +137,40 @@ public final class ClientPacketHandlers {
         SkillEffectRenderer.spawn(effect);
     }
 
+    /**
+     * 「绑定类特效」的目标快照（服务端每 10 tick 发一次全量列表）。
+     *
+     * <p>原版不同步生物身上的 MobEffect，客户端 {@code hasEffect} 对生物恒为 false，
+     * 所以这里把服务端算好的 id 列表按种类存进 {@link BindTargets}，
+     * 渲染器按 id 画金链 / 绿藤 / 蛛网 / 护盾。</p>
+     */
+    public static void bindTargets(int[] jingu, int[] vine, int[] web, int[] shield) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        long now = level.getGameTime();
+        BindTargets.accept(BindTargets.Kind.JINGU, jingu, now);
+        BindTargets.accept(BindTargets.Kind.VINE, vine, now);
+        BindTargets.accept(BindTargets.Kind.WEB, web, now);
+        BindTargets.accept(BindTargets.Kind.SHIELD, shield, now);
+    }
+
+    /**
+     * 阵营面板：自己名单的全量快照。
+     *
+     * <p>名单只同步给开面板的人，不挂玩家 capability 常驻同步通道 —— 见
+     * {@code FactionClientData} 的类注释。</p>
+     */
+    public static void factionList(CompoundTag data) {
+        FactionClientData.setAllies(FactionEntry.loadRoot(data));
+    }
+
+    /** 阵营面板：「附近可加入的实体」快照。 */
+    public static void factionNearby(CompoundTag data) {
+        FactionClientData.setNearby(FactionEntry.loadRoot(data));
+    }
+
     /** 实体属性同步到客户端 capability。 */
     public static void entityAttribute(int entityId, CompoundTag nbt) {
         ClientLevel level = Minecraft.getInstance().level;
@@ -146,6 +183,11 @@ public final class ClientPacketHandlers {
         }
         entity.getCapability(MobAttributeCapabilityProvider.CAPABILITY)
                 .ifPresent(cap -> cap.deserializeNBT(nbt));
+        // 年限决定体型：客户端拿到数据后必须重算一次碰撞箱，
+        // 否则会出现「模型已经变大了、判定还是默认大小」
+        if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
+            living.refreshDimensions();
+        }
     }
 
     /** 玩家属性同步到客户端 capability。 */

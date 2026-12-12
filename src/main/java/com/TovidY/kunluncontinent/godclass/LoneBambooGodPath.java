@@ -66,6 +66,14 @@ public final class LoneBambooGodPath {
     public static final String SOURCE_ID = "kunluncontinent:lone_bamboo";
 
     /**
+     * 孤竹神封神时「所有魂环年限」的增幅：<b>+50 万年</b>。
+     *
+     * <p>普通神位走 {@code HunhuanNianxianUpgrader.BONUS_NIANXIAN}（+5 万）；
+     * 孤竹这条路代价极大（只能吸孤竹环、拿不到别神位），所以给到 10 倍。</p>
+     */
+    public static final long ASCENSION_RING_BONUS = 500_000L;
+
+    /**
      * 参与彩蛋判定时<b>必须没有</b>的武魂。
      *
      * <p>以后要排除新武魂，直接往这里加一行即可（用户要求预留）。</p>

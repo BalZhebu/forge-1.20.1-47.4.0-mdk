@@ -1,4 +1,5 @@
-// 1.20.1	2026-11-28T15:01:54.5620581	Item Models: kunluncontinent
+// 1.20.1	2026-12-11T19:19:55.2740999	Item Models: kunluncontinent
+b2ca41007c98f0bac252ceb752c26d8ea6a34306 assets/kunluncontinent/models/item/ally_wand.json
 f32644d7d62d87d0d3f109d31b9e62ec09229906 assets/kunluncontinent/models/item/amethyst.json
 f4c6955cbdbd17da9ddf02bb007f099e05afbc04 assets/kunluncontinent/models/item/attribute_button.json
 5c2f20ad8bfe9952d95e9c87b9d654a99f8cbefa assets/kunluncontinent/models/item/baicaoling_dan.json
@@ -118,6 +119,7 @@ e1b3461d55dc0db389389c1194a6ccb178fbe305 assets/kunluncontinent/models/item/neid
 0eba7428d7d4efab75528b03a60f4b9fdd2193a1 assets/kunluncontinent/models/item/neidan9.json
 fd5c275f135ddd435eb53a0dc0b9301fbfb3ba70 assets/kunluncontinent/models/item/nine_spirit_stone.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/kunluncontinent/models/item/npcsoul_spawn_egg.json
+f6806f2890cdff72814ce51fbb6c470c1c65ef60 assets/kunluncontinent/models/item/ocean_heart.json
 c7f408612e64d21fd168b40271226031e439fc6b assets/kunluncontinent/models/item/point_button.json
 90b5c5316be6de54c6054b195895e103eae14ab9 assets/kunluncontinent/models/item/qianhuabao_dan.json
 5c2e0d43fa3420b88d522c05988a2123d57874fc assets/kunluncontinent/models/item/qianwanxingchen_dan.json

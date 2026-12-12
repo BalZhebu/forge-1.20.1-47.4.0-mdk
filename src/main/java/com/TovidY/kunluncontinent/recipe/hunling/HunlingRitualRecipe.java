@@ -44,9 +44,19 @@ public class HunlingRitualRecipe implements Recipe<Container>, HunlingRitual {
     @Nullable
     private final RitualDimension dimensionRequirement;
 
+    /**
+     * 神位定轨：非空时，仪式成功后给<b>启动仪式的那名玩家</b>写入这个神位 id，
+     * 下一次触发神考必定是该神位（见 {@code KLivingDeathEvent#triggerGodExam}）。
+     *
+     * <p>同时它也标记「这是一场定轨仪式」：每秒扣 1% 最大生命、失败不返还主物品。
+     * 普通物品仪式保持 {@code null}。</p>
+     */
+    @Nullable
+    private final String godDestiny;
+
     public HunlingRitualRecipe(ResourceLocation id, ItemStack catalyst, List<RitualIngredient> ingredients,
                                int spiritCost, int durationTicks, ItemStack result, boolean strictNbt,
-            @Nullable RitualDimension dimensionRequirement) {
+            @Nullable RitualDimension dimensionRequirement, @Nullable String godDestiny) {
         this.id = id;
         this.catalyst = catalyst;
         this.ingredients = List.copyOf(ingredients);
@@ -55,6 +65,18 @@ public class HunlingRitualRecipe implements Recipe<Container>, HunlingRitual {
         this.result = result;
         this.strictNbt = strictNbt;
         this.dimensionRequirement = dimensionRequirement;
+        this.godDestiny = godDestiny == null || godDestiny.isEmpty() ? null : godDestiny;
+    }
+
+    /** 定轨的神位 id；null = 普通仪式。 */
+    @Nullable
+    public String getGodDestiny() {
+        return godDestiny;
+    }
+
+    /** 是否定轨仪式（决定扣血 / 失败吞主物品 / 成功写定轨）。 */
+    public boolean isGodDestinyRitual() {
+        return godDestiny != null;
     }
 
     // ==================== 仪式参数 ====================

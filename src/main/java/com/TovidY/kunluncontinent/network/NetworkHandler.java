@@ -55,6 +55,13 @@ public class NetworkHandler {
         register(S2CSelectedSlotPacket.class, S2CSelectedSlotPacket::encode, S2CSelectedSlotPacket::decode, S2CSelectedSlotPacket::handle);
         register(S2CPoleVaultPacket.class, S2CPoleVaultPacket::encode, S2CPoleVaultPacket::decode, S2CPoleVaultPacket::handle);
         register(S2CSkillFieldPacket.class, S2CSkillFieldPacket::encode, S2CSkillFieldPacket::decode, S2CSkillFieldPacket::handle);
+        // 绑定类特效的目标快照（原版不同步生物身上的 MobEffect，只能自己推）
+        register(S2CBindTargetsPacket.class, S2CBindTargetsPacket::encode, S2CBindTargetsPacket::decode, S2CBindTargetsPacket::handle);
+
+        // 阵营面板：名单 / 附近实体（S2C）+ 面板与木棍操作（C2S）
+        register(S2CFactionListPacket.class, S2CFactionListPacket::encode, S2CFactionListPacket::decode, S2CFactionListPacket::handle);
+        register(S2CFactionNearbyPacket.class, S2CFactionNearbyPacket::encode, S2CFactionNearbyPacket::decode, S2CFactionNearbyPacket::handle);
+        register(C2SFactionActionPacket.class, C2SFactionActionPacket::encode, C2SFactionActionPacket::new, C2SFactionActionPacket::handle);
 
         INSTANCE.registerMessage(99, PacketChangeCamera.class, PacketChangeCamera::toBytes, PacketChangeCamera::new, PacketChangeCamera::handle);
 

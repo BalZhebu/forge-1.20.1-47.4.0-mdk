@@ -32,6 +32,12 @@ public class IceShardEntity extends ThrowableItemProjectile {
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
         if (!this.level().isClientSide && result.getEntity() instanceof LivingEntity target) {
+            // 雪帝阵营内部不互相伤害（雪帝本体 + 带 IceEmpressMinion 标签的召唤物）：
+            // 否则小弟的冰锥砸到本体 → 本体把小弟当仇人，出现「Boss 追着自己召唤物打」
+            if (com.TovidY.kunluncontinent.entity.icempress.IceEmpressEntity.isFriendlyToEmpress(target)) {
+                this.discard();
+                return;
+            }
             Entity owner = this.getOwner();
             if (owner instanceof LivingEntity attacker) {
                 float damage = ModAttributeAPI.getGongji(attacker);

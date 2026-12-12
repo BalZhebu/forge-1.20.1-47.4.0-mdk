@@ -92,6 +92,10 @@ public class ModMenuTypes {
     public static final RegistryObject<MenuType<BankTabMenu>> BANK_TAB_MENU =
             registerMenuType("bank_tab_menu", BankTabMenu::create);
 
+    /** 属性面板里的「阵营」页签：无槽位，纯数据面板（数据走 C2S/S2C 包）。 */
+    public static final RegistryObject<MenuType<com.TovidY.kunluncontinent.screen.attribute.faction.FactionMenu>> FACTION_MENU =
+            registerMenuType("faction_menu", com.TovidY.kunluncontinent.screen.attribute.faction.FactionMenu::create);
+
     private static <T extends AbstractContainerMenu> RegistryObject<MenuType<T>> registerMenuType(String name, IContainerFactory<T> factory) {
         return MENUS.register(name, () -> net.minecraftforge.common.extensions.IForgeMenuType.create(factory));
     }
@@ -117,6 +121,8 @@ public class ModMenuTypes {
             MenuScreens.register(BUY_MENU.get(), BuyScreen::new);
             MenuScreens.register(BANK_MENU.get(), BankScreen::new);
             MenuScreens.register(BANK_TAB_MENU.get(), BankStorageScreen::new);
+            MenuScreens.register(FACTION_MENU.get(),
+                    com.TovidY.kunluncontinent.screen.attribute.faction.FactionScreen::new);
         }
     }
 }

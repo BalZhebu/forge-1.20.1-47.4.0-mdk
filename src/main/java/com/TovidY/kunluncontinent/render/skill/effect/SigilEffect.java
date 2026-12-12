@@ -45,10 +45,19 @@ public class SigilEffect extends SkillEffect {
 
     private final SigilPreset preset;
 
+    /** 吸收模式：冲击环向内收、刻度反向转（神位定轨仪式用）。 */
+    private final boolean absorb;
+
     public SigilEffect(int ownerEntityId, Vec3 origin, float radius,
                        long startTick, int durationTicks, SigilPreset preset) {
+        this(ownerEntityId, origin, radius, startTick, durationTicks, preset, false);
+    }
+
+    public SigilEffect(int ownerEntityId, Vec3 origin, float radius,
+                       long startTick, int durationTicks, SigilPreset preset, boolean absorb) {
         super(ownerEntityId, origin, radius, startTick, durationTicks);
         this.preset = preset;
+        this.absorb = absorb;
     }
 
     @Override
@@ -95,6 +104,7 @@ public class SigilEffect extends SkillEffect {
         setUniform(shader, "SlashCount", (float) preset.slashCount());
         setUniform(shader, "SlashAngle", preset.slashAngle());
         setUniform(shader, "ShockCount", (float) preset.shockCount());
+        setUniform(shader, "Absorb", absorb ? 1.0F : 0.0F);
         setUniform(shader, "CoreColor", red(preset.coreColor()), green(preset.coreColor()), blue(preset.coreColor()));
         setUniform(shader, "EdgeColor", red(preset.edgeColor()), green(preset.edgeColor()), blue(preset.edgeColor()));
 

@@ -211,6 +211,12 @@ public final class SkillEffects {
         register(SkillEffectStyles.SIGIL_LANYIN_ZHENSHEN, sigil(SigilPreset.LANYIN_ZHENSHEN));
         register(SkillEffectStyles.SIGIL_LANYIN_MIRROR, sigil(SigilPreset.LANYIN_MIRROR));
         register(SkillEffectStyles.SIGIL_LANYIN_DRAGON, sigil(SigilPreset.LANYIN_DRAGON));
+
+        // 神位定轨仪式：脚底吸收法阵（Absorb = 1，冲击环向内收）
+        register(SkillEffectStyles.SIGIL_DESTINY_ABSORB,
+                (owner, origin, radius, startTick, durationTicks) ->
+                        new SigilEffect(owner, origin, radius, startTick, durationTicks,
+                                SigilPreset.DESTINY_ABSORB, true));
         register(SkillEffectStyles.BEAM_LANYIN_SPEAR, beam(BeamPreset.LANYIN_SPEAR));
         register(SkillEffectStyles.BEAM_LANYIN_PILLAR, beam(BeamPreset.LANYIN_PILLAR));
         register(SkillEffectStyles.BEAM_LANYIN_HEAVEN, beam(BeamPreset.LANYIN_HEAVEN));

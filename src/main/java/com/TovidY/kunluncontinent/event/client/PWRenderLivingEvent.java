@@ -76,6 +76,42 @@ public class PWRenderLivingEvent {
         });
     }
 
+    /**
+     * GeoEntity（GeckoLib 渲染器）专用的魂环入口。
+     *
+     * <h3>为什么单独开一个口子</h3>
+     * <p>{@link RenderLivingEvent.Post} 只在 {@code LivingEntityRenderer#render} 里触发。
+     * GeckoLib 的 {@code GeoEntityRenderer} 继承的是 {@code EntityRenderer}，
+     * <b>永远不会</b>发这个事件 —— 雪魔换成 GeckoLib 之后魂环就整块消失了。</p>
+     *
+     * <p>所以由 {@code SnowDemonRenderer#render} 在 {@code super.render(...)} 之后主动调这里。
+     * 那个时点的 PoseStack 和 {@code RenderLivingEvent.Post} 是<b>同一个空间</b>
+     * （实体脚底为原点、1 单位 = 1 格、未做模型翻转），所以直接复用 {@link #renderHunhuan} 即可，
+     * 不需要另算坐标系。普通生物仍然走事件，两条路不会重复画。</p>
+     */
+    public static void renderHunhuanForGeoEntity(Entity entity, float partialTick, PoseStack poseStack) {
+        Player localPlayer = Minecraft.getInstance().player;
+        if (localPlayer == null) {
+            return;
+        }
+        boolean isOpen = localPlayer.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY)
+                .map(cap -> cap.isConfigOpen(1)).orElse(true);
+        if (!isOpen) {
+            return;
+        }
+        if (!(entity instanceof LivingEntity living) || living.tickCount < 1 || !living.isAlive()) {
+            return;
+        }
+        if (living instanceof PlayerNpcEntity) {
+            return;
+        }
+        living.getCapability(MobAttributeCapabilityProvider.CAPABILITY).ifPresent(capability -> {
+            if (capability.getNianxian() > 0) {
+                renderHunhuan(living, partialTick, poseStack, (int) capability.getNianxian(), 0);
+            }
+        });
+    }
+
     public static void renderHunhuan(Entity entity, float partialTick, PoseStack poseStack, int nianxian, int count){
 
         KLRenderApi.renderStart(HUNHUAN, poseStack);
