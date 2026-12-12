@@ -1,0 +1,22 @@
+{
+  "type": "kunlun:hunling_ritual",
+  "catalyst": {
+    "item": "kunluncontinent:diamond_engravings_knife",
+    "nbt": "{Damage:0}"
+  },
+  "duration": 600,
+  "ingredients": [
+    {
+      "count": 4,
+      "item": "kunluncontinent:starlight_stone"
+    },
+    {
+      "count": 4,
+      "item": "kunluncontinent:high_hunhuan_storage_core"
+    }
+  ],
+  "result": {
+    "item": "kunluncontinent:top_hunhuan_storage_core"
+  },
+  "spirit_cost": 800
+}

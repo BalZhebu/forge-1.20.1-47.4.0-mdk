@@ -1,0 +1,21 @@
+{
+  "type": "kunlun:hunling_ritual",
+  "catalyst": {
+    "item": "minecraft:golden_apple"
+  },
+  "duration": 400,
+  "ingredients": [
+    {
+      "count": 4,
+      "item": "kunluncontinent:deepsea_jinghua"
+    },
+    {
+      "count": 4,
+      "item": "kunluncontinent:eye_deep_sea"
+    }
+  ],
+  "result": {
+    "item": "kunluncontinent:deep_sea_offerings"
+  },
+  "spirit_cost": 500
+}

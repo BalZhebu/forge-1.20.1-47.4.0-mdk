@@ -1,0 +1,17 @@
+{
+  "type": "kunlun:hunling_ritual",
+  "catalyst": {
+    "item": "kunluncontinent:extreme_cold"
+  },
+  "duration": 400,
+  "ingredients": [
+    {
+      "count": 8,
+      "item": "minecraft:snow_block"
+    }
+  ],
+  "result": {
+    "item": "kunluncontinent:polar_ice_portal_block"
+  },
+  "spirit_cost": 300
+}

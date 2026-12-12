@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "kunluncontinent:feiqi_spirit_stone_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "kunluncontinent:feiqi_spirit_stone"
+  }
+}

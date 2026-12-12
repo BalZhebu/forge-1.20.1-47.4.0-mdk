@@ -1,0 +1,29 @@
+{
+  "type": "kunlun:hunling_ritual",
+  "catalyst": {
+    "item": "kunluncontinent:demon_whale_badge"
+  },
+  "duration": 1200,
+  "ingredients": [
+    {
+      "count": 1,
+      "item": "minecraft:dragon_head"
+    },
+    {
+      "count": 1,
+      "item": "kunluncontinent:deepsea_jinghua"
+    },
+    {
+      "count": 1,
+      "item": "minecraft:nether_star"
+    },
+    {
+      "count": 1,
+      "item": "minecraft:sculk_catalyst"
+    }
+  ],
+  "result": {
+    "item": "kunluncontinent:demon_whale_medal"
+  },
+  "spirit_cost": 10000
+}

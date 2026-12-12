@@ -1,0 +1,20 @@
+{
+  "type": "kunlun:hunling_spawn_ritual",
+  "catalyst": {
+    "item": "minecraft:emerald"
+  },
+  "duration": 200,
+  "entity": "minecraft:zombie",
+  "ingredients": [
+    {
+      "count": 3,
+      "item": "minecraft:rotten_flesh"
+    }
+  ],
+  "nianxian": 520,
+  "prespawn": 20,
+  "result_item": {
+    "item": "minecraft:zombie_spawn_egg"
+  },
+  "spirit_cost": 150
+}

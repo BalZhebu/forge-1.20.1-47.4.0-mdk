@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "O": {
+      "item": "kunluncontinent:cloud_patterned_bronze_block"
+    },
+    "X": {
+      "item": "kunluncontinent:gray_block"
+    }
+  },
+  "pattern": [
+    " X ",
+    " O ",
+    " X "
+  ],
+  "result": {
+    "item": "kunluncontinent:hunling_altar_base"
+  },
+  "show_notification": true
+}

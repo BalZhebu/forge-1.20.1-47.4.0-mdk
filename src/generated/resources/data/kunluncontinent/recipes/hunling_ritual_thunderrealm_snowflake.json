@@ -1,0 +1,18 @@
+{
+  "type": "kunlun:hunling_ritual",
+  "catalyst": {
+    "item": "minecraft:flint_and_steel",
+    "nbt": "{Damage:0}"
+  },
+  "duration": 400,
+  "ingredients": [
+    {
+      "count": 8,
+      "item": "kunluncontinent:lightning_fragments"
+    }
+  ],
+  "result": {
+    "item": "kunluncontinent:thunderrealm_snowflake"
+  },
+  "spirit_cost": 300
+}

@@ -1,0 +1,25 @@
+{
+  "type": "kunlun:hunling_ritual",
+  "catalyst": {
+    "item": "kunluncontinent:sunken_silver_empress_crown"
+  },
+  "duration": 2000,
+  "ingredients": [
+    {
+      "count": 4,
+      "item": "kunluncontinent:extreme_cold_essence"
+    },
+    {
+      "count": 2,
+      "item": "kunluncontinent:cold_hearterd_steel_block"
+    },
+    {
+      "count": 2,
+      "item": "kunluncontinent:rinsei_block"
+    }
+  ],
+  "result": {
+    "item": "kunluncontinent:ice_empress_crown"
+  },
+  "spirit_cost": 5000
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "X": {
+      "item": "kunluncontinent:sunken_silver_block"
+    },
+    "Z": {
+      "item": "kunluncontinent:sunken_silver_ingot"
+    }
+  },
+  "pattern": [
+    " Z ",
+    "X X",
+    "XXX"
+  ],
+  "result": {
+    "item": "kunluncontinent:sunken_silver_empress_crown"
+  },
+  "show_notification": true
+}

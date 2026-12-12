@@ -1,0 +1,25 @@
+{
+  "type": "kunlun:hunling_ritual",
+  "catalyst": {
+    "item": "kunluncontinent:hunhuan_storage_three"
+  },
+  "duration": 400,
+  "ingredients": [
+    {
+      "count": 4,
+      "item": "kunluncontinent:sunken_silver_ingot"
+    },
+    {
+      "count": 3,
+      "item": "kunluncontinent:red_fire_ingot"
+    },
+    {
+      "count": 1,
+      "item": "kunluncontinent:high_hunhuan_storage_core"
+    }
+  ],
+  "result": {
+    "item": "kunluncontinent:hunhuan_storage_four"
+  },
+  "spirit_cost": 500
+}

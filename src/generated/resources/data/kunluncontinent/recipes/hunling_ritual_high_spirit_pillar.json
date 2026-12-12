@@ -1,0 +1,25 @@
+{
+  "type": "kunlun:hunling_ritual",
+  "catalyst": {
+    "item": "kunluncontinent:spirit_gathering_stone_1"
+  },
+  "duration": 600,
+  "ingredients": [
+    {
+      "count": 6,
+      "item": "kunluncontinent:red_fire_block"
+    },
+    {
+      "count": 1,
+      "item": "kunluncontinent:top_hunhuan_storage_core"
+    },
+    {
+      "count": 1,
+      "item": "kunluncontinent:sunken_silver_block"
+    }
+  ],
+  "result": {
+    "item": "kunluncontinent:spirit_gathering_stone_2"
+  },
+  "spirit_cost": 700
+}

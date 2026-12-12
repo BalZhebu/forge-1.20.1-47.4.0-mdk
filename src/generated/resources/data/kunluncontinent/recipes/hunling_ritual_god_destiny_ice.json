@@ -1,0 +1,14 @@
+{
+  "type": "kunlun:hunling_ritual",
+  "catalyst": {
+    "item": "kunluncontinent:ice_empress_heart"
+  },
+  "duration": 1980,
+  "god_destiny": "ice_god",
+  "ingredients": [],
+  "result": {
+    "item": "kunluncontinent:unknown_item",
+    "nbt": "{GodDestiny:\"ice_god\",display:{Lore:['{\"text\":\"§7执行这个仪式后你下一次的神考必定是§3极冰神§7。\"}'],Name:'{\"text\":\"§3极冰神定轨\"}'}}"
+  },
+  "spirit_cost": 100
+}

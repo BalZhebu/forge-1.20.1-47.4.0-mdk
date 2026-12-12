@@ -1,0 +1,21 @@
+{
+  "type": "kunlun:hunling_ritual",
+  "catalyst": {
+    "item": "kunluncontinent:high_level_hexin"
+  },
+  "duration": 600,
+  "ingredients": [
+    {
+      "count": 4,
+      "item": "kunluncontinent:sunken_silver_ingot"
+    },
+    {
+      "count": 4,
+      "item": "kunluncontinent:starlight_stone"
+    }
+  ],
+  "result": {
+    "item": "kunluncontinent:top_level_hexin"
+  },
+  "spirit_cost": 800
+}

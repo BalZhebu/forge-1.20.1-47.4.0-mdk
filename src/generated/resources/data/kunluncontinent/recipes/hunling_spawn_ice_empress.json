@@ -1,0 +1,39 @@
+{
+  "type": "kunlun:hunling_spawn_ritual",
+  "catalyst": {
+    "item": "kunluncontinent:ice_empress_crown"
+  },
+  "dimension": {
+    "icon": {
+      "item": "kunluncontinent:extreme_cold_snowflake"
+    },
+    "id": "kunluncontinent:polar_ice_realm",
+    "name": "需要仪式在维度：极寒冰域"
+  },
+  "duration": 2400,
+  "entity": "kunluncontinent:ice_empress",
+  "ingredients": [
+    {
+      "count": 3,
+      "item": "kunluncontinent:extreme_cold_essence"
+    },
+    {
+      "count": 3,
+      "item": "kunluncontinent:starlight_stone"
+    },
+    {
+      "count": 3,
+      "item": "kunluncontinent:cold_hearterd_steel_block"
+    },
+    {
+      "count": 3,
+      "item": "kunluncontinent:rinsei_block"
+    }
+  ],
+  "prespawn": 140,
+  "result_item": {
+    "item": "kunluncontinent:ice_empress_spawn_egg"
+  },
+  "spawn_effect": "ice_empress",
+  "spirit_cost": 8000
+}

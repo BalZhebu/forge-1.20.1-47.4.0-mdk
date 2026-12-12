@@ -1,0 +1,22 @@
+{
+  "type": "kunlun:hunling_ritual",
+  "catalyst": {
+    "item": "kunluncontinent:polar_ice_portal_block"
+  },
+  "duration": 400,
+  "ingredients": [
+    {
+      "count": 4,
+      "item": "minecraft:obsidian"
+    },
+    {
+      "count": 4,
+      "item": "kunluncontinent:lightning_fragments"
+    }
+  ],
+  "result": {
+    "count": 5,
+    "item": "kunluncontinent:thunder_realm_portal_block"
+  },
+  "spirit_cost": 300
+}

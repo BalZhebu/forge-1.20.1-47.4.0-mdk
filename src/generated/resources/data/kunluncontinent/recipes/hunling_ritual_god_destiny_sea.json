@@ -1,0 +1,14 @@
+{
+  "type": "kunlun:hunling_ritual",
+  "catalyst": {
+    "item": "kunluncontinent:ocean_heart"
+  },
+  "duration": 1980,
+  "god_destiny": "sea_god",
+  "ingredients": [],
+  "result": {
+    "item": "kunluncontinent:unknown_item",
+    "nbt": "{GodDestiny:\"sea_god\",display:{Lore:['{\"text\":\"§7执行这个仪式后你下一次的神考必定是§b海神§7。\"}'],Name:'{\"text\":\"§b海神定轨\"}'}}"
+  },
+  "spirit_cost": 100
+}
