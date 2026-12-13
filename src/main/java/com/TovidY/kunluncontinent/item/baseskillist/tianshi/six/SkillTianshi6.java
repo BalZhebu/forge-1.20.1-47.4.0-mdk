@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.tianshi.six;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.effect.ParticleFx;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import com.TovidY.kunluncontinent.item.baseskillist.tianshi.TianshiPower;
@@ -63,7 +64,7 @@ public class SkillTianshi6 extends BaseSkillItem {
         AABB box = new AABB(base.x - RANGE, base.y - RANGE, base.z - RANGE,
                 base.x + RANGE, base.y + RANGE, base.z + RANGE);
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, box,
-                e -> e != player && e.isAlive() && e.distanceToSqr(base) <= RANGE * RANGE);
+                e -> e != player && e.isAlive() && e.distanceToSqr(base) <= SkillTuning.rangeSqr(RANGE * RANGE));
 
         // ---- 特效：着色器（半径 30 的锁链大阵）／ 粒子（金环 + 锁链）二选一 ----
         if (player instanceof ServerPlayer sp && SkillFxToggle.useShader(player)) {

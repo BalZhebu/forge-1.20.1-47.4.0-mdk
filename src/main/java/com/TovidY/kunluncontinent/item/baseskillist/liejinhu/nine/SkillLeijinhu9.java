@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.liejinhu.nine;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.effect.ParticleFx;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import static com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem.dealSkillDamage;
@@ -89,7 +90,7 @@ public class SkillLeijinhu9 extends BaseSkillItem {
         player.displayClientMessage(Component.literal("§e§l第九魂技：猛虎破界！"), true);
 
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(RANGE), e -> e != player && e.isAlive());
+                player.getBoundingBox().inflate(SkillTuning.range(RANGE)), e -> e != player && e.isAlive());
 
         // 粒子 / 着色器二选一（全局开关，见 SkillFxToggle）。
         boolean shaderMode = SkillFxToggle.useShader(player);

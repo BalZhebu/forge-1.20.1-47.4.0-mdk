@@ -285,6 +285,12 @@ public class ModAttributeAPI {
 
         if (!(entity instanceof LivingEntity living)) return 0f;
 
+        // 七宝琉璃塔·九宝无敌神光（第九魂技）：神光期间防御力**整体清零**
+        // （含魂环/魂骨/护甲），本体攻击增幅按施放瞬间的防御快照结算（见 QibaoInvincibleEffect）。
+        if (living.hasEffect(ModEffects.QIBAO_INVINCIBLE.get())) {
+            return 0f;
+        }
+
         float baseFangyu = 0f;
 
         if (living instanceof Player player) {
@@ -420,7 +426,17 @@ public class ModAttributeAPI {
         }
         // ⚠️ 这里原本**漏了 applyBonus** —— "凝神"点了几十点却毫无效果。
         //    精神力是技能吟唱的燃料，必须和其他 11 条一样走统一结算。
-        return AttributePointSpec.applyBonusByKey("maxjingshenli", value, player);
+        value = AttributePointSpec.applyBonusByKey("maxjingshenli", value, player);
+
+        // 增幅「最大精神力上限」的效果（七宝琉璃塔·三曰魂）：与其它 11 条的
+        // PotionAttribute 扫描同语义 —— 返回值直接加在当前聚合值上。
+        Map<MobEffect, MobEffectInstance> effects = player.getActiveEffectsMap();
+        for (Map.Entry<MobEffect, MobEffectInstance> entry : effects.entrySet()) {
+            if (entry.getKey() instanceof com.TovidY.kunluncontinent.potion.JingshenliAttribute jingshenliAttr) {
+                value += jingshenliAttr.getMaxjingshenli(player, entry, value);
+            }
+        }
+        return value;
     }
 
     /**

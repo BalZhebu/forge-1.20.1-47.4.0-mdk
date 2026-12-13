@@ -58,6 +58,12 @@ public class PlayerUpgradeEventListener {
                         AttributePoints.grantOnLogin(serverPlayer, cap);
                         // 清掉"本 tick 已结算"标记（重登后要能重新抽成）
                         WuhunPermanent.clearSettledFlag(cap);
+
+                        // 补发：这个功能上线前就已经封神的老存档，登录时把「经验上限 ×3」补上
+                        // （方法内部按 GodExpBoostApplied 幂等，正常封神过的玩家不会重复乘）
+                        if (cap.isGod() && !cap.isGodExpBoostApplied()) {
+                            PlayerUpgradeSystem.applyGodAscensionExpBoost(serverPlayer, cap);
+                        }
                     });
             PlayerUpgradeSystem.triggerUpgradeCheck(serverPlayer);
             syncAllPlayerData(serverPlayer);

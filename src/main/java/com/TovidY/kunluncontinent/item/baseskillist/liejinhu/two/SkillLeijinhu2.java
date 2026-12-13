@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.liejinhu.two;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
 import com.TovidY.kunluncontinent.render.skill.SkillFxToggle;
@@ -86,9 +87,9 @@ public class SkillLeijinhu2 extends BaseSkillItem {
                 fx.bloom(ParticleTypes.WAX_ON, player.getEyePosition().add(look.scale(1.2)), 18, 0.7, 0.2);
             }
 
-            AABB area = player.getBoundingBox().inflate(maxRange);
+            AABB area = player.getBoundingBox().inflate(SkillTuning.range(maxRange));
             List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, area,
-                    e -> e != player && e.isAlive() && e.distanceTo(player) <= maxRange);
+                    e -> e != player && e.isAlive() && e.distanceTo(player) <= SkillTuning.range(maxRange));
             for (LivingEntity target : targets) {
                 double distance = target.distanceTo(player);
                 if (distance <= 5.0) {

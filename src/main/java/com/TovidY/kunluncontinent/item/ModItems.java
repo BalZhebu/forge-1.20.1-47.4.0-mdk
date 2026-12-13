@@ -1,5 +1,15 @@
 package com.TovidY.kunluncontinent.item;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
+import com.TovidY.kunluncontinent.item.baseskillist.qibaoliulita.one.SkillQibao1;
+import com.TovidY.kunluncontinent.item.baseskillist.qibaoliulita.two.SkillQibao2;
+import com.TovidY.kunluncontinent.item.baseskillist.qibaoliulita.three.SkillQibao3;
+import com.TovidY.kunluncontinent.item.baseskillist.qibaoliulita.four.SkillQibao4;
+import com.TovidY.kunluncontinent.item.baseskillist.qibaoliulita.five.SkillQibao5;
+import com.TovidY.kunluncontinent.item.baseskillist.qibaoliulita.six.SkillQibao6;
+import com.TovidY.kunluncontinent.item.baseskillist.qibaoliulita.seven.SkillQibao7;
+import com.TovidY.kunluncontinent.item.baseskillist.qibaoliulita.eight.SkillQibao8;
+import com.TovidY.kunluncontinent.item.baseskillist.qibaoliulita.nine.SkillQibao9;
 import com.TovidY.kunluncontinent.KlMain;
 import com.TovidY.kunluncontinent.block.ModBlocks;
 import com.TovidY.kunluncontinent.capability.playerattributes.Wuhunname;
@@ -260,6 +270,7 @@ public class ModItems {
     public static final RegistryObject<Item> GUOSHI_LANYINHUANG = ITEMS.register("guoshi_lanyinhuang",()->new WuhunguoshiItem(new Item.Properties().food(new FoodProperties.Builder().alwaysEat().build()).stacksTo(1)).setWuhunname(Wuhunname.lanyinhuang));
 
     public static final RegistryObject<Item> GUOSHI_TIANSHI = ITEMS.register("guoshi_tianshi", ()-> new WuhunguoshiItem(new Item.Properties().food(new FoodProperties.Builder().alwaysEat().build()).stacksTo(1)).setWuhunname(Wuhunname.tianshi));
+    public static final RegistryObject<Item> GUOSHI_QIBAOLIULITA = ITEMS.register("guoshi_qibaoliulita", ()-> new WuhunguoshiItem(new Item.Properties().food(new FoodProperties.Builder().alwaysEat().build()).stacksTo(1)).setWuhunname(Wuhunname.qibaoliulita));
 
     //材料物品（普通物品）
     public static final RegistryObject<Item> EXTREME_COLD_SNOWFLAKE_FRAGMENT = ITEMS.register("extreme_cold_snowflake_fragment",()->new Item(new Item.Properties()){
@@ -382,6 +393,7 @@ public class ModItems {
     public static final RegistryObject<Item> SNOW_DEMON_SPAWN_EGG = ITEMS.register("snow_demon_spawn_egg", () -> new ForgeSpawnEggItem(EntityInit.SNOW_DEMON, 0x000000, 0xFFFFFF, new Item.Properties()));
     public static final RegistryObject<Item> DEMONWHALE_SPAWN_EGG = ITEMS.register("demonwhale_spawn_egg", () -> new ForgeSpawnEggItem(EntityInit.DEMON_WHALE, 0xB80505, 0x79400B, new Item.Properties()));
     public static final RegistryObject<Item> NPCSOUL_SPAWN_EGG = ITEMS.register("npcsoul_spawn_egg", () -> new ForgeSpawnEggItem(EntityInit.PLAYER_NPC, 0xB70565, 0x79454B, new Item.Properties()));
+    public static final RegistryObject<Item> EVIL_SOUL_MASTER_EGG = ITEMS.register("evil_soul_master", () -> new ForgeSpawnEggItem(EntityInit.EVIL_SOUL_MASTER, 0xB70565, 0x79454B, new Item.Properties()));
     public static final RegistryObject<Item> LONE_BAMBOO_SPAWN_EGG = ITEMS.register("lone_bamboo_spawn_egg", () -> new ForgeSpawnEggItem(EntityInit.LONE_BAMBOO, 0x6A8C3A, 0xC8D9A0, new Item.Properties()));
     public static final RegistryObject<Item> ICE_EMPRESS_SPAWN_EGG = ITEMS.register("ice_empress_spawn_egg", () -> new ForgeSpawnEggItem(EntityInit.ICE_EMPRESS, 0xBFE8FF, 0x3A6EA5, new Item.Properties()));
 
@@ -604,6 +616,29 @@ public class ModItems {
                     .independentAwaken()
                     .build();
 
+    // ==================================================================================
+    //  【新式·声明式武魂】七宝琉璃塔 —— 第一个纯辅助武魂
+    //
+    //  · 获取与普通武魂一致（普通觉醒池 + 武魂精华），不走 independentAwaken；
+    //  · 特殊成长机制（吸环属性大幅削减 → 折算最大精神力返还 / 等级死锁 79 级）
+    //    见 QibaoliuliWuhun；
+    //  · 开启武魂时背后渲染宝塔虚影（QibaoliulitaPhantomRenderer，GeckoLib 3D 模型）。
+    // ==================================================================================
+    public static final com.TovidY.kunluncontinent.item.wuhun.WuhunDef WUHUN_QIBAOLIULITA =
+            com.TovidY.kunluncontinent.item.wuhun.WuhunRegistry
+                    .define("qibaoliulita", Wuhunname.qibaoliulita,
+                            com.TovidY.kunluncontinent.item.wuhun.WuhunDef.Category.SUPPORT, "§b")
+                    .skill(1, "一曰力", SkillQibao1::new)
+                    .skill(2, "二曰速", SkillQibao2::new)
+                    .skill(3, "三曰魂", SkillQibao3::new)
+                    .skill(4, "四曰防", SkillQibao4::new)
+                    .skill(5, "五曰攻", SkillQibao5::new)
+                    .skill(6, "六曰增", SkillQibao6::new)
+                    .skill(7, "七宝真身", SkillQibao7::new)
+                    .skill(8, "九宝神光护体", SkillQibao8::new)
+                    .skill(9, "九宝无敌神光", SkillQibao9::new)
+                    .build();
+
     public record SkillVariantEntry(RegistryObject<? extends BaseSkillItem> skill,
                                     RegistryObject<? extends BaseSkillItem> iconSource) {}
 
@@ -624,7 +659,7 @@ public class ModItems {
                     (level, player, power, dmg) -> {
                         Vec3 look = player.getLookAngle();
                         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                                player.getBoundingBox().inflate(5.0),
+                                player.getBoundingBox().inflate(SkillTuning.range(5.0)),
                                 e -> e != player && e.isAlive()
                                         && e.position().subtract(player.position()).normalize().dot(look) > 0.2);
                         if (targets.isEmpty()) return;
@@ -669,7 +704,7 @@ public class ModItems {
                             fx.burst(ParticleTypes.GLOW, origin.add(look.scale(2.0)), 24, 0.8, true);
                         }
                         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                                player.getBoundingBox().inflate(3.0).expandTowards(look.scale(3.0)),
+                                player.getBoundingBox().inflate(SkillTuning.range(3.0)).expandTowards(look.scale(3.0)),
                                 e -> e != player && e.isAlive() && player.distanceTo(e) <= 5.0);
                         for (LivingEntity t : targets) {
                             t.hurt(player.damageSources().playerAttack(player), dmg);
@@ -684,7 +719,7 @@ public class ModItems {
             new SkillSpec("skill.leijinhu.one.d.description", 120f, 1.2f, 10, 240,
                     (level, player, power, dmg) -> {
                         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                                player.getBoundingBox().inflate(3.5),
+                                player.getBoundingBox().inflate(SkillTuning.range(3.5)),
                                 e -> e != player && e.isAlive());
                         if (targets.isEmpty()) return;
                         targets.sort(Comparator.comparingDouble(player::distanceToSqr));
@@ -728,7 +763,7 @@ public class ModItems {
                             fx.bloom(ParticleTypes.GLOW, origin.add(look.scale(4.0)), 18, 1.2, 0.1);
                         }
                         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                                player.getBoundingBox().inflate(4.0).expandTowards(look.scale(3.0)),
+                                player.getBoundingBox().inflate(SkillTuning.range(4.0)).expandTowards(look.scale(3.0)),
                                 e -> e != player && e.isAlive()
                                         && e.position().subtract(player.position()).normalize().dot(look) > 0.3);
                         for (LivingEntity t : targets) {
@@ -747,7 +782,7 @@ public class ModItems {
                     (level, player, power, dmg) -> {
                         Vec3 look = player.getLookAngle();
                         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                                player.getBoundingBox().inflate(3.5),
+                                player.getBoundingBox().inflate(SkillTuning.range(3.5)),
                                 e -> e != player && e.isAlive()
                                         && e.position().subtract(player.position()).normalize().dot(look) > 0.2);
                         BlockParticleOption stone = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState());
@@ -793,7 +828,7 @@ public class ModItems {
                             fx.circle(stone, origin, ParticleFx.Axis.Y, 1.2, 14, rot, 0.04);
                         }
                         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                                player.getBoundingBox().inflate(3.0).expandTowards(look.scale(6.0)),
+                                player.getBoundingBox().inflate(SkillTuning.range(3.0)).expandTowards(look.scale(6.0)),
                                 e -> e != player && e.isAlive()
                                         && e.position().subtract(player.position()).normalize().dot(look) > 0.35);
                         for (LivingEntity t : targets) {
@@ -821,7 +856,7 @@ public class ModItems {
                             fx.burst(stone, origin.add(look.scale(1.0)), 20, 0.8, true);
                         }
                         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                                player.getBoundingBox().inflate(3.5).expandTowards(look.scale(7.0)),
+                                player.getBoundingBox().inflate(SkillTuning.range(3.5)).expandTowards(look.scale(7.0)),
                                 e -> e != player && e.isAlive()
                                         && e.position().subtract(player.position()).normalize().dot(look) > 0.4);
                         for (LivingEntity t : targets) {
@@ -868,6 +903,10 @@ public class ModItems {
     public static final RegistryObject<Item> ALLY_WAND = ITEMS.register("ally_wand",
             () -> new com.TovidY.kunluncontinent.item.klitem.AllyWandItem(new Item.Properties()));
 
+    /** 七宝琉璃塔·常增幅名单木棍（七宝专属面板里领取，右键玩家加入名单）。 */
+    public static final RegistryObject<Item> QIBAO_WAND = ITEMS.register("qibao_wand",
+            () -> new com.TovidY.kunluncontinent.item.klitem.QibaoWandItem(new Item.Properties()));
+
     //硬币
     public static final RegistryObject<Item> GOLDEN_SOUL_COIN = ITEMS.register("golden_soul_coin",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> SILVER_SOUL_COIN = ITEMS.register("silver_soul_coin",()->new Item(new Item.Properties()));
@@ -904,6 +943,7 @@ public class ModItems {
         KLBUTTON.add(SHENKAO_BUTTON);
         KLBUTTON.add(POINT_BUTTON);
         KLBUTTON.add(ALLY_WAND);
+        KLBUTTON.add(QIBAO_WAND);
     }
 
     public static ArrayList<RegistryObject<Item>> JUHUNPING = new ArrayList<>();
@@ -1038,6 +1078,7 @@ public class ModItems {
         WUHUNGUOSHI.add(GUOSHI_LEIJINHU);
         WUHUNGUOSHI.add(GUOSHI_PANSHIJUYUAN);
         WUHUNGUOSHI.add(GUOSHI_TIANSHI);
+        WUHUNGUOSHI.add(GUOSHI_QIBAOLIULITA);
         WUHUNGUOSHI.add(GUOSHI_QISHAJIAN);
         WUHUNGUOSHI.add(GUOSHI_LANYINHUANG);
     }
@@ -1075,6 +1116,7 @@ public class ModItems {
         SPAWNEGGLIST.add(SNOW_DEMON_SPAWN_EGG);
         SPAWNEGGLIST.add(DEMONWHALE_SPAWN_EGG);
         SPAWNEGGLIST.add(NPCSOUL_SPAWN_EGG);
+        SPAWNEGGLIST.add(EVIL_SOUL_MASTER_EGG);
         SPAWNEGGLIST.add(LONE_BAMBOO_SPAWN_EGG);
         SPAWNEGGLIST.add(ICE_EMPRESS_SPAWN_EGG);
     }

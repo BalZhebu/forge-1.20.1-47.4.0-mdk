@@ -1,7 +1,7 @@
 package com.TovidY.kunluncontinent.tower.skill.jineng;
 
 import com.TovidY.kunluncontinent.capability.mobattributes.MobAttributeCapabilityProvider;
-import com.TovidY.kunluncontinent.render.DamageIndicatorRenderer;
+import com.TovidY.kunluncontinent.render.DamageIndicators;
 import com.TovidY.kunluncontinent.tower.skill.TowerSkillPool;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -73,7 +73,7 @@ public class MobHuiFuGoal extends Goal {
             // 顺便触发一个好玩的视觉效果：在怪物头顶飘出一个绿色的恢复数字（比如 "+1500.0"）
             String healStr = "+" + String.format("%.1f", healAmount);
             net.minecraft.world.phys.Vec3 mobPos = new net.minecraft.world.phys.Vec3(mob.getX(), mob.getY() + mob.getBbHeight() + 0.2D, mob.getZ());
-            DamageIndicatorRenderer.addIndicator(healStr, 0xFF00FF00, mobPos); // 0xFF00FF00 为纯绿色
+            DamageIndicators.add(mob.level(), healStr, 0xFF00FF00, mobPos); // 0xFF00FF00 为纯绿色
         });
 
         // 3. 播放充满生机的治愈音效

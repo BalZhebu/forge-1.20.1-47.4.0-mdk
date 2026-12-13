@@ -456,13 +456,30 @@ public class KLivingDeathEvent {
      * @param bonusChance 层数带来的额外绝对概率（塔内奖励才有；普通击杀传 0）
      */
     private static void handleHunguDrop(LivingEntity entity, long nianxian, Player player, double bonusChance) {
+        // ==================== 「0 年限魂骨」的源头 ====================
+        // nianxian 传进来的是「这只怪物的 MobAttributeCapability 年限」。
+        // 但那张能力表只在 MobSpawnEvent.FinalizeSpawn 里初始化：
+        //   · 别的 mod 直接 addFreshEntity 刷出来的怪、刷怪笼/命令绕过 finalizeSpawn 的怪、
+        //   · 老存档里在能力系统之前就存在的怪，
+        // 年限都是 0 → toUpdateNianxian(0) 造出「无年限」魂骨。
+        // 这里兜底重算一次：算不出来（返回 0）就干脆不掉，绝不产出 0 年限的骨。
+        if (nianxian <= 0) {
+            nianxian = com.TovidY.kunluncontinent.capability.mobattributes.MobAttributeLogic
+                    .calculateNianxian(entity);
+            if (nianxian <= 0) {
+                return;
+            }
+        }
+        // lambda 里要用，必须是 effectively final
+        final long dropYears = nianxian;
+
         // 只在「真正的魂骨」里抽：HUNGULIST 还混着分解八卦与魂导器，直接在里面等概率取会让
         // 实际掉出魂骨的概率只剩配置值的 7/17（详见 boneOnlyPool 的注释）
         List<RegistryObject<Item>> pool = boneOnlyPool();
         if (pool.isEmpty()) return;
 
         double baseChance = HunguAdminStatus.isAlwaysDrop(player) ? 1.0 :
-                (KLConfig.hungupingheng.get() ? calculateHunguChance(nianxian) : KLConfig.baseDropChance.get());
+                (KLConfig.hungupingheng.get() ? calculateHunguChance(dropYears) : KLConfig.baseDropChance.get());
         // 塔内加成是"加法"而不是乘系数：低年限档位的基础概率只有 0.1%，乘系数几乎看不出成长
         double dropChance = baseChance + Math.max(0.0D, bonusChance);
         if (bonusChance > 0.0D) {
@@ -474,7 +491,7 @@ public class KLivingDeathEvent {
         ItemStack stack = new ItemStack(item);
         stack.getCapability(ItemAttributeCapabilityProvider.CAPABILITY).ifPresent(attr -> {
             // toUpdateNianxian 的签名是 int（现有上限 1880 万年，远在 int 范围内）
-            attr.toUpdateNianxian((int) nianxian);
+            attr.toUpdateNianxian((int) dropYears);
             String fullName = entity.getDisplayName().getString();
             String cleanName = fullName;
             if (fullName.contains("-----")) {

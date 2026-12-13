@@ -110,6 +110,21 @@ public class SkillWheelScreen extends KunlunScreenBase {
             }
         }
 
+        // ── 「技能编辑」按钮（轮盘正下方，点击进入调参面板）──
+        int editW = 92;
+        int editH = 16;
+        int editX = centerX - editW / 2;
+        int editY = centerY + 104;
+        boolean editHover = mouseX >= editX && mouseX <= editX + editW
+                && mouseY >= editY && mouseY <= editY + editH;
+        graphics.fill(editX, editY, editX + editW, editY + editH, editHover ? 0xC06B4A2A : 0x80202020);
+        graphics.renderOutline(editX, editY, editW, editH, 0xFF8A6D3B);
+        // 七宝琉璃塔时这个位置的入口换成「常增幅名单」专属面板
+        boolean qibaoActive = com.TovidY.kunluncontinent.capability.playerattributes.Wuhunname.qibaoliulita
+                .equals(cap.getWuhunName());
+        graphics.drawCenteredString(this.font, qibaoActive ? "§b常增幅名单" : "§f技能编辑",
+                centerX, editY + 4, 0xFFFFFF);
+
         // 4. 右侧技能详情面板
         if (hoveredSlot != -1 && skills != null && hoveredSlot < skills.length && skills[hoveredSlot] != null) {
             BaseSkillItem s = skills[hoveredSlot];
@@ -131,7 +146,7 @@ public class SkillWheelScreen extends KunlunScreenBase {
             String typeTag = s.getCastTime() <= 0 ? "§a[瞬发]" : "§e[吟唱: " + (s.getCastTime()/20.0f) + "s]";
             graphics.drawString(this.font, typeTag, panelX, currentY, 0xFFFFFF);
             currentY += 15;
-            Component dynamicDesc = s.getDynamicDescription(costMultiplier);
+            Component dynamicDesc = s.getDynamicDescription(this.minecraft.player, costMultiplier);
             var lines = this.font.split(dynamicDesc, panelWidth);
             for (var line : lines) {
                 graphics.drawString(this.font, line, panelX, currentY, 0xAAAAAA);
@@ -295,6 +310,24 @@ public class SkillWheelScreen extends KunlunScreenBase {
 
         int centerX = this.width / 2;
         int centerY = this.height / 2;
+
+        // 「技能编辑」按钮（轮盘正下方）：命中优先于扇形选择
+        int editBtnW = 92;
+        int editBtnH = 16;
+        int editBtnX = centerX - editBtnW / 2;
+        int editBtnY = centerY + 104;
+        if (mouseX >= editBtnX && mouseX <= editBtnX + editBtnW
+                && mouseY >= editBtnY && mouseY <= editBtnY + editBtnH) {
+            // 七宝琉璃塔：这个位置换成「常增幅名单」专属面板（只有开启七宝武魂时才能进）
+            if (com.TovidY.kunluncontinent.capability.playerattributes.Wuhunname.qibaoliulita
+                    .equals(cap.getWuhunName())) {
+                this.minecraft.setScreen(new QibaoSupportScreen(cap));
+            } else {
+                this.minecraft.setScreen(new SkillEditScreen(cap));
+            }
+            return true;
+        }
+
         int panelX = centerX - 120 - LEFT_PANEL_WIDTH;
         int panelY = centerY - (LEFT_PANEL_HEIGHT / 2) + 20; // 匹配下移后的坐标
 

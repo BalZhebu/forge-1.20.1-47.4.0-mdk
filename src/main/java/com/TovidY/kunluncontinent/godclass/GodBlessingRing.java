@@ -45,6 +45,14 @@ public final class GodBlessingRing {
     /** 神赐环年限相对第九环的倍率。 */
     private static final int NIANXIAN_MULTIPLIER = 3;
 
+    /**
+     * 神赐魂环的<b>最大年限</b>：{@value #MAX_NIANXIAN} 年。
+     *
+     * <p>规则 = 第九环年限 × {@link #NIANXIAN_MULTIPLIER}，最高封顶到这里
+     * （用户定的上限；属性由 {@link MobAttributeCapability#initNianxian} 按最终年限生成）。</p>
+     */
+    private static final long MAX_NIANXIAN = 9_999_999L;
+
     private GodBlessingRing() {
     }
 
@@ -102,9 +110,9 @@ public final class GodBlessingRing {
         }
 
         // 没有第九环（不足 9 个环）时退回"该武魂最高年限的环"，
-        // 避免算出 0 年这种没意义的保底值
+        // 避免算出 0 年这种没意义的保底值；再乘倍率后封顶到 9999999 年
         long baseNianxian = bestNinth > 0 ? bestNinth : highestNianxian(targetRings);
-        long nianxian = Math.max(1L, baseNianxian * NIANXIAN_MULTIPLIER);
+        long nianxian = Math.min(MAX_NIANXIAN, Math.max(1L, baseNianxian * NIANXIAN_MULTIPLIER));
 
         MobAttributeCapability ring = new MobAttributeCapability();
         ring.initNianxian(nianxian);   // 按生物年限生成 11 项属性

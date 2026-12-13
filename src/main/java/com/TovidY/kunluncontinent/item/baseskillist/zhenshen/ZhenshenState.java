@@ -59,6 +59,16 @@ public final class ZhenshenState {
     }
 
     /**
+     * 七宝琉璃塔·七宝真身是否处于开启状态（{@code BaseSkillItem#getFinalCost}
+     * 用它给所有魂技的精神力消耗打七折 —— 含七宝自己的其它技能）。
+     */
+    public static boolean isQibaoliuliZhenshen(Player player) {
+        return isActive(player)
+                && com.TovidY.kunluncontinent.capability.playerattributes.Wuhunname.qibaoliulita
+                        .equals(player.getPersistentData().getString(NBT_WUHUN));
+    }
+
+    /**
      * 武魂维持费的倍率：开启真身时 {@link #UPKEEP_MULTIPLIER}，否则 1。
      * <p>这是「真身贵 10 倍」的唯一落地点，别在别处再乘一次。</p>
      */

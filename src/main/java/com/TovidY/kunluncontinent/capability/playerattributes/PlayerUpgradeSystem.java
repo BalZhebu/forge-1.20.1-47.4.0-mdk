@@ -52,6 +52,28 @@ public class PlayerUpgradeSystem {
      */
     public static final int ZHUANSHENG_TALENT_SHIFT_CAP = 80;
 
+    // ==================================================================================
+    //  成神后的成长
+    // ==================================================================================
+
+    /** 成神等级阈值：>= 这个等级开始吃「神格成长倍率」。 */
+    public static final int GOD_LEVEL_THRESHOLD = 100;
+
+    /**
+     * <b>封神那一刻一次性</b>把「升级所需最大经验」乘以的倍率。
+     *
+     * <p>只乘这一次（幂等标记 {@code GodExpBoostApplied}），之后升级继续走正常流程 ——
+     * 目的是把成神后的经验上限直接抬高一截，而不是让每级都翻三倍。</p>
+     */
+    public static final float GOD_ASCENSION_EXP_MULTIPLIER = 3.0f;
+
+    /**
+     * 成神后<b>每级属性成长</b>的倍率（在原来那套系数上加一点点，不是换一套）。
+     *
+     * <p>{@code 1.2} = 比凡躯时期每级多 20%。想让成神后更肥就调这里。</p>
+     */
+    public static final float GOD_LEVEL_GROWTH_MULTIPLIER = 1.42f;
+
     /**
      * 转生次数 → 资质判定偏移量。
      *
@@ -102,6 +124,14 @@ public class PlayerUpgradeSystem {
             player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("已经满级")));
             return false;
         }
+        // 七宝琉璃塔死锁：只要拥有这个武魂（无论开没开 / 有几个武魂），等级锁死在
+        // QibaoliuliWuhun.LEVEL_LOCK（79）级 —— 特殊解除措施尚未定，将来在这里放开。
+        if (level >= QibaoliuliWuhun.LEVEL_LOCK && level < 99 && QibaoliuliWuhun.hasWuhun(cap)) {
+            player.connection.send(new ClientboundSetTitleTextPacket(
+                    Component.literal("无法突破，请突破七宝琉璃塔的限制")
+                            .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)));
+            return false;
+        }
         if (level == 99) {
             // 99 级经验溢出会反复触发这里，提示会很吵。
             // 两个静默条件：① 配置位「满级提示」(21) 关掉；② 已经选了「我独自成神」——
@@ -119,8 +149,8 @@ public class PlayerUpgradeSystem {
         if (level >= 100 && level < 199) {
             int rings = getMaxRings(cap);
             // 突破目标是 level+1，按「神祇称谓段」算所需的环数：
-            // 半神 10、准神 11、三级神 12、二级神 13、一级神 14、神王 15。
-            // 原来这里是 level/10（每 10 级一环），现在只在段末要环 —— 例如 120 级凑够 11 枚才能升 121。
+            // 神官 10、三级神祇 11、二级神祇 12、一级神祇 13、神王 14、至高神王 15。
+            // 段内自由升级，只在段末要环 —— 例如 109 级凑够 11 枚才能升 110（三级神祇）。
             int required = GodRank.requiredRingsForLevel(level + 1);
             if (required < 0) {
                 required = level / 10;
@@ -312,19 +342,49 @@ public class PlayerUpgradeSystem {
      * <p>抽出来的原因：以前觉醒、突破、神位补级各写一份系数，改了一处忘另一处就会出现
      * 「天赋越高属性越少」这种对不上的结果。</p>
      *
+     * <p><b>成神之后（等级 ≥ {@link #GOD_LEVEL_THRESHOLD}）</b>：属性成长 = 原来那套 ×
+     * {@link #GOD_LEVEL_GROWTH_MULTIPLIER}（不是换新公式）；「升级所需最大经验」仍按正常速度涨
+     * —— 经验上限只在封神那一刻被 {@link #applyGodAscensionExpBoost} 一次性拉高。</p>
+     *
      * @param level 本次结算的等级（突破时是 {@code newLevel}，觉醒批量时是 1..targetLevel）
      */
     public static void applyPerLevelGrowth(PlayerAttributeCapability capability, int level) {
-        capability.setMaxshengming(capability.getMaxshengming() + (level * 1.4f) * 0.7f);
-        capability.setFangyu(capability.getFangyu() + (level * 0.3f) * 0.7f);
-        capability.setGongji(capability.getGongji() + (level * 0.5f) * 0.65f);
-        capability.setMaxjingshenli(capability.getMaxjingshenli() + (level * 2f) * 1.2f);
+        // 成神后：同一套系数乘一个小倍率（1.0 = 凡躯时期原样）
+        float growth = level >= GOD_LEVEL_THRESHOLD ? GOD_LEVEL_GROWTH_MULTIPLIER : 1.0f;
+
+        capability.setMaxshengming(capability.getMaxshengming() + (level * 1.4f) * 0.7f * growth);
+        capability.setFangyu(capability.getFangyu() + (level * 0.3f) * 0.7f * growth);
+        capability.setGongji(capability.getGongji() + (level * 0.5f) * 0.65f * growth);
+        capability.setMaxjingshenli(capability.getMaxjingshenli() + (level * 2f) * 1.2f * growth);
+        // 升级所需最大经验：始终按正常速度涨（封神那次的一次性 ×3 在 applyGodAscensionExpBoost 里）
         capability.setMaxjingyan(capability.getMaxjingyan() + (level * 1.4f) * 1.3f);
+
         capability.setShengming(capability.getShengming() + 1f);
         capability.setWuchuan(capability.getWuchuan() + 1f);
         capability.setShanbi(capability.getShanbi() + 1f);
         capability.setMingzhong(capability.getMingzhong() + 1f);
         capability.setKangbao(capability.getKangbao() + 1f);
+    }
+
+    /**
+     * <b>封神收尾时调用</b>：把「升级所需最大经验」一次性 ×{@link #GOD_ASCENSION_EXP_MULTIPLIER}。
+     *
+     * <p>幂等：{@code GodExpBoostApplied} 为 true 时直接跳过，所以飞升动画被 debug 命令 /
+     * 重复触发跑第二遍也不会再乘一次。标记落 NBT，转生重置，重修再封神可再拿。</p>
+     *
+     * <p>调用点：{@code GodInfo#finalizeAscension}（正常九考）、
+     * {@code EggGodPath#ascendNow}（自创神位）。</p>
+     */
+    public static void applyGodAscensionExpBoost(ServerPlayer player, PlayerAttributeCapability capability) {
+        if (capability == null || capability.isGodExpBoostApplied()) {
+            return;
+        }
+        capability.setMaxjingyan(capability.getMaxjingyan() * GOD_ASCENSION_EXP_MULTIPLIER);
+        capability.setGodExpBoostApplied(true);
+
+        if (player != null) {
+            SynsAPI.synsPlayerAttribute(player);
+        }
     }
 
     /**
@@ -388,8 +448,6 @@ public class PlayerUpgradeSystem {
 
         AttributePoints.grantOnLevelUp(player, capability, newLevel);
 
-        // 武魂永久基础属性：按新等级重算（比例随等级线性提升，10%~50%）
-        // 只在升级时调、单向递增，配合内部防重入锁，不会刷属性
         WuhunPermanent.clearSettledFlag(capability);
         WuhunPermanent.grantPermanentByLevel(player, capability);
 
@@ -417,7 +475,7 @@ public class PlayerUpgradeSystem {
     private static void checkGodGlimpseEntry(ServerPlayer player, PlayerAttributeCapability capability, int level) {
         if (level > 75 && capability.getXiantianTalent() >= 7) {
             if (!capability.hasActiveTask()) {
-                player.sendSystemMessage(Component.literal("§6§l【神明的注视】§f你感觉到虚空中有视线投射而来...通过某种行为来引起祂们的注意吧！"));
+                player.sendSystemMessage(Component.literal("你感觉到虚空中有视线投射而来...通过某种行为来引起祂们的注意吧！"));
             }
         }
     }

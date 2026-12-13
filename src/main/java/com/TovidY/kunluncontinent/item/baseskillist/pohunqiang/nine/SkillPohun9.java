@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.pohunqiang.nine;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.capability.ModAttributeAPI;
 import com.TovidY.kunluncontinent.effect.ParticleFx;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
@@ -43,11 +44,11 @@ public class SkillPohun9 extends BaseSkillItem {
             Vec3 look = player.getLookAngle().normalize();
             Vec3 end = start.add(look.scale(12));
             player.displayClientMessage(Component.literal("§4§l第九魂技：弑神！"), true);
-            AABB targetBox = new AABB(start, end).inflate(1.5);
+            AABB targetBox = new AABB(start, end).inflate(SkillTuning.range(1.5));
             // 路径上**所有**生物都挨刀 —— 不再只挑最近的那一个。
             // 每个目标各自掷一次斩杀骰，所以一道光刃横扫过去有可能同时斩掉好几个。
             List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, targetBox,
-                    e -> e != player && e.isAlive() && player.distanceTo(e) <= 12.0);
+                    e -> e != player && e.isAlive() && player.distanceTo(e) <= SkillTuning.range(12.0));
 
             // ---- 特效：指向前方的死神射线（细针状光柱 + 螺旋缠绕 + 空间涟漪）----
             // 粒子 / 着色器二选一（全局开关，见 SkillFxToggle）。

@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.liejinhu.four;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
 import com.TovidY.kunluncontinent.render.skill.SkillFxToggle;
@@ -43,7 +44,7 @@ public class SkillLeijinhu4 extends BaseSkillItem {
             BlockPos center = player.blockPosition().relative(player.getDirection(), 2);
 
             // 范围伤害
-            List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, new AABB(center).inflate(2.0), e -> e != player);
+            List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, new AABB(center).inflate(SkillTuning.range(2.0)), e -> e != player);
             for (LivingEntity target : targets) {
                 dealSkillDamage(target, finalDamage, level.damageSources().mobAttack(player));
             }

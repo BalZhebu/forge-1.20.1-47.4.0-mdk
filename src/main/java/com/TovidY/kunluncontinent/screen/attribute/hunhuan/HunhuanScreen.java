@@ -237,7 +237,8 @@ public class HunhuanScreen extends KunlunContainerScreen<HunhuanMenu> implements
         }
 
         float costMultiplier = skill.getCostMultiplier((int) this.hoveredSkillNianxian);
-        Component desc = skill.getDynamicDescription(costMultiplier);
+        Component desc = skill.getDynamicDescription(
+                net.minecraft.client.Minecraft.getInstance().player, costMultiplier);
 
         List<Component> tips = new ArrayList<>();
         tips.add(skill.getName(ItemStack.EMPTY).copy().withStyle(ChatFormatting.GOLD));

@@ -7,6 +7,7 @@ import com.TovidY.kunluncontinent.entity.EntityInit;
 import com.TovidY.kunluncontinent.item.ModItems;
 import net.minecraft.data.PackOutput;
 import net.minecraftforge.common.data.LanguageProvider;
+import net.minecraftforge.fml.common.Mod;
 
 public class ModZhCnLangProvider extends LanguageProvider {
     public ModZhCnLangProvider(PackOutput output) {
@@ -149,6 +150,27 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add("skill.tianshi.eight.description", "消耗%s点精神力，圣裁之域：展开半径 20 格的圣光领域，持续 20 秒。每 2 秒从中心推翻出一圈光波，被扫到的敌人受到伤害并被禁锢 10 秒；范围内除你以外的生物无法离开");
         add("skill.tianshi.nine.description", "消耗%s点精神力，终焉救赎：巨大的圣光从天而降砸向准星所指的地面，落地后光波向外扩散至 30 格，扫到的敌人受到极高倍率伤害，并有 1%% 概率无视实力直接斩杀");
 
+        //七宝琉璃塔 1~9（第一个纯辅助武魂：增幅比例随玩家等级线性，99 级取满；吸环属性大幅削减换最大精神力成长）
+        add("skill.qibaoliulita.one.description", "一曰力（开关型）：最终物攻 +40%%~200%%（随等级线性，99 级取满）。再释放关闭；开启期间每秒扣维持费，关闭武魂后增益保留");
+        add("skill.qibaoliulita.two.description", "二曰速（开关型）：最终面板闪避与吸血各 +50%%~210%%（随等级线性），移速提升约 +8%%~32%%。再释放关闭；开启期间每秒扣维持费，关闭武魂后增益保留");
+        add("skill.qibaoliulita.three.description", "三曰魂（开关型）：最大精神力上限与最大生命各 +60%%~220%%（随等级线性）。再释放关闭；开启期间每秒扣维持费，关闭武魂后增益保留");
+        add("skill.qibaoliulita.four.description", "四曰防（开关型）：最终防御与最大生命各 +70%%~230%%（随等级线性）。再释放关闭；开启期间每秒扣维持费，关闭武魂后增益保留");
+        add("skill.qibaoliulita.five.description", "五曰攻（开关型）：最终物攻与物穿各 +80%%~250%%（随等级线性），并固定 +20%% 暴击率、+100%% 暴击伤害。再释放关闭；开启期间每秒扣维持费，关闭武魂后增益保留");
+        add("skill.qibaoliulita.six.description", "六曰增（开关型）：全属性 +75%%~240%%（不含最大精神力，随等级线性）。再释放关闭；开启期间每秒扣维持费，关闭武魂后增益保留");
+        add("skill.qibaoliulita.seven.description", "开启七宝真身：所有魂技的精神力消耗减少 30%%（包括自身的其它技能）；维持消耗为普通武魂的10倍，精神力低于上限10%%时自动解除，再次释放可提前关闭。开启后进入冷却");
+        add("skill.qibaoliulita.eight.description", "消耗%s点精神力，九宝神光护体：免疫接下来 8 次任意伤害，每次免疫时把该次伤害转化为精神力反哺（单次最多 +1000，8 次总计最多 +8000），挡满自动消散，持续 5 分钟");
+        add("skill.qibaoliulita.nine.description", "消耗%s点精神力，九宝无敌神光：获得 5 秒绝对无敌，期间防御力整体清零，并按施放瞬间防御 ×1.5 转化为物攻");
+
+        add("effect.kunluncontinent.qibao_li", "§6七宝·力");
+        add("effect.kunluncontinent.qibao_su", "§b七宝·速");
+        add("effect.kunluncontinent.qibao_hun", "§9七宝·魂");
+        add("effect.kunluncontinent.qibao_fang", "§e七宝·防");
+        add("effect.kunluncontinent.qibao_gong", "§c七宝·攻");
+        add("effect.kunluncontinent.qibao_zeng", "§d七宝·增");
+        add("effect.kunluncontinent.qibaoliulita_zhenshen", "§b七宝真身");
+        add("effect.kunluncontinent.qibao_shield", "§b九宝神光护体");
+        add("effect.kunluncontinent.qibao_invincible", "§d九宝无敌神光");
+
         //蓝银皇 1~9
         add("skill.lanyinhuang.one.description", "消耗%s点精神力，缠绕：对面前6格扇形内的生物施加缠绕并造成一次伤害。");
         add("skill.lanyinhuang.two.description", "消耗%s点精神力，穿刺：绿色蓝银草化作藤蔓刺去，对面前7格内的所有敌人造成一次群体伤害");
@@ -167,6 +189,8 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add("effect.kunluncontinent.lanyin_web_bind", "§a蛛网束缚");
         add("effect.kunluncontinent.mirror_shield", "§b邪魔镜");
         add("effect.kunluncontinent.frozen", "§b霜冻");
+
+        add("entity.kunluncontinent.evil_soul_master", "§c邪魂师");
 
         //锻造模版
         add(ModItems.RINSEI_FORGING_TEMPLATE.get(), "§b凛晶锻造模版");
@@ -236,6 +260,7 @@ public class ModZhCnLangProvider extends LanguageProvider {
 
         add(ModItems.DEMONWHALE_SPAWN_EGG.get(),"§c魔鲸刷怪蛋");
         add(ModItems.NPCSOUL_SPAWN_EGG.get(),"NPC刷怪蛋");
+        add(ModItems.EVIL_SOUL_MASTER_EGG.get(),"邪魂师刷怪蛋");
 
         //魂币
         add(ModItems.GOLDEN_SOUL_COIN.get(),"§e金魂币");
@@ -437,19 +462,19 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add("adv.kunlun.frozen_throne_disc.title","冰封王座");
         add("adv.kunlun.frozen_throne_disc.desc","获得雪帝掉落的唱片《Throne of Frozen Stone》。");
 
-        // ===== 神祇进阶 =====
+        // ===== 神祇进阶（档位对齐 GodRank：神官100 / 三级神祇110 / 二级神祇120 / 一级神祇130 / 神王150 / 至高神王190）=====
         add("adv.kunlun.god_ring_blessed.title","神赐魂环");
         add("adv.kunlun.god_ring_blessed.desc","封神之时，神格凝结出专属于你的魂环。");
-        add("adv.kunlun.rank_zhun_shen.title","三级神");
-        add("adv.kunlun.rank_zhun_shen.desc","达到 121 级，正式踏入三级神之境。");
-        add("adv.kunlun.rank_san_ji_shen.title","二级神");
-        add("adv.kunlun.rank_san_ji_shen.desc","达到 141 级，位列二级神。");
-        add("adv.kunlun.rank_er_ji_shen.title","一级神");
-        add("adv.kunlun.rank_er_ji_shen.desc","达到 161 级，位列一级神。");
-        add("adv.kunlun.rank_yi_ji_shen.title","神王");
-        add("adv.kunlun.rank_yi_ji_shen.desc","达到 181 级，位列神王。");
-        add("adv.kunlun.rank_shen_wang.title","至高神王");
-        add("adv.kunlun.rank_shen_wang.desc","达到 196 级，登临至高神王之位。");
+        add("adv.kunlun.rank_san_ji_shenzhi.title","三级神祇");
+        add("adv.kunlun.rank_san_ji_shenzhi.desc","达到 110 级，正式踏入三级神祇之境。");
+        add("adv.kunlun.rank_er_ji_shenzhi.title","二级神祇");
+        add("adv.kunlun.rank_er_ji_shenzhi.desc","达到 120 级，位列二级神祇。");
+        add("adv.kunlun.rank_yi_ji_shenzhi.title","一级神祇");
+        add("adv.kunlun.rank_yi_ji_shenzhi.desc","达到 130 级，位列一级神祇。");
+        add("adv.kunlun.rank_shen_wang.title","神王");
+        add("adv.kunlun.rank_shen_wang.desc","达到 150 级，位列神王。");
+        add("adv.kunlun.rank_zhi_gao_shen_wang.title","至高神王");
+        add("adv.kunlun.rank_zhi_gao_shen_wang.desc","达到 190 级，登临至高神王之位。");
 
         // ===== 武魂 / 装备 / 转生 =====
         add("adv.kunlun.wuhun_zhenshen.title","武魂真身");
@@ -780,6 +805,8 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add(ModItems.GUOSHI_PANSHIJUYUAN.get(), "§c武魂精华 - 磐石巨猿");
         add(ModItems.GUOSHI_LANYINHUANG.get(), "§c武魂精华 - 蓝银皇");
         add(ModItems.GUOSHI_TIANSHI.get(), "§c武魂精华 - 天使");
+        add(ModItems.GUOSHI_QIBAOLIULITA.get(), "§c武魂精华 - 七宝琉璃塔");
+        add(ModItems.QIBAO_WAND.get(), "§b七宝白名单木棍");
         add("服用后觉醒武魂", "§2服用后觉醒%s武魂");
 
         //JEI类

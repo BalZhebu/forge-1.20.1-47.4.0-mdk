@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.qishajian.nine;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.item.baseskillist.qishajian.QishaFx;
 import com.TovidY.kunluncontinent.effect.ParticleFx;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
@@ -60,7 +61,7 @@ public class SkillQisha9 extends BaseSkillItem {
             return;
         }
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(RANGE), e -> e != player && e.isAlive());
+                player.getBoundingBox().inflate(SkillTuning.range(RANGE)), e -> e != player && e.isAlive());
         if (targets.isEmpty()) {
             return;
         }

@@ -52,6 +52,20 @@ public class ModBiomeModifiers {
             new ResourceLocation(KlMain.MOD_ID, "add_npc_end")
     );
 
+    // ── 邪魂师（敌对 NPC 分支）生成配置 ─────────────────────────
+    public static final ResourceKey<BiomeModifier> ADD_EVIL_OVERWORLD = ResourceKey.create(
+            ForgeRegistries.Keys.BIOME_MODIFIERS,
+            new ResourceLocation(KlMain.MOD_ID, "add_evil_soul_master_overworld")
+    );
+    public static final ResourceKey<BiomeModifier> ADD_EVIL_NETHER = ResourceKey.create(
+            ForgeRegistries.Keys.BIOME_MODIFIERS,
+            new ResourceLocation(KlMain.MOD_ID, "add_evil_soul_master_nether")
+    );
+    public static final ResourceKey<BiomeModifier> ADD_EVIL_END = ResourceKey.create(
+            ForgeRegistries.Keys.BIOME_MODIFIERS,
+            new ResourceLocation(KlMain.MOD_ID, "add_evil_soul_master_end")
+    );
+
     // ── 神界大树：只在神界群系生成 ─────────────────────
     public static final ResourceKey<BiomeModifier> ADD_DIVINE_REALM_TREE = ResourceKey.create(
             ForgeRegistries.Keys.BIOME_MODIFIERS,
@@ -162,6 +176,21 @@ public class ModBiomeModifiers {
         context.register(ADD_NPC_END, new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
                 biomes.getOrThrow(BiomeTags.IS_END),
                 List.of(new MobSpawnSettings.SpawnerData(EntityInit.PLAYER_NPC.get(), 3, 1, 1))
+        ));
+
+        // ── 邪魂师（敌对 NPC 分支）自然生成 ─────────────────────
+        // 权重 2：比普通 NPC 低一档，三个维度都出（等级照 PlayerNpcEntity#getSpawnLevel 的维度规则）
+        context.register(ADD_EVIL_OVERWORLD, new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
+                biomes.getOrThrow(BiomeTags.IS_OVERWORLD),
+                List.of(new MobSpawnSettings.SpawnerData(EntityInit.EVIL_SOUL_MASTER.get(), 2, 1, 1))
+        ));
+        context.register(ADD_EVIL_NETHER, new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
+                biomes.getOrThrow(BiomeTags.IS_NETHER),
+                List.of(new MobSpawnSettings.SpawnerData(EntityInit.EVIL_SOUL_MASTER.get(), 2, 1, 1))
+        ));
+        context.register(ADD_EVIL_END, new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
+                biomes.getOrThrow(BiomeTags.IS_END),
+                List.of(new MobSpawnSettings.SpawnerData(EntityInit.EVIL_SOUL_MASTER.get(), 2, 1, 1))
         ));
 
         // ══════════════════ 蕴灵矿 ══════════════════

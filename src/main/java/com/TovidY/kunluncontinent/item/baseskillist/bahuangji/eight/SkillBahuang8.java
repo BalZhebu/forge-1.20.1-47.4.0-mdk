@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.bahuangji.eight;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.effect.ParticleFx;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import static com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem.dealSkillDamage;
@@ -59,7 +60,7 @@ public class SkillBahuang8 extends BaseSkillItem {
                 fx.budget(2400);
             }
 
-            List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(50.0),
+            List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SkillTuning.range(50.0)),
                     e -> e != player && e.isAlive());
             for (LivingEntity target : targets) {
                 dealSkillDamage(target, finalDamage, player.damageSources().playerAttack(player));

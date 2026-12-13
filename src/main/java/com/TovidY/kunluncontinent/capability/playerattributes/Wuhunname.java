@@ -14,4 +14,7 @@ public class Wuhunname {
 
     //植物武魂
     public static final String lanyinhuang = "蓝银皇";
+
+    //辅助武魂
+    public static final String qibaoliulita = "七宝琉璃塔";
 }

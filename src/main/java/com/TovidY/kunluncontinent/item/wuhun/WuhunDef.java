@@ -43,6 +43,8 @@ public final class WuhunDef {
         WEAPON,
         /** 兽武魂（裂金虎、磐石巨猿）。 */
         BEAST,
+        /** 辅助武魂（七宝琉璃塔，第一个纯辅助：吸环属性换成精神力成长）。 */
+        SUPPORT,
         /** 特殊武魂（天使等，走独立规则）。 */
         SPECIAL
     }

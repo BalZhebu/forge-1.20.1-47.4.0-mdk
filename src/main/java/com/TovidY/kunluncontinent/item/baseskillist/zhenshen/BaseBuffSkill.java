@@ -43,6 +43,14 @@ public abstract class BaseBuffSkill extends BaseSkillItem {
     /** 增益等级（MobEffectInstance 的 amplifier）。 */
     protected abstract int getBuffAmplifier();
 
+    /**
+     * 带<b>玩家上下文</b>的增益等级（七宝琉璃塔这类「比例随等级变」的技能覆盖它；
+     * 默认回落到无参版本，老技能不受影响）。
+     */
+    protected int getBuffAmplifier(ServerPlayer player) {
+        return getBuffAmplifier();
+    }
+
     /** 开启期间的维持费增量：8 = 武魂维持消耗 +7 倍。 */
     protected abstract float getUpkeepMultiplier();
 
@@ -123,7 +131,7 @@ public abstract class BaseBuffSkill extends BaseSkillItem {
 
         // 同一个武魂下的增益开关可以叠加（石肤 + 搬山 + 石铠 同时开），维持费按条目累加
         BuffToggleState.activate(sp, getToggleId(), resolveBuffEffect(sp),
-                getBuffAmplifier(), getUpkeepMultiplier(), cap.getWuhunName(), persistsWithoutWuhun());
+                getBuffAmplifier(sp), getUpkeepMultiplier(), cap.getWuhunName(), persistsWithoutWuhun());
         playActivateFx(sl, sp);
         return true;   // true = 真的开了，调用方据此刷新冷却
     }

@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.liejinhu.five;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
 import com.TovidY.kunluncontinent.render.skill.SkillFxToggle;
@@ -64,8 +65,8 @@ public class SkillLeijinhu5 extends BaseSkillItem {
         }
         if (target == null) {
             // ---- 旧版兜底：NPC / 没锁到人 / 目标没了 ----
-            target = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(5.0),
-                            e -> e != player && e.isAlive() && player.distanceTo(e) <= 5.0)
+            target = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SkillTuning.range(5.0)),
+                            e -> e != player && e.isAlive() && player.distanceTo(e) <= SkillTuning.range(5.0))
                     .stream().min(Comparator.comparingDouble(player::distanceTo)).orElse(null);
         }
         if (target == null) {

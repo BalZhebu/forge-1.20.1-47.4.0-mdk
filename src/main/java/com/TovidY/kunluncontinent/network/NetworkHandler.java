@@ -63,6 +63,9 @@ public class NetworkHandler {
         register(S2CFactionNearbyPacket.class, S2CFactionNearbyPacket::encode, S2CFactionNearbyPacket::decode, S2CFactionNearbyPacket::handle);
         register(C2SFactionActionPacket.class, C2SFactionActionPacket::encode, C2SFactionActionPacket::new, C2SFactionActionPacket::handle);
 
+        // 技能编辑面板：改某个技能的伤害/范围倍率
+        register(C2SSkillTuningPacket.class, C2SSkillTuningPacket::encode, C2SSkillTuningPacket::new, C2SSkillTuningPacket::handle);
+
         INSTANCE.registerMessage(99, PacketChangeCamera.class, PacketChangeCamera::toBytes, PacketChangeCamera::new, PacketChangeCamera::handle);
 
 
@@ -107,6 +110,11 @@ public class NetworkHandler {
         register(C2SEnterCelestial.class, C2SEnterCelestial::encode, C2SEnterCelestial::decode, C2SEnterCelestial::handle);
 
         register(C2SRequestGodSync.class, C2SRequestGodSync::encode, C2SRequestGodSync::decode, C2SRequestGodSync::handle);
+
+        register(CPacketQibaoBuffTarget.class, CPacketQibaoBuffTarget::encode,
+                CPacketQibaoBuffTarget::decode, CPacketQibaoBuffTarget::handle);
+        register(CPacketQibaoPanel.class, CPacketQibaoPanel::encode,
+                CPacketQibaoPanel::decode, CPacketQibaoPanel::handle);
 
         INSTANCE.registerMessage(id, S2CSkillNotifyPacket.class, S2CSkillNotifyPacket::encode, S2CSkillNotifyPacket::decode, S2CSkillNotifyPacket::handle);
 

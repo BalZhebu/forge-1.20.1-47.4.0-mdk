@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import com.TovidY.kunluncontinent.potion.ModEffects;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
@@ -69,9 +70,9 @@ public class SkillLanyin1 extends BaseSkillItem {
         Vec3 base = player.position();
 
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(RANGE),
+                player.getBoundingBox().inflate(SkillTuning.range(RANGE)),
                 e -> e != player && e.isAlive()
-                        && player.distanceTo(e) <= RANGE
+                        && player.distanceTo(e) <= SkillTuning.range(RANGE)
                         && e.position().subtract(base).normalize().dot(look) > CONE_DOT);
 
         // ---- 特效：目标身上缠绿色枝条（{@link LanyinBindRenderer} 按标记效果渲染）----

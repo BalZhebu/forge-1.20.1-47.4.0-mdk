@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import static com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem.dealSkillDamage;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
@@ -70,8 +71,8 @@ public class SkillLanyin5 extends BaseSkillItem {
         }
         if (target == null) {
             target = level.getEntitiesOfClass(LivingEntity.class,
-                            player.getBoundingBox().inflate(FALLBACK_RANGE),
-                            e -> e != player && e.isAlive() && player.distanceTo(e) <= FALLBACK_RANGE)
+                            player.getBoundingBox().inflate(SkillTuning.range(FALLBACK_RANGE)),
+                            e -> e != player && e.isAlive() && player.distanceTo(e) <= SkillTuning.range(FALLBACK_RANGE))
                     .stream().min(Comparator.comparingDouble(player::distanceTo)).orElse(null);
         }
         if (target == null) {

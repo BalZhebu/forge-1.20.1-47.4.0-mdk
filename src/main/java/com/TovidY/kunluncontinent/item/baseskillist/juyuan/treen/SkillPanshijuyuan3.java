@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.juyuan.treen;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
 import com.TovidY.kunluncontinent.render.skill.SkillFxToggle;
@@ -38,8 +39,8 @@ public class SkillPanshijuyuan3 extends BaseSkillItem {
         if (!level.isClientSide) {
             ServerLevel serverLevel = (ServerLevel) level;
             
-            List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(10.0),
-                    e -> e != player && e.isAlive() && e.distanceTo(player) <= 10.0);
+            List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SkillTuning.range(10.0)),
+                    e -> e != player && e.isAlive() && e.distanceTo(player) <= SkillTuning.range(10.0));
 
             boolean shaderFx = SkillFxToggle.useShader(player) && player instanceof ServerPlayer;
             if (shaderFx) {

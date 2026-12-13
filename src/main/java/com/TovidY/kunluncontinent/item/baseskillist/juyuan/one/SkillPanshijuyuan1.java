@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.juyuan.one;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
 import com.TovidY.kunluncontinent.render.skill.SkillFxToggle;
@@ -51,23 +52,25 @@ public class SkillPanshijuyuan1 extends BaseSkillItem {
     public void applyPenalty(Player player, float costMultiplier) {
         player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
             float currentJs = cap.getJingshenli();
-            float finalCost = 95f * costMultiplier;
+            float finalCost = 95f * costMultiplier
+                    * com.TovidY.kunluncontinent.item.baseskillist.SkillTuning.costFactor(player, this);
             cap.setJingshenli(Math.max(0, currentJs - finalCost));
         });
     }
 
+    /**
+     * ⚠️ <b>必须重写「四参」这个重载</b>：{@code handleRelease} 与吟唱结算都只调
+     * {@code executeEffect(level, player, powerMultiplier, finalDamage)}；
+     * 三参版本是旧接口，重写它<b>永远不会被调用</b>（本技能曾因此完全没效果）。
+     */
     @Override
-    public void executeEffect(Level level, Player player, float powerMultiplier) {
+    public void executeEffect(Level level, Player player, float powerMultiplier, float finalDamage) {
         if (!level.isClientSide) {
             ServerLevel serverLevel = (ServerLevel) level;
 
             double range = 5.0 + Math.log10(powerMultiplier) * 2.0;
 
-            // ⚠️ 原来写死 15.0f —— 完全不含攻击力，导致技能伤害只有普攻的几十分之一。
-            //    所有按攻击力算的魂技都必须从 getSkillBaseDamage 取基底。
-            float finalDamage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier;
-
-            List<Entity> targets = level.getEntities(player, player.getBoundingBox().inflate(range));
+            List<Entity> targets = level.getEntities(player, player.getBoundingBox().inflate(SkillTuning.range(range)));
 
             boolean shaderFx = SkillFxToggle.useShader(player) && player instanceof ServerPlayer;
             if (shaderFx) {

@@ -29,17 +29,13 @@ public final class SkillFieldSender {
     /** 在世界坐标放一个特效（锚点 = 传入的坐标，不跟随施法者）。 */
     public static void send(ServerPlayer caster, int style, double x, double y, double z,
                             float radius, int durationTicks) {
-        NetworkHandler.INSTANCE.send(
-                PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> caster),
-                new S2CSkillFieldPacket(style, -1, x, y, z, radius, durationTicks));
+        sendPacket(caster, style, -1, x, y, z, radius, durationTicks);
     }
 
     /** 以施法者为锚点的特效（弧斩等需要 owner yaw 的样式）。 */
     public static void sendOwned(ServerPlayer caster, int style, float radius, int durationTicks) {
-        NetworkHandler.INSTANCE.send(
-                PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> caster),
-                new S2CSkillFieldPacket(style, caster.getId(),
-                        caster.getX(), caster.getY(), caster.getZ(), radius, durationTicks));
+        sendPacket(caster, style, caster.getId(),
+                caster.getX(), caster.getY(), caster.getZ(), radius, durationTicks);
     }
 
     /**
@@ -51,9 +47,39 @@ public final class SkillFieldSender {
      */
     public static void sendAnchored(ServerPlayer caster, int style, double x, double y, double z,
                                     float radius, int durationTicks) {
+        sendPacket(caster, style, caster.getId(), x, y, z, radius, durationTicks);
+    }
+
+    /**
+     * 统一出口：真实玩家 → 原来的 {@code TRACKING_ENTITY_AND_SELF}；
+     * <b>FakePlayer（NPC / 邪魂师）→ 广播给同维度 {@value #BROADCAST_RANGE} 格内所有真实玩家</b>。
+     *
+     * <h3>为什么 FakePlayer 必须走广播</h3>
+     * <p>FakePlayer 是纯服务端实体，<b>不会进客户端的实体 tracking 系统</b> ——
+     * {@code TRACKING_ENTITY_AND_SELF.with(() -> fakePlayer)} 的收件人集合是空的，
+     * 包一个都发不出去，特效整段消失（NPC 放技能「什么都看不到」的根因之一）。</p>
+     *
+     * <p>ownerId 照原样传：客户端查不到 owner 实体时自动退回包内坐标渲染
+     * （{@code SkillEffect#anchor()} 的兜底逻辑），只是「跟手移动 / 朝向」两项失效 ——
+     * 对 NPC 瞬放的世界坐标特效没有实际影响。</p>
+     */
+    public static void sendPacket(ServerPlayer caster, int style, int ownerId,
+                                  double x, double y, double z, float radius, int durationTicks) {
+        S2CSkillFieldPacket packet = new S2CSkillFieldPacket(style, ownerId, x, y, z, radius, durationTicks);
+        if (caster instanceof net.minecraftforge.common.util.FakePlayer) {
+            if (caster.serverLevel() == null || caster.serverLevel().players().isEmpty()) {
+                return;
+            }
+            double maxSqr = BROADCAST_RANGE * BROADCAST_RANGE;
+            for (ServerPlayer viewer : caster.serverLevel().players()) {
+                if (viewer.distanceToSqr(x, y, z) <= maxSqr) {
+                    NetworkHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> viewer), packet);
+                }
+            }
+            return;
+        }
         NetworkHandler.INSTANCE.send(
-                PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> caster),
-                new S2CSkillFieldPacket(style, caster.getId(), x, y, z, radius, durationTicks));
+                PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> caster), packet);
     }
 
     /**

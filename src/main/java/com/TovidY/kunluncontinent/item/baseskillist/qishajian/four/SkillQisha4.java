@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.qishajian.four;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.item.baseskillist.qishajian.QishaFx;
 import com.TovidY.kunluncontinent.effect.ParticleFx;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
@@ -83,7 +84,7 @@ public class SkillQisha4 extends BaseSkillItem {
             Level lvl = caster.level();
             Vec3 center = base;
             List<LivingEntity> hits = lvl.getEntitiesOfClass(LivingEntity.class,
-                    new AABB(center, center).inflate(RADIUS), e -> e != caster && e.isAlive());
+                    new AABB(center, center).inflate(SkillTuning.range(RADIUS)), e -> e != caster && e.isAlive());
             for (LivingEntity target : hits) {
                 dealSkillDamage(target, finalDamage, caster.damageSources().playerAttack(caster));
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2, false, true));

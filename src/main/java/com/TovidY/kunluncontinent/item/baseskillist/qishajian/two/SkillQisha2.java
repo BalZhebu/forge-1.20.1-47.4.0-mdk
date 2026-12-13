@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.qishajian.two;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.item.baseskillist.qishajian.QishaFx;
 import com.TovidY.kunluncontinent.effect.ParticleFx;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
@@ -53,7 +54,7 @@ public class SkillQisha2 extends BaseSkillItem {
         }
         Vec3 look = player.getLookAngle();
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(RANGE),
+                player.getBoundingBox().inflate(SkillTuning.range(RANGE)),
                 e -> e != player && e.isAlive()
                         && e.position().subtract(player.position()).normalize().dot(look) > COS_ARC);
 

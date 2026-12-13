@@ -94,6 +94,9 @@ public class PWPlayerTickEvent {
 
                 handleThunderRealmLightning(serverPlayer, capability, gameTime);
 
+                // 七宝琉璃塔：增益开启期间的持续蓝色环绕特效（服务端粒子，周围玩家可见）
+                com.TovidY.kunluncontinent.item.baseskillist.qibaoliulita.QibaoAura.tick(serverPlayer);
+
                 handleSuiXingField(serverPlayer, gameTime);
 
                 // 成就：首次踏入各维度（每 20 tick 判一次，开销可忽略）
@@ -132,6 +135,9 @@ public class PWPlayerTickEvent {
                     }
                     // 增益开关（石肤 / 搬山 / 石铠 / 啸月…）：换武魂 / 精神力见底自动关闭
                     BuffToggleState.tickServer(serverPlayer, capability);
+                    // 七宝琉璃塔：常增幅（白名单）刷新 + 按人数扣维持费 + 临时目标过期清理
+                    com.TovidY.kunluncontinent.item.baseskillist.qibaoliulita.QibaoSupport
+                            .tickEverySecond(serverPlayer);
                 }
 
                 handleMeditationLogic(serverPlayer, capability, gameTime);
@@ -776,13 +782,17 @@ public class PWPlayerTickEvent {
                 castTarget = living;
             }
             float finalDamage = castingSkill.getSkillBaseDamage(player)
-                    * castingSkill.getDamageMultiplier() * powerMultiplier;
+                    * castingSkill.getDamageMultiplier() * powerMultiplier
+                    * com.TovidY.kunluncontinent.item.baseskillist.SkillTuning.damageScale(player, castingSkill);
             // 施法者上下文：吟唱结束时技能效果是<b>直接 executeEffect</b> 的（不走 handleRelease），
             // 这里不压一份的话，吟唱类技能对同盟的负面效果就挡不住（见 FactionProtectionHandler）
             com.TovidY.kunluncontinent.capability.faction.FactionAPI.pushCaster(player);
+            // 技能调参上下文：技能内部 inflate(SkillTuning.range(x)) 靠它缩放范围
+            com.TovidY.kunluncontinent.item.baseskillist.SkillTuning.push(player, castingSkill);
             try {
                 castingSkill.executeEffect(player.level(), player, powerMultiplier, finalDamage, castTarget);
             } finally {
+                com.TovidY.kunluncontinent.item.baseskillist.SkillTuning.pop();
                 com.TovidY.kunluncontinent.capability.faction.FactionAPI.popCaster();
             }
             castingSkill.applyPenalty(player, costMultiplier);

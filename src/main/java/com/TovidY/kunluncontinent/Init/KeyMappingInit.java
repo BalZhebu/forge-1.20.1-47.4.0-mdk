@@ -2,6 +2,7 @@ package com.TovidY.kunluncontinent.Init;
 
 import com.TovidY.kunluncontinent.KlMain;
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapabilityProvider;
+import com.TovidY.kunluncontinent.event.client.QibaoTargetingClient;
 import com.TovidY.kunluncontinent.event.client.SkillTargetingClient;
 import com.TovidY.kunluncontinent.network.NetworkHandler;
 import com.TovidY.kunluncontinent.network.client.CPacketOpenAttrubuteGUI;
@@ -73,10 +74,12 @@ public class KeyMappingInit {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.level == null) {
                 SkillTargetingClient.resetAiming();
+                QibaoTargetingClient.endAiming();
                 return;
             }
             // 瞄准过程中打开了别的界面 → 静默取消（不发包），并清掉发光边框
             SkillTargetingClient.cancelIfInvalid(mc);
+            QibaoTargetingClient.cancelIfInvalid(mc);
 
             // R 键轮盘长按/短按逻辑
             if (SKILL_WHEEL.isDown()) {
@@ -96,27 +99,47 @@ public class KeyMappingInit {
 
             if (mc.screen == null) {
 
-                // ============ V 键：单体魂技「锁定释放」流程 ============
-                // 长按：V 按下那一刻，若当前选中槽位是单体魂技 → 进入瞄准模式，
-                //       每刻准心 7 格内拾取目标（发光边框标亮），松开才发包释放；
-                // 点按 / 非单体魂技：保持原来的「按下立即释放」。
-                if (!SkillTargetingClient.isAiming() && RELEASE_SKILL.isDown()) {
-                    SkillTargetingClient.tryBeginAiming(mc);
+                // ============ V 键：单体魂技「锁定释放」+ 七宝「临时增幅选人」流程 ============
+                // · 七宝增益选中时：按住满 1.5 秒（30 tick）才进入选人模式（指满 3 秒给目标上增幅）；
+                //   不满 1.5 秒就松手 = 短按 → 走普通释放（开关该增益）。
+                // · 其它情况：单体魂技长按进入瞄准、松手释放；非单体按下即释放。
+                boolean pressedThisTick = false;
+                while (RELEASE_SKILL.consumeClick()) {
+                    pressedThisTick = true;
                 }
-                if (SkillTargetingClient.isAiming()) {
-                    // 吃掉按下事件产生的 click，避免松开瞬间又触发一次普通释放
-                    while (RELEASE_SKILL.consumeClick()) {
+                boolean qibaoSelected = QibaoTargetingClient.isQibaoBuffSelected(mc.player);
+
+                if (pressedThisTick && !QibaoTargetingClient.isAiming() && !SkillTargetingClient.isAiming()) {
+                    if (qibaoSelected) {
+                        QibaoTargetingClient.beginHold();      // 先计时，满 1.5 秒才进选人
+                    } else {
+                        SkillTargetingClient.tryBeginAiming(mc);
                     }
+                }
+                if (qibaoSelected && QibaoTargetingClient.isHolding() && RELEASE_SKILL.isDown()) {
+                    QibaoTargetingClient.tickHold();
+                }
+
+                if (QibaoTargetingClient.isAiming()) {
+                    QibaoTargetingClient.clientTick(mc);
+                    if (!RELEASE_SKILL.isDown()) {
+                        QibaoTargetingClient.endAiming();  // 长按松手：只退出选人，不释放
+                    }
+                } else if (SkillTargetingClient.isAiming()) {
                     SkillTargetingClient.clientTick(mc);
-                } else {
-                    while (RELEASE_SKILL.consumeClick()) {
-                        // 亚 tick 内按下即松开（点按）：单体魂技也带上准心目标；
-                        // 非单体魂技目标恒为 -1，服务端当没锁目标处理（行为与旧版一致）
-                        NetworkHandler.INSTANCE.sendToServer(new CPacketReleaseSkill(SkillTargetingClient.quickPickTargetId(mc)));
+                    if (!RELEASE_SKILL.isDown()) {
+                        SkillTargetingClient.endAiming(mc);
                     }
-                }
-                if (SkillTargetingClient.isAiming() && !RELEASE_SKILL.isDown()) {
-                    SkillTargetingClient.endAiming(mc);
+                } else if (qibaoSelected) {
+                    // 短按（< 1.5 秒松手）→ 正常开关该七宝增益
+                    if (!RELEASE_SKILL.isDown() && QibaoTargetingClient.isHolding()) {
+                        QibaoTargetingClient.endHold();
+                        NetworkHandler.INSTANCE.sendToServer(new CPacketReleaseSkill(-1));
+                    }
+                } else if (pressedThisTick) {
+                    // 非七宝：按下即释放（行为与旧版一致，非单体目标恒为 -1）
+                    NetworkHandler.INSTANCE.sendToServer(
+                            new CPacketReleaseSkill(SkillTargetingClient.quickPickTargetId(mc)));
                 }
                 // ============ V 键流程结束 ============
 

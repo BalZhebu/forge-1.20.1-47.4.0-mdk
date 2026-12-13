@@ -313,22 +313,22 @@ public class ModAdvancementProvider extends ForgeAdvancementProvider {
                     ModItems.THRONE_OF_FROZEN_STONE.get(), AdvancementHelper.hasItems(ModItems.THRONE_OF_FROZEN_STONE.get()));
 
             // ==================================================================
-            //  分支：神祇进阶 —— 神赐魂环 → 称谓（半神之后一路到神王）
+            //  分支：神祇进阶 —— 神赐魂环 → 称谓（神官 100 起步，一路到至高神王 190）
             // ==================================================================
             Advancement godRing = AdvancementHelper.goal(saver, helper, godAscended, "god_ring_blessed",
                     ModItems.HUNHUAN_STORAGE_FIVE.get(), AdvancementHelper.event(AchievementAPI.GOD_RING_BLESSED));
 
-            // 称谓门槛与 GodRank 完全对齐：121 准神 / 141 三级神 / 161 二级神 / 181 一级神 / 196 神王
-            Advancement rankZhun = AdvancementHelper.goal(saver, helper, godRing, "rank_zhun_shen",
-                    ModItems.HUNHUAN_STORAGE_ONE.get(), AdvancementHelper.levelReached(121));
-            Advancement rankSan = AdvancementHelper.goal(saver, helper, rankZhun, "rank_san_ji_shen",
-                    ModItems.HUNHUAN_STORAGE_TWO.get(), AdvancementHelper.levelReached(141));
-            Advancement rankEr = AdvancementHelper.goal(saver, helper, rankSan, "rank_er_ji_shen",
-                    ModItems.HUNHUAN_STORAGE_THREE.get(), AdvancementHelper.levelReached(161));
-            Advancement rankYi = AdvancementHelper.goal(saver, helper, rankEr, "rank_yi_ji_shen",
-                    ModItems.HUNHUAN_STORAGE_FOUR.get(), AdvancementHelper.levelReached(181));
-            AdvancementHelper.challenge(saver, helper, rankYi, "rank_shen_wang",
-                    ModItems.HUNHUAN_STORAGE_FIVE.get(), AdvancementHelper.levelReached(196));
+            // 称谓门槛与 GodRank 完全对齐：110 三级神祇 / 120 二级神祇 / 130 一级神祇 / 150 神王 / 190 至高神王
+            Advancement rankSan = AdvancementHelper.goal(saver, helper, godRing, "rank_san_ji_shenzhi",
+                    ModItems.HUNHUAN_STORAGE_ONE.get(), AdvancementHelper.levelReached(110));
+            Advancement rankEr = AdvancementHelper.goal(saver, helper, rankSan, "rank_er_ji_shenzhi",
+                    ModItems.HUNHUAN_STORAGE_TWO.get(), AdvancementHelper.levelReached(120));
+            Advancement rankYi = AdvancementHelper.goal(saver, helper, rankEr, "rank_yi_ji_shenzhi",
+                    ModItems.HUNHUAN_STORAGE_THREE.get(), AdvancementHelper.levelReached(130));
+            Advancement rankWang = AdvancementHelper.goal(saver, helper, rankYi, "rank_shen_wang",
+                    ModItems.HUNHUAN_STORAGE_FOUR.get(), AdvancementHelper.levelReached(150));
+            AdvancementHelper.challenge(saver, helper, rankWang, "rank_zhi_gao_shen_wang",
+                    ModItems.HUNHUAN_STORAGE_FIVE.get(), AdvancementHelper.levelReached(190));
 
             // ==================================================================
             //  分支：武魂 / 装备 / 转生

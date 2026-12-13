@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.liejinhu.one;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
 import com.TovidY.kunluncontinent.render.skill.SkillFxToggle;
@@ -51,17 +52,22 @@ public class SkillLeijinhu1 extends BaseSkillItem {
     public void applyPenalty(Player player, float costMultiplier) {
         player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
             float currentJs = cap.getJingshenli();
-            float finalCost = 100f * costMultiplier;
+            float finalCost = 100f * costMultiplier
+                    * com.TovidY.kunluncontinent.item.baseskillist.SkillTuning.costFactor(player, this);
             cap.setJingshenli(Math.max(0, currentJs - finalCost));
         });
     }
 
+    /**
+     * ⚠️ 同 {@code SkillPanshijuyuan1}：只重写「四参」版本，
+     * 三参是旧接口，重写了不会被任何地方调用。
+     */
     @Override
-    public void executeEffect(Level level, Player player, float powerMultiplier) {
+    public void executeEffect(Level level, Player player, float powerMultiplier, float finalDamage) {
         if (!level.isClientSide) {
             ServerLevel serverLevel = (ServerLevel) level;
             double range = 4.0 + Math.log10(powerMultiplier) * 2.0;
-            List<Entity> targets = level.getEntities(player, player.getBoundingBox().inflate(range));
+            List<Entity> targets = level.getEntities(player, player.getBoundingBox().inflate(SkillTuning.range(range)));
 
             // ---- 特效：三道平行虎爪痕（竖直弧） + 金色爆点 ----
             boolean shaderFx = SkillFxToggle.useShader(player) && player instanceof ServerPlayer;
@@ -94,9 +100,7 @@ public class SkillLeijinhu1 extends BaseSkillItem {
 
             for (Entity target : targets) {
                 if (target instanceof LivingEntity livingTarget && target != player) {
-                    // ⚠️ 原来写死 10.0f —— 完全不含攻击力（实测 233 攻击力只打 21 伤害的元凶）
-                    float damage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier;
-                    dealSkillDamage(livingTarget, damage, level.damageSources().playerAttack(player));
+                    dealSkillDamage(livingTarget, finalDamage, level.damageSources().playerAttack(player));
                     livingTarget.knockback(0.5, player.getX() - target.getX(), player.getZ() - target.getZ());
                     if (fx != null) {
                         // 被抓中的目标：三道撕裂爪痕

@@ -204,6 +204,11 @@ public final class FactionAPI {
         if (target instanceof Player) {
             return Result.INVALID;
         }
+        // 🚨 邪魂师（敌对 NPC 分支）绝对不肯入盟 —— 在黑名单判定之前拦，
+        //    否则它表面是「NPC」身份会绕过敌对年限限制
+        if (target instanceof com.TovidY.kunluncontinent.entity.playernpc.EvilSoulMasterEntity) {
+            return Result.REFUSED;
+        }
         if (isRefused(target)) {
             return Result.REFUSED;
         }

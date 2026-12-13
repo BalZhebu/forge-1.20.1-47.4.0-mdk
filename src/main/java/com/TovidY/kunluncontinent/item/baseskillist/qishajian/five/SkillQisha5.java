@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.qishajian.five;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.item.baseskillist.qishajian.QishaFx;
 import com.TovidY.kunluncontinent.effect.ParticleFx;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
@@ -55,7 +56,7 @@ public class SkillQisha5 extends BaseSkillItem {
         Vec3 impact = player.position().add(look.x * DROP_DISTANCE, 0, look.z * DROP_DISTANCE);
 
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                new AABB(impact, impact).inflate(AOE_RADIUS), e -> e != player && e.isAlive());
+                new AABB(impact, impact).inflate(SkillTuning.range(AOE_RADIUS)), e -> e != player && e.isAlive());
         for (LivingEntity target : targets) {
             dealSkillDamage(target, finalDamage, player.damageSources().indirectMagic(player, player));
             // 虚弱 I，10 秒

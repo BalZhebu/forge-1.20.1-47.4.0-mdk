@@ -275,7 +275,8 @@ public class CPacketReleaseSkill {
         }
 
         float costMultiplier = skill.getCostMultiplier(nianxian);
-        float finalCost = skill.getFinalCost(costMultiplier);
+        // 带技能调参的消耗（伤害/范围倍率会改变精神力需求，见 SkillTuning）
+        float finalCost = skill.getFinalCost(player, costMultiplier);
         if (skill.hasUpfrontCost() && cap.getJingshenli() < finalCost) {
             if (!mode.quiet()) {
                 player.displayClientMessage(

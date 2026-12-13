@@ -18,6 +18,7 @@ import com.TovidY.kunluncontinent.entity.hunhuan.HunhuanRender;
 import com.TovidY.kunluncontinent.entity.lonebamboo.LoneBambooEntity;
 import com.TovidY.kunluncontinent.entity.lonebamboo.LoneBambooModel;
 import com.TovidY.kunluncontinent.entity.lonebamboo.LoneBambooRenderer;
+import com.TovidY.kunluncontinent.entity.playernpc.EvilSoulMasterEntity;
 import com.TovidY.kunluncontinent.entity.playernpc.PlayerNpcEntity;
 import com.TovidY.kunluncontinent.entity.playernpc.PlayerNpcRenderer;
 import com.TovidY.kunluncontinent.entity.snowdemon.IceBallEntity;
@@ -75,6 +76,18 @@ public class EntityInit {
                     .sized(0.6F, 1.8F)
                     .clientTrackingRange(10)
                     .build("player_npc"));
+
+    /**
+     * 邪魂师：{@link PlayerNpcEntity} 的敌对分支（主动攻击玩家 / 不可对话 / 不可结盟）。
+     *
+     * <p>用 {@link MobCategory#MONSTER}（敌对生物的生成节奏与上限），渲染复用
+     * {@code PlayerNpcRenderer}（泛型 {@code <T extends PlayerNpcEntity>}，两个实体类型共用）。</p>
+     */
+    public static final RegistryObject<EntityType<EvilSoulMasterEntity>> EVIL_SOUL_MASTER =
+            ENTITY_TYPES.register("evil_soul_master", () -> EntityType.Builder.of(EvilSoulMasterEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.8F)
+                    .clientTrackingRange(10)
+                    .build("evil_soul_master"));
 
     public static final RegistryObject<EntityType<EyeTransformationEntity>> EYE_TRANSFORMATION_ENTITY =
             ENTITY_TYPES.register("eye_transformation_entity",
@@ -173,6 +186,7 @@ public class EntityInit {
                     com.TovidY.kunluncontinent.entity.icempress.IceEmpressRenderer::new);
 
             EntityRenderers.register(EntityInit.PLAYER_NPC.get(), PlayerNpcRenderer::new);
+            EntityRenderers.register(EntityInit.EVIL_SOUL_MASTER.get(), PlayerNpcRenderer::new);
         }
 
         @SubscribeEvent
@@ -196,6 +210,7 @@ public class EntityInit {
                     com.TovidY.kunluncontinent.entity.icempress.IceEmpressEntity.createAttributes().build());
 
             event.put(EntityInit.PLAYER_NPC.get(), PlayerNpcEntity.createAttributes().build());
+            event.put(EntityInit.EVIL_SOUL_MASTER.get(), PlayerNpcEntity.createAttributes().build());
         }
     }
 

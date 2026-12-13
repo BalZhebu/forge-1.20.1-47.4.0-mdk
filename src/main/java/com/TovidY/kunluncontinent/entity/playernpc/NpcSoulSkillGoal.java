@@ -16,7 +16,7 @@ public class NpcSoulSkillGoal extends Goal {
 
     public NpcSoulSkillGoal(PlayerNpcEntity npc) {
         this.npc = npc;
-        this.cooldownTicks = 100 + this.npc.getRandom().nextInt(101);
+        this.cooldownTicks = 20 + this.npc.getRandom().nextInt(21);
         this.setFlags(EnumSet.noneOf(Goal.Flag.class));
     }
 
@@ -24,7 +24,7 @@ public class NpcSoulSkillGoal extends Goal {
     public boolean canUse() {
         LivingEntity target = this.npc.getTarget();
         if (target == null || !target.isAlive()) {
-            this.cooldownTicks = 100 + this.npc.getRandom().nextInt(101);
+            this.cooldownTicks = 20 + this.npc.getRandom().nextInt(21);
             return false;
         }
         if (this.cooldownTicks > 0) {
@@ -44,9 +44,9 @@ public class NpcSoulSkillGoal extends Goal {
     public void start() {
         boolean success = tryCastRandomSkill();
         if (success) {
-            this.cooldownTicks = 160 + this.npc.getRandom().nextInt(141);
+            this.cooldownTicks = 60 + this.npc.getRandom().nextInt(61);   // 3~6 秒一手
         } else {
-            this.cooldownTicks = 40;
+            this.cooldownTicks = 20;
         }
     }
 

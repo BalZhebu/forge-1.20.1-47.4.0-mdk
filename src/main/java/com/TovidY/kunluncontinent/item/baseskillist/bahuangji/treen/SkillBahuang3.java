@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.bahuangji.treen;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
 import com.TovidY.kunluncontinent.render.skill.SkillFxToggle;
@@ -74,7 +75,7 @@ public class SkillBahuang3 extends BaseSkillItem {
                 double radius = 10.0D;
                 AABB impactArea = new AABB(lX - radius, lY - 3, lZ - radius, lX + radius, lY + 5, lZ + radius);
                 List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, impactArea,
-                        e -> e != player && e.isAlive() && e.distanceToSqr(player) <= radius * radius);
+                        e -> e != player && e.isAlive() && e.distanceToSqr(player) <= SkillTuning.rangeSqr(radius * radius));
 
                 for (LivingEntity target : targets) {
                     dealSkillDamage(target, finalDamage, player.damageSources().playerAttack(player));

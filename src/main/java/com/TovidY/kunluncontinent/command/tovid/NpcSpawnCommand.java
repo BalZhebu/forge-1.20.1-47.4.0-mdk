@@ -1,6 +1,7 @@
 package com.TovidY.kunluncontinent.command.tovid;
 
 import com.TovidY.kunluncontinent.entity.EntityInit;
+import com.TovidY.kunluncontinent.entity.playernpc.EvilSoulMasterEntity;
 import com.TovidY.kunluncontinent.entity.playernpc.NpcBoneGenerator;
 import com.TovidY.kunluncontinent.entity.playernpc.NpcSkinRegistry;
 import com.TovidY.kunluncontinent.entity.playernpc.NpcSoulGenerator;
@@ -61,6 +62,7 @@ public class NpcSpawnCommand {
                                                     for (int i = 0; i < NpcSkinRegistry.getSkinCount(); i++) {
                                                         suggestions.add(NpcSkinRegistry.getName(i).getString());
                                                     }
+                                                    suggestions.add("邪魂师");
                                                     return SharedSuggestionProvider.suggest(suggestions, builder);
                                                 })
                                                 .executes(NpcSpawnCommand::spawn))
@@ -94,10 +96,12 @@ public class NpcSpawnCommand {
         long nianxian = resolved.nianxian;
         int exactCount = resolved.exactCount;
 
-        // 2. 实例化与属性初始化
-        PlayerNpcEntity npc = new PlayerNpcEntity(EntityInit.PLAYER_NPC.get(), serverLevel);
+        // 2. 实例化与属性初始化（「邪魂师」→ 敌对分支实体，其余走普通 NPC）
+        PlayerNpcEntity npc = skinIndex == EVIL_SKIN_ID
+                ? new EvilSoulMasterEntity(EntityInit.EVIL_SOUL_MASTER.get(), serverLevel)
+                : new PlayerNpcEntity(EntityInit.PLAYER_NPC.get(), serverLevel);
         npc.moveTo(pos.x, pos.y, pos.z, player.getYRot(), player.getXRot());
-        npc.setSkinIndex(skinIndex);
+        npc.setSkinIndex(skinIndex == EVIL_SKIN_ID ? 0 : skinIndex);
 
         NpcSoulGenerator.initNpcSoulData(npc.getSoulCapability(), level);
 
@@ -121,7 +125,7 @@ public class NpcSpawnCommand {
         }
 
         source.sendSuccess(() -> Component.literal(
-                "§a[昆仑大陆] 成功召唤 NPC: §e" + NpcSkinRegistry.getName(npc.getSkinIndex()).getString()
+                "§a[昆仑大陆] 成功召唤 NPC: §e" + npc.getName().getString()
                         + " §a(等级: §6" + level + "§a)"
                         + boneInfo
                         + (finalBoneCount > 0 ? "\n§7  杀掉它会掉出身上全部 §b" + finalBoneCount + " §7枚魂骨" : "")),
@@ -129,6 +133,10 @@ public class NpcSpawnCommand {
 
         return 1;
     }
+
+    /** 「邪魂师」在 {@code resolveSkin} 里的哨兵 id：不是真皮肤下标（皮肤表是 0~N）。 */
+    private static final int EVIL_SKIN_ID = -2;
+    private static final String EVIL_SKIN_NAME = "邪魂师";
 
     /** 皮肤解析结果：皮肤下标 + 年限（-1 = 随机） + 强制枚数（0 = 走自然概率）。 */
     private static class Resolved {
@@ -155,6 +163,38 @@ public class NpcSpawnCommand {
      */
     private static Resolved resolveSkin(String raw) {
         if (raw.isEmpty()) return null;
+
+        // ⓪ 邪魂师（敌对 NPC 分支）：名字固定「邪魂师」，不在皮肤表里，只解析年限/枚数
+        if (raw.equals(EVIL_SKIN_NAME)) {
+            return new Resolved(EVIL_SKIN_ID, -1, 0);
+        }
+        if (raw.startsWith(EVIL_SKIN_NAME + " ")) {
+            String rest = raw.substring(EVIL_SKIN_NAME.length()).trim();
+            long evilNianxian = -1;
+            int evilCount = 0;
+            // 与 ③ 相同的剥数字规则（先剥的当年限、后剥的当枚数）
+            for (int step = 0; step < 2; step++) {
+                int sp = lastSpace(rest);
+                if (sp <= 0 || sp >= rest.length() - 1) break;
+                String numPart = rest.substring(sp + 1).trim();
+                if (!isAllDigits(numPart)) break;
+                long value;
+                try {
+                    value = Long.parseLong(numPart);
+                } catch (NumberFormatException e) {
+                    break;
+                }
+                rest = rest.substring(0, sp).trim();
+                if (step == 0) {
+                    evilNianxian = (value > 0 && value <= 99_999_999L) ? value : -1;
+                } else if (value >= 1 && value <= 7) {
+                    evilCount = (int) value;
+                }
+            }
+            if (!rest.isEmpty()) return null;   // 「邪魂师」后面只允许跟数字
+            boolean usedNumber = evilNianxian > 0 || evilCount > 0;
+            return new Resolved(EVIL_SKIN_ID, usedNumber ? evilNianxian : -1, evilCount);
+        }
 
         // ① 整串当名字
         int byName = matchSkinByName(raw);

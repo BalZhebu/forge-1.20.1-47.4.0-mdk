@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.liejinhu.treen;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
 import com.TovidY.kunluncontinent.render.skill.SkillFxToggle;
@@ -68,7 +69,7 @@ public class SkillLeijinhu3 extends BaseSkillItem {
                 fx.dot(ParticleTypes.FLASH, focus);
             }
 
-            List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(3.0), target -> {
+            List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SkillTuning.range(3.0)), target -> {
                 if (target == player) return false;
                 Vec3 toTarget = target.position().subtract(player.position()).normalize();
                 return toTarget.dot(view) > 0.6; // 扇形判定

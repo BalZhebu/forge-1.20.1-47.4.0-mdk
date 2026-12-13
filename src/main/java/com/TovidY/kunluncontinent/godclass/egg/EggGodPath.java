@@ -249,8 +249,7 @@ public final class EggGodPath {
 
         // 等级 +1（99 → 100），已经 100 就不再往上涨
         cap.setDengji(Math.min(100, (int) cap.getDengji() + 1));
-        com.TovidY.kunluncontinent.advancement.AchievementAPI.onGodAscended(player);
-    }
+        com.TovidY.kunluncontinent.advancement.AchievementAPI.onGodAscended(player);    }
 
     /**
      * 把所有武魂的所有魂环年限 +8 万。
@@ -322,6 +321,10 @@ public final class EggGodPath {
 
         // 奖励三：成神动画 + 等级 +1（99 → 100）
         celebrateAscension(player, cap);
+
+        // 奖励四：神格成长 —— 「升级所需最大经验」一次性 ×3（幂等，只生效一次）
+        com.TovidY.kunluncontinent.capability.playerattributes.PlayerUpgradeSystem
+                .applyGodAscensionExpBoost(player, cap);
 
         String why = byFaith ? "信仰之力已满" : "经验已至极限";
         player.sendSystemMessage(Component.literal(

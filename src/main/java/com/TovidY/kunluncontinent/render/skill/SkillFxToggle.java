@@ -40,6 +40,11 @@ public final class SkillFxToggle {
      * <p>注意取的是开关的<b>反</b>值：关闭「技能特效优化」才走着色器。
      * 取不到 capability 时返回 {@code false}（= 用粒子），保证异常情况下
      * 退回既有表现，而不是突然变成着色器。</p>
+     *
+     * <p>🚨 NPC / 邪魂师（FakePlayer）也走这条判定 —— 它们 attach 了玩家能力但没动过
+     * 配置位，默认就是<b>着色器版</b>，与玩家看到的最新表现一致。
+     * 着色器场域包由 {@link SkillFieldSender#sendPacket} 负责：FakePlayer 不进
+     * 客户端 tracking，那里会改广播给附近真实玩家，特效不会丢。</p>
      */
     public static boolean useShader(Player player) {
         return player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY)

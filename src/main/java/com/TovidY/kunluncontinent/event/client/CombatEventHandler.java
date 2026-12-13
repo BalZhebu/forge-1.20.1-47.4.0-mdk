@@ -6,7 +6,7 @@ import com.TovidY.kunluncontinent.capability.mobattributes.MobAttributeCapabilit
 import com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapabilityProvider;
 import com.TovidY.kunluncontinent.capability.playerattributes.TianshiWuhun;
 import com.TovidY.kunluncontinent.potion.ModEffects;
-import com.TovidY.kunluncontinent.render.DamageIndicatorRenderer;
+import com.TovidY.kunluncontinent.render.DamageIndicators;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -300,7 +300,7 @@ public class CombatEventHandler {
                 mob.getCapability(MobAttributeCapabilityProvider.CAPABILITY)
                         .ifPresent(cap -> cap.setShengming(mob.getHealth()));
                 Vec3 healPos = new Vec3(mob.getX(), mob.getY() + mob.getBbHeight() + 0.2D, mob.getZ());
-                DamageIndicatorRenderer.addIndicator("+" + fmt(heal), 0xFF00FF00, healPos);
+                DamageIndicators.add(target.level(), "+" + fmt(heal), 0xFF00FF00, healPos);
             }
         }
 
@@ -311,7 +311,7 @@ public class CombatEventHandler {
                 float reflectDamage = finalDamage * THORNS_REFLECT_RATIO;
                 player.hurt(target.damageSources().mobAttack(target), reflectDamage);
                 Vec3 playerPos = new Vec3(player.getX(), player.getY() + player.getBbHeight() + 0.2D, player.getZ());
-                DamageIndicatorRenderer.addIndicator("反伤 " + fmt(reflectDamage), 0xFFFF2222, playerPos);
+                DamageIndicators.add(target.level(), "反伤 " + fmt(reflectDamage), 0xFFFF2222, playerPos);
             }
 
             if (specialDamage == null) {
@@ -397,7 +397,7 @@ public class CombatEventHandler {
                 case 1 -> player.displayClientMessage(msg, false);
                 case 2 -> {
                     Vec3 spawnPos = new Vec3(target.getX(), target.getY() + target.getBbHeight() + 0.2D, target.getZ());
-                    DamageIndicatorRenderer.addIndicator(indicatorText, color, spawnPos);
+                    DamageIndicators.add(target.level(), indicatorText, color, spawnPos);
                 }
             }
         });

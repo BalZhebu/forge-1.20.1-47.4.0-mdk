@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import static com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem.dealSkillDamage;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
@@ -59,7 +60,7 @@ public class SkillLanyin6 extends BaseSkillItem {
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(RANGE + 1.0),
                 e -> e != player && e.isAlive()
-                        && player.distanceTo(e) <= RANGE
+                        && player.distanceTo(e) <= SkillTuning.range(RANGE)
                         && e.position().subtract(base).normalize().dot(look) > CONE_DOT);
 
         int seeded = 0;

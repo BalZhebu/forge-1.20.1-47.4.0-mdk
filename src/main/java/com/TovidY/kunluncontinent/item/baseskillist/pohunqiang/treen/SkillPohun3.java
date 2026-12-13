@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.pohunqiang.treen;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
 import com.TovidY.kunluncontinent.render.skill.SkillFxToggle;
@@ -86,9 +87,9 @@ public class SkillPohun3 extends BaseSkillItem {
                 }
             } else {
                 // ---- 旧版兜底：NPC / 没锁到人 ----
-                AABB area = player.getBoundingBox().inflate(3.5);
+                AABB area = player.getBoundingBox().inflate(SkillTuning.range(3.5));
                 List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, area,
-                        e -> e != player && e.isAlive() && player.distanceTo(e) <= 4.0);
+                        e -> e != player && e.isAlive() && player.distanceTo(e) <= SkillTuning.range(4.0));
 
                 target = targets.stream()
                         .filter(e -> {

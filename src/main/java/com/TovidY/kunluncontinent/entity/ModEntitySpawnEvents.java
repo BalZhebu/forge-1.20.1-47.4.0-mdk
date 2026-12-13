@@ -3,6 +3,7 @@ package com.TovidY.kunluncontinent.entity;
 import com.TovidY.kunluncontinent.KlMain;
 import com.TovidY.kunluncontinent.entity.Icecrysta.IceCrystalEntity;
 import com.TovidY.kunluncontinent.entity.lonebamboo.LoneBambooEntity;
+import com.TovidY.kunluncontinent.entity.playernpc.EvilSoulMasterEntity;
 import com.TovidY.kunluncontinent.entity.playernpc.PlayerNpcEntity;
 import com.TovidY.kunluncontinent.entity.snowdemon.SnowDemonEntity;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -52,6 +53,15 @@ public class ModEntitySpawnEvents {
                 SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 PlayerNpcEntity::checkSpawnRules,
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
+
+        // ── 邪魂师（敌对 NPC 分支）：ON_GROUND + 非和平难度 ──
+        event.register(
+                EntityInit.EVIL_SOUL_MASTER.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                EvilSoulMasterEntity::checkEvilSpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
     }

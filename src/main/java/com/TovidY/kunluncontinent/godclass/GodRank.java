@@ -7,38 +7,39 @@ import net.minecraft.ChatFormatting;
  *
  * <h3>等级区间（用户定的规格，改档位只改这里）</h3>
  * <pre>
- * 100 ~ 120  半神
- * 121 ~ 140  准神
- * 141 ~ 160  三级神
- * 161 ~ 180  二级神
- * 181 ~ 195  一级神
- * 196 +      神王
+ * 100 ~ 109  神官
+ * 110 ~ 119  三级神祇
+ * 120 ~ 129  二级神祇
+ * 130 ~ 149  一级神祇
+ * 150 ~ 189  神王
+ * 190 ~ 199  至高神王（等级封顶 199）
  * </pre>
  *
  * <h3>与魂环的关系</h3>
- * <p>原来 100 级以后是「每 10 级吸一枚环」（{@code 等级/10}），现在改成<b>按称谓段</b>：
- * 段内可以自由升级，走到段末（120 / 140 / 160 / 180 / 195）必须吸收下一枚魂环才能跨段。
- * 需要的总数 = {@code 10 + 段序号}：半神 10、准神 11、三级神 12、二级神 13、一级神 14、神王 15。</p>
+ * <p>封神后玩家是「段内自由升级，<b>跨段必须吸收一枚新魂环</b>」：
+ * 走到段末（109 / 119 / 129 / 149 / 189）必须吸下一枚环才能进下一段。
+ * 需要的总数 = {@code 10 + 段序号}：神官 10、三级神祇 11、二级神祇 12、
+ * 一级神祇 13、神王 14、至高神王 15。</p>
  *
- * <p>例如：玩家 120 级（半神顶）时，{@code requiredRingsForLevel(121) = 11} ——
- * 手里有 10 枚环，可吸第 11 枚，吸完才能突破到 121（准神）。</p>
+ * <p>例如：玩家 109 级（神官顶）时，{@code requiredRingsForLevel(110) = 11} ——
+ * 手里有 10 枚环，可吸第 11 枚，吸完才能突破到 110（三级神祇）。</p>
  *
  * <p>⚠️ 这个类是 <b>common 包</b>，服务端（{@code PlayerUpgradeSystem} / {@code PlayerHunhuanAPI}）
  * 与客户端（{@code ShenkaoScreen}）都会读，不要往里加只有一端才有的依赖。</p>
  */
 public enum GodRank {
 
-    BAN_SHEN("半神", 100, 120, ChatFormatting.AQUA),
-    ZHUN_SHEN("准神", 121, 140, ChatFormatting.DARK_AQUA),
-    SAN_JI_SHEN("三级神", 141, 160, ChatFormatting.GREEN),
-    ER_JI_SHEN("二级神", 161, 180, ChatFormatting.BLUE),
-    YI_JI_SHEN("一级神", 181, 195, ChatFormatting.LIGHT_PURPLE),
-    SHEN_WANG("神王", 196, Integer.MAX_VALUE, ChatFormatting.GOLD);
+    SHEN_GUAN("神官", 100, 109, ChatFormatting.AQUA),
+    SAN_JI_SHENZHI("三级神祇", 110, 119, ChatFormatting.DARK_AQUA),
+    ER_JI_SHENZHI("二级神祇", 120, 129, ChatFormatting.GREEN),
+    YI_JI_SHENZHI("一级神祇", 130, 149, ChatFormatting.BLUE),
+    SHEN_WANG("神王", 150, 189, ChatFormatting.LIGHT_PURPLE),
+    ZHI_GAO_SHEN_WANG("至高神王", 190, 199, ChatFormatting.GOLD);
 
     /** 称谓系统的起始等级：100 级以下没有称谓。 */
     public static final int MIN_LEVEL = 100;
 
-    /** 半神段的魂环数（往上一段 +1）。 */
+    /** 神官段的魂环数（往上一段 +1）。 */
     private static final int BASE_RINGS = 10;
 
     private final String title;

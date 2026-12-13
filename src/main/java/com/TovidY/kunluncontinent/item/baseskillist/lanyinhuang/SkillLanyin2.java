@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
@@ -45,9 +46,9 @@ public class SkillLanyin2 extends BaseSkillItem {
         Vec3 base = player.position();
 
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(RANGE),
+                player.getBoundingBox().inflate(SkillTuning.range(RANGE)),
                 e -> e != player && e.isAlive()
-                        && player.distanceTo(e) <= RANGE
+                        && player.distanceTo(e) <= SkillTuning.range(RANGE)
                         && e.position().subtract(base).normalize().dot(look) > CONE_DOT);
 
         // ---- 特效：每个目标一条「从施法者身上甩出、扎进目标体内」的绿色藤蔓 ----

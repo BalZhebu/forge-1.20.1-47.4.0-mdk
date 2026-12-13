@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.lanyinhuang;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
@@ -57,7 +58,7 @@ public class SkillLanyin4 extends BaseSkillItem {
         AABB box = new AABB(base.x - RANGE, base.y - RANGE, base.z - RANGE,
                 base.x + RANGE, base.y + RANGE, base.z + RANGE);
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, box,
-                e -> e != player && e.isAlive() && e.distanceToSqr(base) <= RANGE * RANGE);
+                e -> e != player && e.isAlive() && e.distanceToSqr(base) <= SkillTuning.rangeSqr(RANGE * RANGE));
 
         // ---- 特效：每个目标脚下钻出藤蔓向上突刺（三维几何，见 VineSpikeEffect）----
         boolean shader = player instanceof ServerPlayer sp && SkillFxToggle.useShader(player);

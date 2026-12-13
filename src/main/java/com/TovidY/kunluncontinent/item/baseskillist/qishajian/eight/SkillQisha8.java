@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.qishajian.eight;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.item.baseskillist.qishajian.QishaFx;
 import com.TovidY.kunluncontinent.effect.ParticleFx;
 import com.TovidY.kunluncontinent.item.baseskillist.BaseSkillItem;
@@ -57,7 +58,7 @@ public class SkillQisha8 extends BaseSkillItem {
         }
         // 30 格内**所有**生物：每只都被钉住并挨 7 剑（不是单体）
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(LOCK_RANGE), e -> e != player && e.isAlive());
+                player.getBoundingBox().inflate(SkillTuning.range(LOCK_RANGE)), e -> e != player && e.isAlive());
         if (targets.isEmpty()) {
             return;
         }

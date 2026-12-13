@@ -136,6 +136,31 @@ public abstract class BaseSkillItem extends Item {
     }
 
     /**
+     * 带<b>技能调参</b>的实际消耗（玩家侧所有地方都必须走这个重载）。
+     *
+     * <p>= {@link #getFinalCost(float)} × {@link SkillTuning#costFactor(Player, BaseSkillItem)}。
+     * 调参系数由「伤害倍率」和「范围倍率」各自的
+     * {@link SkillTuning#manaFactor(float)} <b>相乘</b>得到：
+     * 调低略便宜，调高按四次方暴涨（3 倍 = 81 倍消耗）。</p>
+     *
+     * <p>特殊固定消耗（{@link #getSpecialFixedCost()}）不吃调参 —— 那些是娱乐技能，
+     * 本来就不在「技能编辑」里开放。</p>
+     */
+    public final float getFinalCost(Player player, float costMultiplier) {
+        float base = getFinalCost(costMultiplier);
+        if (player == null || getSpecialFixedCost() >= 0.0F) {
+            return base;
+        }
+        float cost = base * SkillTuning.costFactor(player, this);
+        // 七宝琉璃塔·七宝真身：所有魂技的精神力消耗 −30%（含七宝自己的其它技能）。
+        // 放在 tooltip / 前置校验 / 实扣共用的这条链路里，三处天然一致。
+        if (com.TovidY.kunluncontinent.item.baseskillist.zhenshen.ZhenshenState.isQibaoliuliZhenshen(player)) {
+            cost *= 0.70f;
+        }
+        return cost;
+    }
+
+    /**
      * 「特殊魂技」的消耗覆盖点。
      *
      * <p>默认 {@code -1} = 不覆盖，走「基础值 × 年限系数 × 全局倍率」；
@@ -143,6 +168,16 @@ public abstract class BaseSkillItem extends Item {
      */
     protected float getSpecialFixedCost() {
         return -1.0F;
+    }
+
+    /**
+     * 这个技能的消耗是否吃「技能编辑」的倍率惩罚。
+     *
+     * <p>{@code false} = 固定消耗的娱乐类技能，面板里就不该按倍率去预览精神力，
+     * 否则会显示一个实际上不会被扣掉的数字。</p>
+     */
+    public final boolean isCostTunable() {
+        return getSpecialFixedCost() < 0.0F;
     }
 
     /**
@@ -183,9 +218,19 @@ public abstract class BaseSkillItem extends Item {
                 "§8（实际扣血还要 × 目标防御系数 / 暴击 / 词条减伤等）"));
     }
 
+    /**
+     * ⚠️ <b>旧接口，别再重写它</b> —— 释放链（{@code handleRelease} / 吟唱结算 / NPC 释放）
+     * 全部只调 {@link #executeEffect(Level, Player, float, float)}，重写三参版本
+     * <b>永远不会被执行</b>。
+     *
+     * <p>历史上 {@code SkillPanshijuyuan1}、{@code SkillLeijinhu1} 就是踩了这个坑：
+     * 技能能放出去、精神力照扣，但伤害/特效/减速全无 —— 因为调用的是四参空实现。
+     * 两个技能已改成四参，这里保留三参只做兼容调用。</p>
+     */
     public void executeEffect(Level level, Player player, float powerMultiplier) {
         if (!level.isClientSide) {
-            float finalDamage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier;
+            float finalDamage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier
+                    * SkillTuning.damageScale(player, this);
 
             this.executeEffect(level, player, powerMultiplier, finalDamage);
         }
@@ -232,6 +277,13 @@ public abstract class BaseSkillItem extends Item {
         if (atkAttr != null) {
             atkAttr.setBaseValue(npc.getAttributeValue(Attributes.ATTACK_DAMAGE));
         }
+        // 🚨 把 NPC 的魂师数据（武魂名 / 魂环 / 属性 / 调参）整份同步进假玩家：
+        //    FakePlayer 是 Player → attach 了 PlayerAttributeCapability，但那是「全新空实例」——
+        //    技能内部凡是读「施法者 capability」的逻辑（武魂真身判断、蓝银缠绕的武魂名、
+        //    SkillTuning 调参等）拿到空数据就会走空分支甚至提前 return，
+        //    观感就是「NPC 放了技能但什么都没发生」。
+        fakePlayer.getCapability(com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapabilityProvider.CAPABILITY)
+                .ifPresent(fakeCap -> fakeCap.deserializeNBT(npc.getSoulCapability().serializeNBT()));
         this.executeEffect(serverLevel, fakePlayer, powerMultiplier, finalDamage);
     }
 
@@ -263,6 +315,12 @@ public abstract class BaseSkillItem extends Item {
         return Component.translatable(getDescriptionKey(), String.format("%.1f", finalCost));
     }
 
+    /** 带调参的消耗描述（面板 tooltip 用；客户端也能算，因为调参数据随属性包同步）。 */
+    public Component getDynamicDescription(Player player, float costMultiplier) {
+        float finalCost = getFinalCost(player, costMultiplier);
+        return Component.translatable(getDescriptionKey(), String.format("%.1f", finalCost));
+    }
+
     public float getPowerMultiplier(long nianxian) {
         if (nianxian >= 100000000) return 50.0f;
         if (nianxian >= 10000000) return 25.0f;
@@ -282,7 +340,7 @@ public abstract class BaseSkillItem extends Item {
 
     public void applyPenalty(Player player, float costMultiplier) {
         player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
-            float finalCost = getFinalCost(costMultiplier);
+            float finalCost = getFinalCost(player, costMultiplier);
             cap.setJingshenli(Math.max(0, cap.getJingshenli() - finalCost));
         });
     }
@@ -334,14 +392,21 @@ public abstract class BaseSkillItem extends Item {
      */
     public boolean handleRelease(Level level, Player player, int nianxian) {
         float costMultiplier = getCostMultiplier(nianxian);
-        float finalCost = getFinalCost(costMultiplier);
+        float finalCost = getFinalCost(player, costMultiplier);
 
         boolean[] cast = {false};
         player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
             if (cap.getJingshenli() >= finalCost && !player.getCooldowns().isOnCooldown(this)) {
                 float powerMultiplier = getPowerMultiplier(nianxian);
-                float finalDamage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier;
-                executeEffect(level, player, powerMultiplier, finalDamage);
+                float finalDamage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier
+                        * SkillTuning.damageScale(player, this);
+                // 范围调参上下文：技能内部所有 inflate(SkillTuning.range(x)) 都靠它
+                SkillTuning.push(player, this);
+                try {
+                    executeEffect(level, player, powerMultiplier, finalDamage);
+                } finally {
+                    SkillTuning.pop();
+                }
 
                 applyPenalty(player, costMultiplier);
                 player.getCooldowns().addCooldown(this, getCooldownTicks());
@@ -365,14 +430,20 @@ public abstract class BaseSkillItem extends Item {
             return handleRelease(level, player, nianxian);
         }
         float costMultiplier = getCostMultiplier(nianxian);
-        float finalCost = getFinalCost(costMultiplier);
+        float finalCost = getFinalCost(player, costMultiplier);
 
         boolean[] cast = {false};
         player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
             if (cap.getJingshenli() >= finalCost && !player.getCooldowns().isOnCooldown(this)) {
                 float powerMultiplier = getPowerMultiplier(nianxian);
-                float finalDamage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier;
-                executeEffect(level, player, powerMultiplier, finalDamage, designatedTarget);
+                float finalDamage = getSkillBaseDamage(player) * getDamageMultiplier() * powerMultiplier
+                        * SkillTuning.damageScale(player, this);
+                SkillTuning.push(player, this);
+                try {
+                    executeEffect(level, player, powerMultiplier, finalDamage, designatedTarget);
+                } finally {
+                    SkillTuning.pop();
+                }
 
                 applyPenalty(player, costMultiplier);
                 player.getCooldowns().addCooldown(this, getCooldownTicks());

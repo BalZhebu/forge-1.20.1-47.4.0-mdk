@@ -26,6 +26,23 @@ public class NpcSoulGenerator {
     };
 
     /**
+     * <b>NPC / 邪魂师的武魂排除表</b> —— 在这个集合里的武魂永远不会随机分配给 NPC。
+     *
+     * <p>目前只有「天使」：它是玩家专属的独立抽签武魂（{@code TianshiWuhun#tryIndependentAwaken}），
+     * 给 NPC 既破坏稀有度、也放不出对应技能。</p>
+     *
+     * <p>📌 <b>预留扩展点</b>：以后要排除新的武魂，直接往这里加显示名
+     * （照 {@code Wuhunname} 的常量抄），候选池取的是
+     * {@link com.TovidY.kunluncontinent.item.wuhun.WuhunRegistry#all()} ——
+     * <b>新武魂在 {@code ModItems} 里声明式注册后自动进入 NPC 随机池</b>，这里不用动。</p>
+     */
+    private static final java.util.Set<String> NPC_EXCLUDED_WUHUNS = java.util.Set.of(
+            Wuhunname.tianshi,
+            // 七宝琉璃塔：纯辅助（全是自我增幅，NPC 用不上）
+            Wuhunname.qibaoliulita
+    );
+
+    /**
      * 为 NPC 随机初始化魂师属性（武魂、等级、成长基础属性、魂环）
      */
     public static void initNpcSoulData(PlayerAttributeCapability npcCap, int level) {
@@ -33,18 +50,29 @@ public class NpcSoulGenerator {
         npcCap.setDengji(finalLevel);
         applyNpcLevelGrowth(npcCap, finalLevel);
 
-        List<String> allWuhuns = PlayerAttributeCapability.wuhunListsnameall;
-        if (allWuhuns != null && !allWuhuns.isEmpty()) {
-            // 天使是「独一无二」的玩家专属武魂：NPC 不给（否则满地都是天使神候选，而且没有技能）。
-            List<String> candidates = new ArrayList<>();
-            for (String name : allWuhuns) {
-                if (!Wuhunname.tianshi.equals(name)) {
-                    candidates.add(name);
+        // 候选池 = 声明式注册表（ModItems 里 WuhunRegistry.define 的全部武魂，新增自动进池）
+        //          减去排除表（天使等玩家专属武魂）。注册表异常为空时退回旧的手工列表。
+        List<String> candidates = new ArrayList<>();
+        try {
+            for (com.TovidY.kunluncontinent.item.wuhun.WuhunDef def :
+                    com.TovidY.kunluncontinent.item.wuhun.WuhunRegistry.all()) {
+                if (!NPC_EXCLUDED_WUHUNS.contains(def.displayName())) {
+                    candidates.add(def.displayName());
                 }
             }
-            if (candidates.isEmpty()) {
-                candidates.addAll(allWuhuns);
+        } catch (Exception ignored) {
+        }
+        if (candidates.isEmpty()) {
+            List<String> allWuhuns = PlayerAttributeCapability.wuhunListsnameall;
+            if (allWuhuns != null) {
+                for (String name : allWuhuns) {
+                    if (!NPC_EXCLUDED_WUHUNS.contains(name)) {
+                        candidates.add(name);
+                    }
+                }
             }
+        }
+        if (!candidates.isEmpty()) {
             String chosenWuhun = candidates.get(RANDOM.nextInt(candidates.size()));
             npcCap.getMonsterCapabilityLists().put(chosenWuhun, new ArrayList<>());
             npcCap.getWuhunListsname().add(chosenWuhun);

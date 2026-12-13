@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.bahuangji.two;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
 import com.TovidY.kunluncontinent.render.skill.SkillFxToggle;
@@ -82,9 +83,9 @@ public class SkillBahuang2 extends BaseSkillItem {
                 fx.shockRing(ParticleTypes.LARGE_SMOKE, player.position().add(0, 0.05, 0), radius * 0.9, 1.5, 40);
             }
 
-            AABB scanArea = player.getBoundingBox().inflate(radius);
+            AABB scanArea = player.getBoundingBox().inflate(SkillTuning.range(radius));
             List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, scanArea,
-                    e -> e != player && e.isAlive() && e.distanceTo(player) <= radius);
+                    e -> e != player && e.isAlive() && e.distanceTo(player) <= SkillTuning.range(radius));
 
             
 

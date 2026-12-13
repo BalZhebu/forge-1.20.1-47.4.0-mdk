@@ -40,9 +40,10 @@ public final class QishaFx {
 
     private static void send(ServerPlayer caster, int style, int ownerId,
                              double x, double y, double z, float radius, int durationTicks) {
-        NetworkHandler.INSTANCE.send(
-                PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> caster),
-                new S2CSkillFieldPacket(style, ownerId, x, y, z, radius, durationTicks));
+        // 🚨 统一走 SkillFieldSender 的出口：它对 FakePlayer（NPC / 邪魂师）有广播兜底，
+        //    原来的 TRACKING_ENTITY_AND_SELF 对 FakePlayer 是空收件人（特效发进虚空）。
+        com.TovidY.kunluncontinent.render.skill.SkillFieldSender
+                .sendPacket(caster, style, ownerId, x, y, z, radius, durationTicks);
     }
 
     /** 以某个实体脚下为原点放特效。 */

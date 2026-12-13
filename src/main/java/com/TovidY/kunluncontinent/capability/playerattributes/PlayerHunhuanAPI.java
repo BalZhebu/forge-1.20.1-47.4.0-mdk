@@ -233,7 +233,18 @@ public class PlayerHunhuanAPI {
                 // （高攻武魂攻高防低 / 铁壁武魂反过来 —— 见 WuhunAttributeProfile）
                 com.TovidY.kunluncontinent.capability.hunhuanattributes.WuhunAttributeProfile
                         .apply(weakenedCap, activeName);
-                listForActive.add(weakenedCap);
+                // 七宝琉璃塔（纯辅助武魂）：吸环属性大幅削减，削减部分折算成最大精神力返还。
+                // 只在本环归属的武魂是七宝琉璃塔时生效 —— 给其他武魂吸环照常。
+                if (com.TovidY.kunluncontinent.capability.playerattributes.QibaoliuliWuhun
+                        .isActiveWuhun(capability)) {
+                    float jingliGain = com.TovidY.kunluncontinent.capability.playerattributes.QibaoliuliWuhun
+                            .applySupportWeaken(weakenedCap);
+                    listForActive.add(weakenedCap);
+                    com.TovidY.kunluncontinent.capability.playerattributes.QibaoliuliWuhun
+                            .grantJingliGain((ServerPlayer) player, capability, jingliGain);
+                } else {
+                    listForActive.add(weakenedCap);
+                }
 
                 player.sendSystemMessage(Component.literal("成功吸收" + monsterCap.getNianxian() + "年魂环！"));
                 AchievementAPI.onAbsorbHunhuan(player, monsterCap.getNianxian(), listForActive.size());
@@ -268,8 +279,8 @@ public class PlayerHunhuanAPI {
             if (playerLevel >= 199) {
                 allowedRingsByLevel = 20;
             } else if (playerLevel >= GodRank.MIN_LEVEL) {
-                // 100 级以后按「神祇称谓段」放开：120 级可吸到第 11 枚（用来升 121），
-                // 121~139 级额度仍是 11 → 要等 140 级才能吸第 12 枚。
+                // 100 级以后按「神祇称谓段」放开：109 级可吸到第 11 枚（用来升 110 三级神祇），
+                // 110~118 级额度仍是 11 → 要等 119 级才能吸第 12 枚（升二级神祇）。
                 allowedRingsByLevel = GodRank.requiredRingsForLevel(playerLevel + 1);
                 if (allowedRingsByLevel < 0) {
                     allowedRingsByLevel = playerLevel / 10;   // 兜底，理论上不会走到
@@ -283,7 +294,7 @@ public class PlayerHunhuanAPI {
                 return false;
             }
             if (currentRings >= maxRingsInHistory) {
-                // 只有「段末」才允许吸环跨段（120 / 140 / 160 / 180 / 195）；
+                // 只有「段末」才允许吸环跨段（109 / 119 / 129 / 149 / 189）；
                 // 100 级以下沿用原来的「每 10 级一个突破点」。
                 boolean isBreakthroughLevel = playerLevel >= GodRank.MIN_LEVEL
                         ? GodRank.isStageBoundary(playerLevel)

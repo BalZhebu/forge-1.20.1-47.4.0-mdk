@@ -49,6 +49,26 @@ public class ModEffects {
     public static final RegistryObject<MobEffect> TIANSHI = REGISTER.register("tianshi", TianshiEffect::new);
     public static final RegistryObject<MobEffect> QISHA_ZHENSHEN = REGISTER.register("qisha_zhenshen", QishaZhenshenEffect::new);
 
+    //七宝琉璃塔（第一个纯辅助武魂）：增幅比例编在 amplifier（比例×100），见 QibaoBuffEffect
+    public static final RegistryObject<MobEffect> QIBAO_LI = REGISTER.register("qibao_li",
+            com.TovidY.kunluncontinent.potion.skilleffect.wuhun.qibao.QibaoLiEffect::new);
+    public static final RegistryObject<MobEffect> QIBAO_SU = REGISTER.register("qibao_su",
+            com.TovidY.kunluncontinent.potion.skilleffect.wuhun.qibao.QibaoSuEffect::new);
+    public static final RegistryObject<MobEffect> QIBAO_HUN = REGISTER.register("qibao_hun",
+            com.TovidY.kunluncontinent.potion.skilleffect.wuhun.qibao.QibaoHunEffect::new);
+    public static final RegistryObject<MobEffect> QIBAO_FANG = REGISTER.register("qibao_fang",
+            com.TovidY.kunluncontinent.potion.skilleffect.wuhun.qibao.QibaoFangEffect::new);
+    public static final RegistryObject<MobEffect> QIBAO_GONG = REGISTER.register("qibao_gong",
+            com.TovidY.kunluncontinent.potion.skilleffect.wuhun.qibao.QibaoGongEffect::new);
+    public static final RegistryObject<MobEffect> QIBAO_ZENG = REGISTER.register("qibao_zeng",
+            com.TovidY.kunluncontinent.potion.skilleffect.wuhun.qibao.QibaoZengEffect::new);
+    public static final RegistryObject<MobEffect> QIBAOLIULITA_ZHENSHEN = REGISTER.register("qibaoliulita_zhenshen",
+            com.TovidY.kunluncontinent.potion.skilleffect.wuhun.qibao.QibaoliulitaZhenshenEffect::new);
+    public static final RegistryObject<MobEffect> QIBAO_SHIELD = REGISTER.register("qibao_shield",
+            com.TovidY.kunluncontinent.potion.skilleffect.wuhun.qibao.QibaoShieldEffect::new);
+    public static final RegistryObject<MobEffect> QIBAO_INVINCIBLE = REGISTER.register("qibao_invincible",
+            com.TovidY.kunluncontinent.potion.skilleffect.wuhun.qibao.QibaoInvincibleEffect::new);
+
     //禁锢
     public static final RegistryObject<MobEffect> JINGU = REGISTER.register("jingu", JinguEffect::new);
 

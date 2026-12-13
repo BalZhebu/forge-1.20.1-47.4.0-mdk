@@ -1,5 +1,6 @@
 package com.TovidY.kunluncontinent.item.baseskillist.bahuangji.five;
 
+import com.TovidY.kunluncontinent.item.baseskillist.SkillTuning;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectStyles;
 import com.TovidY.kunluncontinent.render.skill.SkillFieldSender;
 import com.TovidY.kunluncontinent.render.skill.SkillFxToggle;
@@ -46,7 +47,7 @@ public class SkillBahuang5 extends BaseSkillItem {
             ParticleFx fx = shaderFx ? null : ParticleFx.of(level, player);
             double rot = serverLevel.getGameTime() * 0.3;
 
-            List<LivingEntity> slowTargets = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(30.0), e -> e != player && e.isAlive());
+            List<LivingEntity> slowTargets = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SkillTuning.range(30.0)), e -> e != player && e.isAlive());
             for (LivingEntity e : slowTargets) {
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 3));
                 if (fx != null) {
@@ -58,7 +59,7 @@ public class SkillBahuang5 extends BaseSkillItem {
                 }
             }
 
-            List<LivingEntity> damageTargets = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(10.0), e -> e != player && e.isAlive());
+            List<LivingEntity> damageTargets = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SkillTuning.range(10.0)), e -> e != player && e.isAlive());
             for (LivingEntity target : damageTargets) {
                 dealSkillDamage(target, finalDamage, player.damageSources().playerAttack(player));
                 target.push(0, 0.5, 0);

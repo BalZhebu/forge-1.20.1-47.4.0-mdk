@@ -193,6 +193,13 @@ public class GodInfo {
         if (loneBamboo) {
             com.TovidY.kunluncontinent.godclass.LoneBambooGodPath.grantTenYearRing(player);
         }
+
+        // 神格成长：把「升级所需最大经验」一次性拉高（幂等，只有第一次封神会真正乘）
+        // ⚠️ 必须放在最后 —— 前面的「百级」等级奖励会先把 maxjingyan 累加到 100 级的量，
+        //    在这里乘才能覆盖到完整上限。
+        player.getCapability(
+                        com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapabilityProvider.CAPABILITY)
+                .ifPresent(cap -> PlayerUpgradeSystem.applyGodAscensionExpBoost(player, cap));
     }
 
     private void grantStageRewards(int stage, Player player) {

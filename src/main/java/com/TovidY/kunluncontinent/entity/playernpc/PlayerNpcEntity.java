@@ -396,6 +396,12 @@ public class PlayerNpcEntity extends PathfinderMob implements Merchant {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 target -> this.isSparring()));
+        // 正常 NPC 视邪魂师为敌人：主动猎杀「等级比自己低」的邪魂师
+        // （同等级 / 更高的不主动招惹；被打了仍然会通过 HurtByTargetGoal 反击）
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, EvilSoulMasterEntity.class, 10,
+                true, false, evil -> evil instanceof EvilSoulMasterEntity soulMaster
+                && soulMaster.getSoulCapability() != null
+                && soulMaster.getSoulCapability().getDengji() < this.soulCapability.getDengji()));
     }
 
     // ------------------- 交易系统 -------------------

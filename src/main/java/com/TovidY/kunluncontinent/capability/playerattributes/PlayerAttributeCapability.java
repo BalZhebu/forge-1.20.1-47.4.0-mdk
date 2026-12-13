@@ -156,6 +156,15 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
     private boolean godNianxianBonus = false;
 
     /**
+     * 「封神时把升级所需最大经验一次性 ×3」是否已经结算过。
+     *
+     * <p>用户口径：封神只拉高<b>一次</b>上限（不是每级都 ×3），之后继续走正常升级流程。
+     * 飞升动画、自创神位、debug 命令都可能重复走到同一个收尾方法，靠这个标记保证只乘一次。
+     * 同样存 NBT → 转生后重置，重修再封神可以重新拿。</p>
+     */
+    private boolean godExpBoostApplied = false;
+
+    /**
      * 「天使武魂：吸收第一枚魂环后再补发 10 级」是否已经发过。
      *
      * <p>觉醒时（天才资质）已经到 10 级；剩下的 10 级必须等玩家真的吸收第一枚魂环之后才发，
@@ -188,6 +197,24 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
      * 客户端读不到 persistentData → 只能放 capability，靠 {@code SPacketPlayerAttribute} 同步。</p>
      */
     private boolean angelWingsActive = false;
+
+    /**
+     * 七宝琉璃塔：脚下光环的道数 = 当前挂着的七宝<b>增幅</b>数量（一增幅一道环）。
+     *
+     * <p>0 = 不显示。一边有 6 个增益开关 + 真身，最多 7 道。状态本身在服务端
+     * （persistentData），这里只放<b>给客户端渲染读</b>的计数值，随
+     * {@code SPacketPlayerAttribute} 同步给本人；只在变化时发一次。</p>
+     */
+    private int qibaoAuraRings = 0;
+
+    /**
+     * 七宝琉璃塔的<b>常增幅白名单</b>（跟着玩家自己走，转生后清空）。
+     *
+     * <p>名单里的人只要在「常增幅范围」内、且名额没满，开启任意七宝增益时
+     * 就会自动拿到同样的增幅（见 {@code QibaoSupport#tickEverySecond}）。
+     * 名单通过技能轮盘 →「技能编辑」里的七宝专属面板维护（白名单木棍右键加入）。</p>
+     */
+    private final java.util.List<java.util.UUID> qibaoWhitelist = new java.util.ArrayList<>();
 
     private int damageDisplayMode = 0;
     /** 魂环开启动画样式：0 逐环展开 / 1 天降落位 / 2 魂环升腾。 */
@@ -370,6 +397,21 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         tag.putInt("xiulianTime", this.xiulianTime);
         tag.putBoolean("usingAll", this.usingAll);
         tag.put("HunguSlots", hunguInventory.serializeNBT());
+        // 技能调参（技能编辑面板）：每条 = {Id: 物品注册路径, D: 伤害倍率, R: 范围倍率}
+        ListTag tuningList = new ListTag();
+        for (Map.Entry<String, float[]> e : skillTunings.entrySet()) {
+            float[] v = e.getValue();
+            if (v == null || (Math.abs(v[0] - 1.0f) < 1.0E-4f && Math.abs(v[1] - 1.0f) < 1.0E-4f)) {
+                continue;   // 默认值不落盘，省体积
+            }
+            CompoundTag t = new CompoundTag();
+            t.putString("Id", e.getKey());
+            t.putFloat("D", v[0]);
+            t.putFloat("R", v[1]);
+            tuningList.add(t);
+        }
+        tag.put("SkillTunings", tuningList);
+
         tag.putInt("Zhuanshengshu", zhuanshengshu);
         tag.putInt("Hunhuankuaiguan", hunhuankuaiguan);
 
@@ -377,9 +419,17 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         tag.putInt("HunhuanOpenAnim", hunhuanOpenAnim);
         tag.putInt("FlySpeedLevel", flySpeedLevel);
         tag.putBoolean("GodNianxianBonus", godNianxianBonus);
+        tag.putBoolean("GodExpBoostApplied", godExpBoostApplied);
         tag.putBoolean("TianshiRingBonus", tianshiRingBonus);
         tag.putBoolean("TianshiStartAwaken", tianshiStartAwaken);
         tag.putBoolean("AngelWingsActive", angelWingsActive);
+        tag.putInt("QibaoAuraRings", qibaoAuraRings);
+
+        net.minecraft.nbt.ListTag qibaoWhiteTag = new net.minecraft.nbt.ListTag();
+        for (java.util.UUID u : qibaoWhitelist) {
+            qibaoWhiteTag.add(net.minecraft.nbt.StringTag.valueOf(u.toString()));
+        }
+        tag.put("QibaoWhitelist", qibaoWhiteTag);
         tag.putInt("AttributePoints", attributePoints);
         tag.putInt("PointsGrantedLevel", pointsGrantedLevel);
         tag.putIntArray("AllocatedPoints", allocatedPoints);
@@ -522,9 +572,21 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         setHunhuanOpenAnim(nbt.getInt("HunhuanOpenAnim"));
         setFlySpeedLevel(nbt.getInt("FlySpeedLevel"));
         this.godNianxianBonus = nbt.getBoolean("GodNianxianBonus");
+        this.godExpBoostApplied = nbt.getBoolean("GodExpBoostApplied");
         this.tianshiRingBonus = nbt.getBoolean("TianshiRingBonus");
         this.tianshiStartAwaken = nbt.getBoolean("TianshiStartAwaken");
         this.angelWingsActive = nbt.getBoolean("AngelWingsActive");
+        this.qibaoAuraRings = nbt.getInt("QibaoAuraRings");
+
+        this.qibaoWhitelist.clear();
+        net.minecraft.nbt.ListTag qibaoWhiteTag = nbt.getList("QibaoWhitelist", 8);
+        for (int i = 0; i < qibaoWhiteTag.size(); i++) {
+            try {
+                this.qibaoWhitelist.add(java.util.UUID.fromString(qibaoWhiteTag.getString(i)));
+            } catch (IllegalArgumentException ignored) {
+                // 存档里的坏 UUID（手改/旧版本）直接跳过
+            }
+        }
         this.attributePoints = Math.max(0, nbt.getInt("AttributePoints"));
         this.pointsGrantedLevel = nbt.contains("PointsGrantedLevel")
                 ? nbt.getInt("PointsGrantedLevel") : Integer.MIN_VALUE;
@@ -605,6 +667,21 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
 
         if (nbt.contains("HunguSlots")) {
             hunguInventory.deserializeNBT(nbt.getCompound("HunguSlots"));
+        }
+
+        this.skillTunings.clear();
+        if (nbt.contains("SkillTunings")) {
+            ListTag tuningList = nbt.getList("SkillTunings", 10);
+            for (int i = 0; i < tuningList.size(); i++) {
+                CompoundTag t = tuningList.getCompound(i);
+                String id = t.getString("Id");
+                if (id.isEmpty()) continue;
+                float d = t.getFloat("D");
+                float r = t.getFloat("R");
+                skillTunings.put(id, new float[]{
+                        com.TovidY.kunluncontinent.item.baseskillist.SkillTuning.clamp(d <= 0 ? 1.0f : d),
+                        com.TovidY.kunluncontinent.item.baseskillist.SkillTuning.clamp(r <= 0 ? 1.0f : r)});
+            }
         }
 
         if (nbt.contains("WuhunOrderList") || (!wuhunListsnameall.isEmpty() && nbt.contains("iswuhun" + wuhunListsnameall.get(0)))) {
@@ -907,6 +984,47 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         return hunguInventory;
     }
 
+    // ==================================================================================
+    //  技能调参（技能编辑面板）
+    // ==================================================================================
+
+    /**
+     * 每个技能的自定义倍率：{@code key = 物品注册路径}（如 {@code skill_pohun_2}），
+     * {@code value = {伤害倍率, 范围倍率}}，均为「相对默认值」的倍率，1.0 = 默认。
+     *
+     * <p>只存非默认项（1.0/1.0 不落盘），所以正常玩家不调参时不会多占存档。</p>
+     */
+    private final Map<String, float[]> skillTunings = new HashMap<>();
+
+    /** 伤害倍率（1.0 = 技能自己写的默认值）。 */
+    public float getSkillDamageScale(String skillId) {
+        float[] v = this.skillTunings.get(skillId);
+        return v == null ? 1.0f : v[0];
+    }
+
+    /** 范围倍率（1.0 = 默认）。 */
+    public float getSkillRangeScale(String skillId) {
+        float[] v = this.skillTunings.get(skillId);
+        return v == null ? 1.0f : v[1];
+    }
+
+    /** 设置某个技能的倍率（会自动夹到 [1/3, 3]）。 */
+    public void setSkillTuning(String skillId, float damageScale, float rangeScale) {
+        if (skillId == null || skillId.isEmpty()) return;
+        float d = com.TovidY.kunluncontinent.item.baseskillist.SkillTuning.clamp(damageScale);
+        float r = com.TovidY.kunluncontinent.item.baseskillist.SkillTuning.clamp(rangeScale);
+        if (Math.abs(d - 1.0f) < 1.0E-4f && Math.abs(r - 1.0f) < 1.0E-4f) {
+            this.skillTunings.remove(skillId);
+        } else {
+            this.skillTunings.put(skillId, new float[]{d, r});
+        }
+    }
+
+    /** 全部调参项（只读视图，面板用）。 */
+    public Map<String, float[]> getSkillTunings() {
+        return java.util.Collections.unmodifiableMap(this.skillTunings);
+    }
+
 
     public void setForcedTalent(String talent) { this.forcedTalent = talent; }
     public String getForcedTalent() { return this.forcedTalent; }
@@ -925,6 +1043,23 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
     /** 天使之翼（第二魂技）是否展开（见 {@code AngelWings}）。 */
     public boolean isAngelWingsActive() { return angelWingsActive; }
     public void setAngelWingsActive(boolean active) { this.angelWingsActive = active; }
+
+    /** 七宝琉璃塔脚下光环道数（0 = 不显示，最多 7：6 增益 + 真身）。 */
+    public int getQibaoAuraRings() { return qibaoAuraRings; }
+    public void setQibaoAuraRings(int rings) { this.qibaoAuraRings = rings; }
+
+    /** 七宝常增幅白名单（可直接读，改动请走 add/remove 以便统一同步）。 */
+    public java.util.List<java.util.UUID> getQibaoWhitelist() { return qibaoWhitelist; }
+
+    public boolean addQibaoWhitelist(java.util.UUID id) {
+        if (qibaoWhitelist.contains(id)) return false;
+        qibaoWhitelist.add(id);
+        return true;
+    }
+
+    public boolean removeQibaoWhitelist(java.util.UUID id) {
+        return qibaoWhitelist.remove(id);
+    }
 
     public int getXiulianTime() {
         return this.xiulianTime;
@@ -973,6 +1108,11 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
     public boolean isGodNianxianBonus() { return godNianxianBonus; }
 
     public void setGodNianxianBonus(boolean value) { this.godNianxianBonus = value; }
+
+    /** 「封神时最大经验 ×3」是否已结算（幂等标记，见 {@code PlayerUpgradeSystem#applyGodAscensionExpBoost}）。 */
+    public boolean isGodExpBoostApplied() { return this.godExpBoostApplied; }
+
+    public void setGodExpBoostApplied(boolean value) { this.godExpBoostApplied = value; }
 
     /** 调整飞行档位，自动夹回合法区间。 */
     public void setFlySpeedLevel(int value) {
