@@ -58,7 +58,7 @@ public final class FactionInviteCommand {
             return 0;
         }
         if (!FactionAPI.respond(player, requester, accept)) {
-            source.sendFailure(Component.literal("§e[阵营] 请求已过期或不存在。"));
+            source.sendFailure(Component.literal("§e 请求已过期或不存在。"));
             return 0;
         }
         return 1;

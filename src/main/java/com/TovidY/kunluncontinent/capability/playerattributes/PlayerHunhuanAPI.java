@@ -111,7 +111,7 @@ public class PlayerHunhuanAPI {
             String first = rollOneWuhun(player, cap, Collections.emptyList());
             if (first == null) {
                 player.sendSystemMessage(Component.literal(
-                        "§c[错误] 没有可觉醒的武魂（全局武魂池为空或已被抽干），请联系作者！"));
+                        "§c 没有可觉醒的武魂（全局武魂池为空或已被抽干），请联系作者！"));
                 return result;
             }
             addWuHun(player, first);
@@ -196,6 +196,11 @@ public class PlayerHunhuanAPI {
                 // 天使武魂：等级已经很高时才觉醒（武魂精华 / 双生）→ 立刻补发天使神神考
                 if (player instanceof ServerPlayer sp) {
                     TianshiWuhun.maybeGrantTrial(sp, capability);
+                    // 七宝琉璃塔：越级获得（等级已超过 79）→ 提示进入越级违规状态
+                    if (Wuhunname.qibaoliulita.equals(name)
+                            && capability.getDengji() > QibaoliuliWuhun.LEVEL_LOCK
+                            && !QibaoliuliWuhun.isLevelLockUnlocked(sp)) {
+                    }
                 }
             }else {
                 player.sendSystemMessage(Component.literal("觉醒失败，已拥有该武魂").withStyle(ChatFormatting.RED));
@@ -274,6 +279,15 @@ public class PlayerHunhuanAPI {
             String currentWuhun = capability.getWuhunName();
             List<MobAttributeCapability> currentRingsList = capability.getMonsterCapabilityLists().get(currentWuhun);
             int currentRings = (currentRingsList != null) ? currentRingsList.size() : 0;
+            // 七宝琉璃塔越级违规状态（先用别的武魂升到 80+ 再拿七宝）：只能吸 7 个魂环
+            if (QibaoliuliWuhun.isOverLevelLock(player, capability)
+                    && QibaoliuliWuhun.isActiveWuhun(capability)
+                    && currentRings >= QibaoliuliWuhun.MAX_RINGS_WHILE_LOCKED) {
+                player.sendSystemMessage(Component.literal(
+                        "七宝琉璃塔最多只能吸收 " + QibaoliuliWuhun.MAX_RINGS_WHILE_LOCKED
+                                + " 个魂环（79 级限制解除前）").withStyle(ChatFormatting.RED));
+                return false;
+            }
             int maxRingsInHistory = getMaxRings(capability);
             int allowedRingsByLevel;
             if (playerLevel >= 199) {
@@ -319,14 +333,54 @@ public class PlayerHunhuanAPI {
         return max;
     }
 
+    // ==================== 魂环吸收：精神力消耗（显示与扣除共用同一套口径） ====================
+
+    /**
+     * 吸收一枚魂环总共需要（也会扣除）的最少精神力：
+     * {@code N / (log10(N)^2 * 0.5)}。
+     */
+    public static double getAbsorbTotalJingshenCost(long nianxian) {
+        if (nianxian <= 0) return 0.0;
+        double v1 = Math.log10(nianxian);
+        if (v1 <= 0.0) return 0.0;
+        return nianxian / (v1 * v1 * 0.5);
+    }
+
+    /** 吸收耗时（秒），与进度条共用同一 duration，向上取整保证整数秒。 */
+    public static int getAbsorbDurationSeconds(long nianxian) {
+        double v1 = Math.log10(Math.max(1L, nianxian));
+        double v = v1 * 10 + 10;
+        return Math.max(1, (int) Math.ceil(v));
+    }
+
+    /** 每秒扣除的精神力 = 总消耗 / 吸收耗时（秒）。 */
+    public static float getAbsorbJingshenCostPerSecond(long nianxian) {
+        return (float) (getAbsorbTotalJingshenCost(nianxian) / getAbsorbDurationSeconds(nianxian));
+    }
+
+    /** 整段吸收实际会扣掉的精神力总量（用每秒值 × 秒数，保证和逐秒扣除的结果完全一致）。 */
+    public static float getAbsorbJingshenCostTotal(long nianxian) {
+        return getAbsorbJingshenCostPerSecond(nianxian) * getAbsorbDurationSeconds(nianxian);
+    }
+
+    /** 名牌 / 提示里统一使用的数字格式。 */
+    public static String formatAbsorbJingshenCost(long nianxian) {
+        return String.format("%.1f", getAbsorbJingshenCostTotal(nianxian));
+    }
+
+    /** 生物名牌后缀前缀（客户端按配置关闭显示时，按这段文字裁剪）。 */
+    public static final String ABSORB_COST_SUFFIX_PREFIX = " | §b最少精神力消耗：§e";
+
+    /** 在生物名牌后面拼上「| 最少精神力消耗：XXX」。 */
+    public static String appendAbsorbCostToName(String baseName, long nianxian) {
+        return baseName + ABSORB_COST_SUFFIX_PREFIX + formatAbsorbJingshenCost(nianxian);
+    }
+
     public static boolean forceXishouHunhuan(Player player, HunhuanEntity entity) {
         boolean absorbed = false;
         if (entity.getCapability(MobAttributeCapabilityProvider.CAPABILITY).isPresent()) {
             MobAttributeCapability capability = entity.getCapability(MobAttributeCapabilityProvider.CAPABILITY).resolve().get();
-            double v1 = Math.log10(capability.getNianxian());
-            double v = v1 * 10 + 10;
-
-            if (entity.getExistenceTime() >= v) {
+            if (entity.getExistenceTime() >= getAbsorbDurationSeconds(capability.getNianxian())) {
                 addHunhuan(player, entity);
                 entity.discard();
                 absorbed = true;
@@ -339,19 +393,22 @@ public class PlayerHunhuanAPI {
         boolean absorbed = false;
         if (entity.getCapability(MobAttributeCapabilityProvider.CAPABILITY).isPresent()) {
             MobAttributeCapability capability = entity.getCapability(MobAttributeCapabilityProvider.CAPABILITY).resolve().get();
-            double v1 = Math.log10(capability.getNianxian());
-            double v = v1 * 10 + 10;
-            if (!capability.isShenci()) {
+            long nianxian = capability.getNianxian();
+            int duration = getAbsorbDurationSeconds(nianxian);
+            boolean finished = entity.getExistenceTime() >= duration;
+            // 关键：先判是否完成再扣费 —— 最后一秒只结算吸收、不再扣精神力，
+            // 这样整段吸收扣掉的总量恰好 = 显示的「最少精神力消耗」。
+            if (!finished && !capability.isShenci()) {
                 player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(capability1 -> {
-                    float jingshenli = (float) ((capability.getNianxian() / (v1 * v1 * 0.5)) / v);
-                    // 扣精神力时同样用"加点后的上限"做下限钳制，
-                    // 否则加点后上限>裸上限时，扣到裸上限就会变成负数
+                    float costPerSecond = getAbsorbJingshenCostPerSecond(nianxian);
                     float mpMax = ModAttributeAPI.getMaxjingshenli((ServerPlayer) player);
-                    capability1.setJingshenli(
-                            Math.max(0f, Math.min(capability1.getJingshenli() - jingshenli, mpMax)));
+                    // 不钳到 0：扣成负数时由「精神力耗尽」逻辑中断吸收并重置进度，
+                    // 否则精神见底也能把环吸完，和「最少消耗」对不上。
+                    capability1.setJingshenli(Math.min(capability1.getJingshenli() - costPerSecond, mpMax));
                 });
+                SynsAPI.synsPlayerAttribute(player);
             }
-            if (entity.getExistenceTime() >= v) {
+            if (finished) {
                 addHunhuan(player, entity);
                 entity.discard();
                 absorbed = true;
@@ -509,10 +566,13 @@ public class PlayerHunhuanAPI {
             // 神环渐变、普通魂环显示、交易自动取币…）—— 玩家一转生就得重新一项项调。
             newplayerCapability.setUiScale(oldItemCapability.getUiScale());
             newplayerCapability.setUiOffsetY(oldItemCapability.getUiOffsetY());
+            newplayerCapability.setUiOffsetX(oldItemCapability.getUiOffsetX());
             newplayerCapability.setDamageDisplayMode(oldItemCapability.getDamageDisplayMode());
             newplayerCapability.setHunhuanOpenAnim(oldItemCapability.getHunhuanOpenAnim());
             newplayerCapability.setFlySpeedLevel(oldItemCapability.getFlySpeedLevel());
             newplayerCapability.setConfigFlags(oldItemCapability.getConfigFlags());
+            // 功法：已学功法 / 修炼槽 / 解锁状态 / 等级经验属于学识，转生保留
+            newplayerCapability.copyGongfaFrom(oldItemCapability);
 
             // 属性点记账基线：newCap 默认 -1，而转生后等级是 0 → AttributePoints#grantOnLogin
             // 里 `0 > -1` 成立，会白补 1 点。基线必须归 0（0 级 → 不发点）。

@@ -31,7 +31,7 @@ public class CPacketCycleSkill {
                 String currentWuhun = cap.getWuhunName();
                 if (currentWuhun == null || currentWuhun.isEmpty()) {
                     player.displayClientMessage(
-                            Component.literal("§c§l[ 提示 ] §f您尚打开武魂，无法操作技能面板！"),
+                            Component.literal("§c§l §f您尚打开武魂，无法操作技能面板！"),
                             true
                     );
                     return;

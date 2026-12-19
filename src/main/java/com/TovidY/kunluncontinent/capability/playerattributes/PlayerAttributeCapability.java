@@ -77,6 +77,8 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
     private boolean initialized = false;
 
     private int uiOffsetY = 0;
+    /** 屏幕 UI 水平偏移（与 uiOffsetY 成对）。 */
+    private int uiOffsetX = 0;
 
     // ==================== 【昆仑大陆·爬塔系统字段】 ====================
     private int currentTowerFloor = 0;      // 当前爬塔层数 (0代表第一层)
@@ -250,7 +252,8 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
                     | (1L << 14)   // index 14 神环渐变     ← 默认开启
                     | (1L << 15)   // index 15 普通魂环显示 ← 默认开启
                     | (1L << 16)   // index 16 交易自动取币 ← 默认开启（见 BankAccount#CONFIG_AUTO_TRADE）
-                    | (1L << 21);  // index 21 满级提示     ← 默认开启（走自创路的玩家会自动静默）
+                    | (1L << 21)   // index 21 满级提示     ← 默认开启（走自创路的玩家会自动静默）
+                    | (1L << 22);  // index 22 吸收魂环消耗显示 ← 默认开启
 
     private long configFlags = DEFAULT_CONFIG_FLAGS;
 
@@ -268,9 +271,13 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
      *   <li>v3 —— 补 index 16「交易自动取币」（不在配置面板里，开关在商人界面右侧）</li>
      *   <li>v4 —— index 13 的默认值<b>整体翻面</b>：默认改为着色器，所以把老存档这一位清 0</li>
      *   <li>v5 —— 补 index 21「满级提示」（99 级经验溢出时的 Title，默认开）</li>
+     *   <li>v6 —— 补 index 22「吸收魂环消耗显示」（生物名牌显示最少精神力消耗，默认开）</li>
      * </ul>
      */
-    private static final int CONFIG_FLAGS_VERSION = 5;
+    private static final int CONFIG_FLAGS_VERSION = 6;
+
+    /** 配置位 22：生物名牌是否显示「| 最少精神力消耗：XXX」（默认开启）。 */
+    public static final int CONFIG_ABSORB_COST_DISPLAY = 22;
 
     /**
      * 配置位 17：<b>数值显示模式反转</b>。
@@ -355,6 +362,92 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
     private final Map<String, Float> wuhunPermanentStats = new HashMap<>();
     public Map<String, Float> getWuhunPermanentStats() { return wuhunPermanentStats; }
 
+    // ==================== 功法系统 ====================
+    /** 功法修炼槽数量：槽 1 默认解锁，槽 2/3 需前一个槽功法达标后永久解锁。 */
+    public static final int GONGFA_SLOT_COUNT = 3;
+
+    /** 已学会的功法 id（顺序 = 学习顺序，GUI 按这个列出）。 */
+    private final List<String> gongfaLearned = new ArrayList<>();
+    /** 每个槽位当前放入的功法 id；空串 = 空槽。 */
+    private final String[] gongfaSlots = new String[]{"", "", ""};
+    /** 槽位是否已解锁（永久，不因卸下功法回退）。 */
+    private final boolean[] gongfaSlotUnlocked = new boolean[]{true, false, false};
+    /** 每本功法的等级（0~5：初习/娴熟/精通/融会/贯通/圆满）。 */
+    private final Map<String, Integer> gongfaLevels = new HashMap<>();
+    /** 每本功法当前等级内已积累的经验。 */
+    private final Map<String, Float> gongfaExps = new HashMap<>();
+
+    public List<String> getLearnedGongfa() { return gongfaLearned; }
+
+    public boolean isGongfaLearned(String id) {
+        return id != null && !id.isEmpty() && gongfaLearned.contains(id);
+    }
+
+    /** 学会一本功法；已学会返回 false。 */
+    public boolean learnGongfa(String id) {
+        if (id == null || id.isEmpty() || gongfaLearned.contains(id)) return false;
+        gongfaLearned.add(id);
+        return true;
+    }
+
+    public String getGongfaSlot(int slot) {
+        if (slot < 0 || slot >= GONGFA_SLOT_COUNT) return "";
+        String id = gongfaSlots[slot];
+        return id == null ? "" : id;
+    }
+
+    public void setGongfaSlot(int slot, String id) {
+        if (slot >= 0 && slot < GONGFA_SLOT_COUNT) {
+            gongfaSlots[slot] = id == null ? "" : id;
+        }
+    }
+
+    public boolean isGongfaSlotUnlocked(int slot) {
+        if (slot == 0) return true;
+        return slot > 0 && slot < GONGFA_SLOT_COUNT && gongfaSlotUnlocked[slot];
+    }
+
+    public void setGongfaSlotUnlocked(int slot, boolean unlocked) {
+        if (slot > 0 && slot < GONGFA_SLOT_COUNT) {
+            gongfaSlotUnlocked[slot] = unlocked;
+        }
+    }
+
+    public int getGongfaLevel(String id) {
+        return gongfaLevels.getOrDefault(id, 0);
+    }
+
+    public void setGongfaLevel(String id, int level) {
+        if (id != null && !id.isEmpty()) {
+            gongfaLevels.put(id, Math.max(0, Math.min(5, level)));
+        }
+    }
+
+    public float getGongfaExp(String id) {
+        return gongfaExps.getOrDefault(id, 0f);
+    }
+
+    public void setGongfaExp(String id, float exp) {
+        if (id != null && !id.isEmpty()) {
+            gongfaExps.put(id, Math.max(0f, exp));
+        }
+    }
+
+    /** 转生继承：功法认知 / 槽位 / 解锁 / 等级经验属于"学识"，随转生保留。 */
+    public void copyGongfaFrom(PlayerAttributeCapability other) {
+        if (other == null) return;
+        this.gongfaLearned.clear();
+        this.gongfaLearned.addAll(other.gongfaLearned);
+        for (int i = 0; i < GONGFA_SLOT_COUNT; i++) {
+            this.gongfaSlots[i] = other.getGongfaSlot(i);
+            this.gongfaSlotUnlocked[i] = other.isGongfaSlotUnlocked(i);
+        }
+        this.gongfaLevels.clear();
+        this.gongfaLevels.putAll(other.gongfaLevels);
+        this.gongfaExps.clear();
+        this.gongfaExps.putAll(other.gongfaExps);
+    }
+
 
     public PlayerAttributeCapability(){
         super();
@@ -437,6 +530,7 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         tag.putInt("ConfigFlagsVersion", CONFIG_FLAGS_VERSION);
 
         tag.putInt("UiOffsetY", this.uiOffsetY);
+        tag.putInt("UiOffsetX", this.uiOffsetX);
 
         tag.putFloat("UiScale", this.uiScale);
 
@@ -531,6 +625,36 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         tag.putString("CustomGodName", customGodName);
         tag.putInt("PutuanMode", putuanMode);
 
+        // ==================== 功法系统 ====================
+        ListTag gongfaLearnedTag = new ListTag();
+        for (String id : gongfaLearned) {
+            gongfaLearnedTag.add(StringTag.valueOf(id));
+        }
+        tag.put("GongfaLearned", gongfaLearnedTag);
+
+        ListTag gongfaSlotsTag = new ListTag();
+        for (int i = 0; i < GONGFA_SLOT_COUNT; i++) {
+            gongfaSlotsTag.add(StringTag.valueOf(getGongfaSlot(i)));
+        }
+        tag.put("GongfaSlots", gongfaSlotsTag);
+
+        int[] unlockedArr = new int[GONGFA_SLOT_COUNT];
+        for (int i = 0; i < GONGFA_SLOT_COUNT; i++) {
+            unlockedArr[i] = isGongfaSlotUnlocked(i) ? 1 : 0;
+        }
+        tag.putIntArray("GongfaSlotUnlocked", unlockedArr);
+
+        CompoundTag gongfaProgressTag = new CompoundTag();
+        Set<String> gongfaIds = new HashSet<>(gongfaLevels.keySet());
+        gongfaIds.addAll(gongfaExps.keySet());
+        for (String id : gongfaIds) {
+            CompoundTag one = new CompoundTag();
+            one.putInt("Level", getGongfaLevel(id));
+            one.putFloat("Exp", getGongfaExp(id));
+            gongfaProgressTag.put(id, one);
+        }
+        tag.put("GongfaProgress", gongfaProgressTag);
+
         return tag;
     }
 
@@ -599,6 +723,9 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         if (nbt.contains("UiOffsetY")) {
             this.uiOffsetY = nbt.getInt("UiOffsetY");
         }
+        if (nbt.contains("UiOffsetX")) {
+            this.uiOffsetX = nbt.getInt("UiOffsetX");
+        }
 
         if (nbt.contains("configFlags")) {
             this.configFlags = nbt.getLong("configFlags");
@@ -623,6 +750,10 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
         // v5：index 21「满级提示」—— 默认开，老存档补上
         if (nbt.getInt("ConfigFlagsVersion") < 5) {
             this.configFlags |= (1L << 21);
+        }
+        // v6：index 22「吸收魂环消耗显示」—— 默认开，老存档补上
+        if (nbt.getInt("ConfigFlagsVersion") < 6) {
+            this.configFlags |= (1L << CONFIG_ABSORB_COST_DISPLAY);
         }
         // v4：index 13 的默认值整体翻面 —— 现在「默认 = 着色器」，所以把这一位清掉。
         //     老存档里它基本是 1（= 粒子），不清的话升级后还是老表现，玩家会以为新特效没做。
@@ -775,6 +906,41 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
                 this.bankTradeCounts.put(key, Math.max(0, counts.getInt(key)));
             }
         }
+
+        // ==================== 功法系统 ====================
+        this.gongfaLearned.clear();
+        ListTag learnedTag = nbt.getList("GongfaLearned", 8);
+        for (int i = 0; i < learnedTag.size(); i++) {
+            String id = learnedTag.getString(i);
+            if (!id.isEmpty() && !this.gongfaLearned.contains(id)) {
+                this.gongfaLearned.add(id);
+            }
+        }
+        java.util.Arrays.fill(this.gongfaSlots, "");
+        ListTag slotsTag = nbt.getList("GongfaSlots", 8);
+        for (int i = 0; i < GONGFA_SLOT_COUNT && i < slotsTag.size(); i++) {
+            String id = slotsTag.getString(i);
+            this.gongfaSlots[i] = id == null ? "" : id;
+        }
+        // 槽位 1 永远解锁；老存档没写过这几个字段时 2/3 默认锁定
+        java.util.Arrays.fill(this.gongfaSlotUnlocked, false);
+        this.gongfaSlotUnlocked[0] = true;
+        if (nbt.contains("GongfaSlotUnlocked")) {
+            int[] arr = nbt.getIntArray("GongfaSlotUnlocked");
+            for (int i = 1; i < GONGFA_SLOT_COUNT && i < arr.length; i++) {
+                this.gongfaSlotUnlocked[i] = arr[i] != 0;
+            }
+        }
+        this.gongfaLevels.clear();
+        this.gongfaExps.clear();
+        if (nbt.contains("GongfaProgress")) {
+            CompoundTag progressTag = nbt.getCompound("GongfaProgress");
+            for (String id : progressTag.getAllKeys()) {
+                CompoundTag one = progressTag.getCompound(id);
+                this.gongfaLevels.put(id, Math.max(0, Math.min(5, one.getInt("Level"))));
+                this.gongfaExps.put(id, Math.max(0f, one.getFloat("Exp")));
+            }
+        }
     }
 
     private void loadWuhunData(CompoundTag nbt, String name) {
@@ -903,6 +1069,12 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
     }
 
     public void checkTaskCompletion(Player player) {
+        // 七宝琉璃塔越级违规状态：禁止完成神考（升级 / 魂环上限同理，见 QibaoliuliWuhun）
+        if (QibaoliuliWuhun.isOverLevelLock(player, this)) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "§c七宝琉璃塔的等级限制未解除，无法完成神考"));
+            return;
+        }
         GodInfo info = GodRegistry.GODS.get(this.godName);
         if (info == null) return;
 
@@ -1299,6 +1471,14 @@ public class PlayerAttributeCapability implements ICapabilitySerializable<Compou
 
     public int getUiOffsetY() {
         return this.uiOffsetY;
+    }
+
+    public int getUiOffsetX() {
+        return this.uiOffsetX;
+    }
+
+    public void setUiOffsetX(int value) {
+        this.uiOffsetX = value;
     }
 
     public void setUiOffsetY(int value) {

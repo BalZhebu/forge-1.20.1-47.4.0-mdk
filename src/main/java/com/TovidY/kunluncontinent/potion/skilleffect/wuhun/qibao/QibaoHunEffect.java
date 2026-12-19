@@ -27,7 +27,7 @@ public class QibaoHunEffect extends QibaoBuffEffect implements JingshenliAttribu
 
     @Override
     public float getMaxshengming(LivingEntity entity, Map.Entry<MobEffect, MobEffectInstance> entry, float value) {
-        return value * ratio(entry);
+        return value * ratio(entry) * 0.5f;   // 2026-12-16 削弱：生命只吃一半比例（+12.5%~40%）
     }
 
     // ---- 其余属性不增幅 ----

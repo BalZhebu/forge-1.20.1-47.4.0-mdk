@@ -25,7 +25,7 @@ public class HunguCommand {
                                             HunguAdminStatus.setStatus(player, enabled);
 
                                             context.getSource().sendSuccess(() ->
-                                                    Component.literal("§6[系统] §r玩家 " + player.getScoreboardName() + " 的魂骨必掉模式已设置为: " + (enabled ? "§a开启" : "§c关闭")), true);
+                                                    Component.literal("§6 §r玩家 " + player.getScoreboardName() + " 的魂骨必掉模式已设置为: " + (enabled ? "§a开启" : "§c关闭")), true);
                                             return 1;
                                         })
                                 )

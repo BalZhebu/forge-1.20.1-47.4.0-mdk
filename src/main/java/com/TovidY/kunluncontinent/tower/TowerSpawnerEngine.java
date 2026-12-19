@@ -33,7 +33,7 @@ public class TowerSpawnerEngine {
             totalMobs += config.count;
         }
 
-        StringBuilder spawnMsg = new StringBuilder("§d[幻境法则] 开启第 ")
+        StringBuilder spawnMsg = new StringBuilder("§d 开启第 ")
                 .append(floor + 1).append(" 层历练！本关限时: ").append(floorData.timeLimitSeconds)
                 .append(" 秒！共 ").append(totalMobs).append(" 名敌人！");
         if (multiplier > 1.0f) {

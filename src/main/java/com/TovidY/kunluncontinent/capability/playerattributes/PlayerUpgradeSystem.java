@@ -125,8 +125,11 @@ public class PlayerUpgradeSystem {
             return false;
         }
         // 七宝琉璃塔死锁：只要拥有这个武魂（无论开没开 / 有几个武魂），等级锁死在
-        // QibaoliuliWuhun.LEVEL_LOCK（79）级 —— 特殊解除措施尚未定，将来在这里放开。
-        if (level >= QibaoliuliWuhun.LEVEL_LOCK && level < 99 && QibaoliuliWuhun.hasWuhun(cap)) {
+        // QibaoliuliWuhun.LEVEL_LOCK（79）级 —— 解除入口 QibaoliuliWuhun.unlockLevelLock。
+        // ⚠️ 不限制 level < 99：越级违规状态（先用别武魂升到 80+ 再吃七宝精华）的玩家
+        //    后续升级必须一律禁止；解锁后 isLevelLockUnlocked = true 自动放行。
+        if (QibaoliuliWuhun.hasWuhun(cap) && level >= QibaoliuliWuhun.LEVEL_LOCK
+                && !QibaoliuliWuhun.isLevelLockUnlocked(player)) {
             player.connection.send(new ClientboundSetTitleTextPacket(
                     Component.literal("无法突破，请突破七宝琉璃塔的限制")
                             .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)));

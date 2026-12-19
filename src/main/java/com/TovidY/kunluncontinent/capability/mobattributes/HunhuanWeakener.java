@@ -161,6 +161,19 @@ public class HunhuanWeakener {
      * @param isNpc 是否为 NPC 的魂环
      */
     public static MobAttributeCapability weaken(MobAttributeCapability original, boolean isNpc) {
+        return weakenInternal(original, isNpc, false);
+    }
+
+    /**
+     * 吸收前预览用：与 {@link #weaken(MobAttributeCapability)} 完全同一套档位，
+     * 但每个档位取区间中值（不掷随机），用于屏幕上「预计获得属性」的稳定估算。
+     * <b>只用于显示，不参与实际吸收结算。</b>
+     */
+    public static MobAttributeCapability weakenExpected(MobAttributeCapability original) {
+        return weakenInternal(original, false, true);
+    }
+
+    private static MobAttributeCapability weakenInternal(MobAttributeCapability original, boolean isNpc, boolean useMidpoint) {
         MobAttributeCapability weakened = new MobAttributeCapability();
         weakened.deserializeNBT(original.serializeNBT());
 
@@ -175,20 +188,20 @@ public class HunhuanWeakener {
         double multiplier = isNpc ? NPC_RATIO_MULTIPLIER : 1.0;
 
         // ==================== 各个属性独立削弱计算 ====================
-        weakened.setWugong(applyTier(original.getGongji(), nianxian, WUGONG_TIERS, multiplier));
-        weakened.setWufang(applyTier(original.getFangyu(), nianxian, WUFANG_TIERS, multiplier));
+        weakened.setWugong(applyTier(original.getGongji(), nianxian, WUGONG_TIERS, multiplier, useMidpoint));
+        weakened.setWufang(applyTier(original.getFangyu(), nianxian, WUFANG_TIERS, multiplier, useMidpoint));
 
-        float weakenedMaxHp = applyTier(original.getMaxshengming(), nianxian, MAX_SHENGMING_TIERS, multiplier);
+        float weakenedMaxHp = applyTier(original.getMaxshengming(), nianxian, MAX_SHENGMING_TIERS, multiplier, useMidpoint);
         weakened.setMaxshengming(weakenedMaxHp);
 
-        weakened.setBaojilv(applyTier(original.getBaojilv(), nianxian, BAOJILV_TIERS, multiplier));
-        weakened.setBaojishanghai(applyTier(original.getBaojishanghai(), nianxian, BAOJISHANGHAI_TIERS, multiplier));
-        weakened.setKangbao(applyTier(original.getKangbao(), nianxian, KANGBAO_TIERS, multiplier));
+        weakened.setBaojilv(applyTier(original.getBaojilv(), nianxian, BAOJILV_TIERS, multiplier, useMidpoint));
+        weakened.setBaojishanghai(applyTier(original.getBaojishanghai(), nianxian, BAOJISHANGHAI_TIERS, multiplier, useMidpoint));
+        weakened.setKangbao(applyTier(original.getKangbao(), nianxian, KANGBAO_TIERS, multiplier, useMidpoint));
 
-        weakened.setXixue(applyTier(original.getXixue(), nianxian, XIXUE_TIERS, multiplier));
-        weakened.setMingzhong(applyTier(original.getMingzhong(), nianxian, MINGZHONG_TIERS, multiplier));
-        weakened.setShanbi(applyTier(original.getShanbi(), nianxian, SHANBI_TIERS, multiplier));
-        weakened.setWuchuan(applyTier(original.getWuchuan(), nianxian, WUCHUAN_TIERS, multiplier));
+        weakened.setXixue(applyTier(original.getXixue(), nianxian, XIXUE_TIERS, multiplier, useMidpoint));
+        weakened.setMingzhong(applyTier(original.getMingzhong(), nianxian, MINGZHONG_TIERS, multiplier, useMidpoint));
+        weakened.setShanbi(applyTier(original.getShanbi(), nianxian, SHANBI_TIERS, multiplier, useMidpoint));
+        weakened.setWuchuan(applyTier(original.getWuchuan(), nianxian, WUCHUAN_TIERS, multiplier, useMidpoint));
 
         // 🚨 清掉「新手削弱」标记。
         //    `deserializeNBT` 会把魂兽身上的 isWeakened 一起复制过来（主世界 1000 格内、
@@ -210,12 +223,16 @@ public class HunhuanWeakener {
 
     /**
      * 按年限查找档位区间，并根据 multiplier 增强保留比例
+     * @param useMidpoint true 时取区间中值（预览用，不消耗随机数）
      */
-    private static float applyTier(float originalVal, long nianxian, Tier[] tiers, double multiplier) {
+    private static float applyTier(float originalVal, long nianxian, Tier[] tiers, double multiplier, boolean useMidpoint) {
         for (Tier tier : tiers) {
             if (nianxian < tier.maxNianxian()) {
                 // 计算随机保留比例并乘上 NPC 加成倍率，最高不超过 1.0 (即 100% 原始属性)
-                double finalRatio = Math.min(1.0, getRandomRatio(tier.ratioMin(), tier.ratioMax()) * multiplier);
+                double baseRatio = useMidpoint
+                        ? (tier.ratioMin() + tier.ratioMax()) / 2.0
+                        : getRandomRatio(tier.ratioMin(), tier.ratioMax());
+                double finalRatio = Math.min(1.0, baseRatio * multiplier);
                 return (float) (originalVal * finalRatio);
             }
         }

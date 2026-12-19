@@ -13,6 +13,7 @@ public class PacketUpdateUIOffset {
     public static final int TYPE_OFFSET = 0; // 修改平移
     public static final int TYPE_SCALE  = 1; // 修改缩放
     public static final int TYPE_RESET  = 2; // 重置全部
+    public static final int TYPE_OFFSET_X = 3; // 水平平移
 
     private final int type;
     private final int amount;    // 平移增量
@@ -36,6 +37,13 @@ public class PacketUpdateUIOffset {
             this.amount = amount;
             this.scale = 1.0f;
         }
+    }
+
+    /** 水平平移（正 = 右，负 = 左）。 */
+    public PacketUpdateUIOffset(int amount, int axisType) {
+        this.type = axisType;
+        this.amount = amount;
+        this.scale = 1.0f;
     }
 
     // 3. 专门修改缩放比例用的构造器
@@ -71,11 +79,16 @@ public class PacketUpdateUIOffset {
                             int newOffset = cap.getUiOffsetY() + this.amount;
                             cap.setUiOffsetY(newOffset);
                         }
+                        case TYPE_OFFSET_X -> {
+                            int newOffset = cap.getUiOffsetX() + this.amount;
+                            cap.setUiOffsetX(newOffset);
+                        }
                         case TYPE_SCALE -> {
                             cap.setUiScale(this.scale);
                         }
                         case TYPE_RESET -> {
                             cap.setUiOffsetY(0);
+                            cap.setUiOffsetX(0);
                             cap.setUiScale(1.0f);
                         }
                     }

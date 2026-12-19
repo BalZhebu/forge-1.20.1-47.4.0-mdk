@@ -38,6 +38,15 @@ public class C2SCheckTaskPacket {
 
                 if (!cap.hasActiveTask() || cap.isGod()) return;
 
+                // 七宝琉璃塔越级违规状态：禁止完成神考（在播「通过」演出之前就拦住）
+                if (com.TovidY.kunluncontinent.capability.playerattributes.QibaoliuliWuhun
+                        .isOverLevelLock(player, cap)) {
+                    player.sendSystemMessage(Component.literal(
+                            "§c七宝琉璃塔的等级限制未解除，无法完成神考"));
+                    player.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    return;
+                }
+
                 int stage = cap.getCurrentStage();
 
                 // 【孤竹神 · 第九考】这个按钮在这个神位下改作「开启试炼考核」：

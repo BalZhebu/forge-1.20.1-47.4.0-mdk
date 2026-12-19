@@ -3,6 +3,7 @@ package com.TovidY.kunluncontinent.capability.playerattributes;
 import com.TovidY.kunluncontinent.capability.mobattributes.MobAttributeCapability;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * 七宝琉璃塔 —— 第一个<b>纯辅助武魂</b>的特殊规则，唯一落点。
@@ -30,6 +31,12 @@ public final class QibaoliuliWuhun {
     /** 等级死锁线：拥有七宝琉璃塔的玩家无法突破到 80 级。 */
     public static final int LEVEL_LOCK = 79;
 
+    /** 越级违规状态下，七宝琉璃塔武魂最多能吸收的魂环数。 */
+    public static final int MAX_RINGS_WHILE_LOCKED = 7;
+
+    /** persistentData：79 级限制是否已被解除（解锁机制还没定，见 {@link #unlockLevelLock}）。 */
+    private static final String NBT_UNLOCKED = "KL_QibaoLv79Unlocked";
+
     /** 七宝琉璃塔吸环最终保留的比例（相对普通削弱结果）。0.20 = 只留 20%。 */
     public static final float RING_STAT_KEEP_RATIO = 0.20f;
 
@@ -52,6 +59,54 @@ public final class QibaoliuliWuhun {
     /** 当前开启的武魂是否是七宝琉璃塔。 */
     public static boolean isActiveWuhun(PlayerAttributeCapability cap) {
         return cap != null && Wuhunname.qibaoliulita.equals(cap.getWuhunName());
+    }
+
+    // ==================================================================================
+    //  越级违规状态（先靠别的武魂升到 80+ 再吃七宝精华）
+    // ==================================================================================
+
+    /** 79 级限制是否已被解除（解锁机制的落点）。 */
+    public static boolean isLevelLockUnlocked(Player player) {
+        return player != null && player.getPersistentData().getBoolean(NBT_UNLOCKED);
+    }
+
+    /**
+     * 玩家是否处于<b>越级违规状态</b>：拥有七宝琉璃塔、等级已经超过 {@link #LEVEL_LOCK}、
+     * 且 79 级限制还没被解除。
+     *
+     * <p>典型来源：先用别的武魂升到 80 级以上，再吃七宝琉璃塔武魂精华绕过死锁。
+     * 处于这个状态时：</p>
+     * <ul>
+     *   <li>禁止升级（{@code PlayerUpgradeSystem#isTupoDengji}）；</li>
+     *   <li>禁止完成神考（{@code PlayerAttributeCapability#checkTaskCompletion}）；</li>
+     *   <li>七宝琉璃塔武魂最多吸 {@link #MAX_RINGS_WHILE_LOCKED} 个魂环
+     *       （{@code PlayerHunhuanAPI#isXishouHunhuan}）。</li>
+     * </ul>
+     * <p>调用 {@link #unlockLevelLock(ServerPlayer)} 后以上限制全部失效。</p>
+     */
+    public static boolean isOverLevelLock(Player player, PlayerAttributeCapability cap) {
+        if (player == null || cap == null) {
+            return false;
+        }
+        return hasWuhun(cap) && cap.getDengji() > LEVEL_LOCK && !isLevelLockUnlocked(player);
+    }
+
+    /**
+     * 【预留】解除七宝琉璃塔的 79 级限制。
+     *
+     * <p><b>解锁条件还没定</b> —— 将来定了之后，在对应触发点（物品 / 任务 / 神位等）
+     * 调用本方法即可，不需要再改其它拦截点：解锁后「越级违规状态」判定自动变 false，
+     * 升级 / 神考 / 魂环上限三处限制一起放开。</p>
+     */
+    public static void unlockLevelLock(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        if (isLevelLockUnlocked(player)) {
+            return;
+        }
+        player.getPersistentData().putBoolean(NBT_UNLOCKED, true);
+        player.displayClientMessage(Component.literal("§d§l七宝琉璃塔的等级限制已解除！"), true);
     }
 
     /**

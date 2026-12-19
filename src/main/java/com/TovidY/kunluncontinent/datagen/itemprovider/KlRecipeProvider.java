@@ -82,6 +82,19 @@ public final class KlRecipeProvider {
                 .duration(1200)
                 .save(pWriter, KlMain.MOD_ID + ":hunling_ritual_demon_whale_medal");
 
+
+        //绮罗郁金香
+        HunlingRitualRecipeBuilder.create(ModItems.RED_SPIDER_LILY_ITEM.get(), ModItems.QILUO_TULIP.get())
+                .ingredient(Items.POPPY, 1)
+                .ingredient(ModItems.EXTREME_COLD_ESSENCE.get(), 2)
+                .ingredient(ModItems.OCEAN_HEART.get(), 1)
+                .ingredient(Items.DANDELION, 1)
+                .ingredient(Items.BLUE_ORCHID, 1)
+                .ingredient(Items.ALLIUM, 1)
+                .spiritCost(1000)
+                .duration(600)
+                .save(pWriter, KlMain.MOD_ID + ":hunling_qiluo_yujinxiang");
+
         // =====================================================================
         //  极寒石（原「极寒打火石」工作台配方 8 台阶 + 打火石 → 已删）
         //     主材料：打火石    副物品：雪晶碎片 ×8

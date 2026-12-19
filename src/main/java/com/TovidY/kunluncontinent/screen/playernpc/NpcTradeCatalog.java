@@ -118,8 +118,8 @@ public class NpcTradeCatalog {
 
     /** 红：65 级起可出现 */
     private static final Quality RED = new Quality("红", 5, 0x55FF2222, 65, -1, List.of(
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 5, ModItems.COLD_HEARTED_STEEL_INGOT.get().asItem(),         1),
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 3, ModItems.RINSEI_INGOT.get().asItem(),                     1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, ModItems.COLD_HEARTED_STEEL_INGOT.get().asItem(),         1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, ModItems.RINSEI_INGOT.get().asItem(),                     1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 30, ModItems.COLD_HEARTED_STEEL_INGOT.get().asItem(),           1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 15, ModItems.SUNKEN_SILVER_INGOT.get().asItem(),               1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 60, ModItems.SUNKEN_SILVER_HELMET.get().asItem(),             1),
@@ -127,7 +127,7 @@ public class NpcTradeCatalog {
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 95, ModItems.SUNKEN_SILVER_LEGGINGS.get().asItem(),           1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 55, ModItems.SUNKEN_SILVER_BOOTS.get().asItem(),               1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 120, ModItems.FOUR_DECOMPOSITION_GOSSIP.get().asItem(),          1),
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 80, ModItems.SOUL_GATHERING_BOTTLE_4.get().asItem(),       1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 8, ModItems.SOUL_GATHERING_BOTTLE_4.get().asItem(),       1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 10, ModItems.NEIDAN5.get().asItem(),                          1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 1, ModItems.RESET_SCROLL.get().asItem(), 1),
             new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, ModItems.NEIDAN6.get().asItem(),                          5)
@@ -135,32 +135,32 @@ public class NpcTradeCatalog {
 
     /** 金：80 级起可出现（85 级以上 NPC 必定至少包含 1 个） */
     private static final Quality GOLD = new Quality("金", 6, 0x55FFCC00, 80, -1, List.of(
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 10, ModItems.NEIDAN7.get().asItem(),                         1),
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 50, ModItems.NEIDAN8.get().asItem(),                         1),
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 60, ModItems.NEIDAN9.get().asItem(),                         1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, ModItems.NEIDAN7.get().asItem(),                         1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 5, ModItems.NEIDAN8.get().asItem(),                         1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 6, ModItems.NEIDAN9.get().asItem(),                         1),
 
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 1, ModItems.RESET_SCROLL.get().asItem(), 1),
 
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 22, ModItems.COLD_HEARTED_STEEL_HELMET.get().asItem(),        1),
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 35, ModItems.COLD_HEARTED_STEEL_CHESTPLATE.get().asItem(),   1),
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 30, ModItems.COLD_HEARTED_STEEL_LEGGINGS.get().asItem(),     1),
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 18, ModItems.COLD_HEARTED_STEEL_BOOTS.get().asItem(),        1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 2, ModItems.COLD_HEARTED_STEEL_HELMET.get().asItem(),        1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 3, ModItems.COLD_HEARTED_STEEL_CHESTPLATE.get().asItem(),   1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 3, ModItems.COLD_HEARTED_STEEL_LEGGINGS.get().asItem(),     1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, ModItems.COLD_HEARTED_STEEL_BOOTS.get().asItem(),        1),
 
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 20, ModItems.STARLIGHT_STONE.get().asItem(),                 1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 2, ModItems.STARLIGHT_STONE.get().asItem(),                 1),
 
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 20, ModItems.RINSEI_FORGING_TEMPLATE.get().asItem(),         1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 2, ModItems.RINSEI_FORGING_TEMPLATE.get().asItem(),         1),
 
             new TradeEntry(ModItems.COPPER_SOUL_COIN.get(), 64, ModItems.EYE_TRANSFORMATION.get().asItem(),              1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 15, ModItems.EYE_TRANSFORMATION.get().asItem(),              1),
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 3, ModItems.EYE_TRANSFORMATION.get().asItem(),              1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, ModItems.EYE_TRANSFORMATION.get().asItem(),              1),
 
             new TradeEntry(ModItems.COPPER_SOUL_COIN.get(), 128, ModItems.EYE_DEEP_SEA.get().asItem(),                    1),
             new TradeEntry(ModItems.SILVER_SOUL_COIN.get(), 64, ModItems.EYE_DEEP_SEA.get().asItem(),                    1),
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 10, ModItems.EYE_DEEP_SEA.get().asItem(),                    1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, ModItems.EYE_DEEP_SEA.get().asItem(),                    1),
 
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 25, ModItems.GUOSHI_BAHUANGJI.get().asItem(),                1),
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 20, ModItems.GUOSHI_LEIJINHU.get().asItem(),                 1),
-            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 25, ModItems.GUOSHI_PANSHIJUYUAN.get().asItem(),             1)
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 2, ModItems.GUOSHI_BAHUANGJI.get().asItem(),                1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 2, ModItems.GUOSHI_LEIJINHU.get().asItem(),                 1),
+            new TradeEntry(ModItems.GOLDEN_SOUL_COIN.get(), 2, ModItems.GUOSHI_PANSHIJUYUAN.get().asItem(),             1)
 
     ));
 

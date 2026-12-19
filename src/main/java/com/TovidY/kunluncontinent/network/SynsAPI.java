@@ -31,8 +31,11 @@ public interface SynsAPI {
     }
 
     static void synsEntityAttribute(Entity entity) {
-        if (entity instanceof LivingEntity livingEntity) {
-            entity.getCapability(MobAttributeCapabilityProvider.CAPABILITY).ifPresent(capability -> {
+        // ⚠️ 不能限定 LivingEntity：魂环实体 HunhuanEntity 直接继承 Entity（不是 LivingEntity）。
+        //    以前写成 `if (entity instanceof LivingEntity)` 会把魂环的属性包整个跳过，
+        //    导致客户端魂环 capability 永远是默认值（0 年 / 全 1），吸收总览读不到真实属性。
+        entity.getCapability(MobAttributeCapabilityProvider.CAPABILITY).ifPresent(capability -> {
+            if (entity instanceof LivingEntity livingEntity) {
                 AttributeInstance maxHealthAttr = livingEntity.getAttribute(Attributes.MAX_HEALTH);
                 if (maxHealthAttr != null) {
                     float myMaxHP = capability.getMaxshengming();
@@ -43,9 +46,9 @@ public interface SynsAPI {
                         }
                     }
                 }
-                NetworkHandler.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> entity),
-                        new SPacketEntityAttribute(entity.getId(), capability.serializeNBT()));
-            });
-        }
+            }
+            NetworkHandler.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> entity),
+                    new SPacketEntityAttribute(entity.getId(), capability.serializeNBT()));
+        });
     }
 }

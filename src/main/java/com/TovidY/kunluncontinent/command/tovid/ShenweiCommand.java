@@ -77,7 +77,7 @@ public class ShenweiCommand {
             NetworkHandler.sendToClient(new PacketSyncGodData(cap), player);
             SynsAPI.synsPlayerAttribute(player);
             context.getSource().sendSuccess(() -> Component.literal(
-                    "§a[昆仑大陆] 成功调用 resetGodSystem，已彻底剥离修士 §e"
+                    "§a 成功调用 resetGodSystem，已彻底剥离修士 §e"
                             + player.getScoreboardName() + " §a身上的所有神考数据！"), true);
         });
         return 1;

@@ -194,7 +194,7 @@ public class BankMenu extends AbstractContainerMenu {
     /** 操作结果：成功绿、失败黄。走聊天栏（面板左下不会被面板盖住）。 */
     private static void feedback(ServerPlayer player, BankAccount.Result result) {
         player.sendSystemMessage(Component.literal(
-                (result.success() ? "§a[昆仑银行] " : "§e[昆仑银行] ") + result.message()));
+                (result.success() ? "§a " : "§e ") + result.message()));
     }
 
     /**

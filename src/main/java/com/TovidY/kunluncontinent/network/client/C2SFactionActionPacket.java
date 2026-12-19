@@ -80,14 +80,14 @@ public class C2SFactionActionPacket {
                 case ADD_PLAYER -> addPlayer(player, this.target);
                 case REMOVE -> {
                     if (this.target != null && FactionAPI.remove(player, this.target)) {
-                        player.displayClientMessage(Component.literal("§a[阵营] 已移出同盟。"), true);
+                        player.displayClientMessage(Component.literal("§a 已移出同盟。"), true);
                         FactionAPI.sync(player);
                         FactionAPI.syncNearby(player);
                     }
                 }
                 case CLEAR -> {
                     FactionAPI.clear(player);
-                    player.displayClientMessage(Component.literal("§e[阵营] 同盟名单已清空。"), true);
+                    player.displayClientMessage(Component.literal("§e 同盟名单已清空。"), true);
                     FactionAPI.sync(player);
                     FactionAPI.syncNearby(player);
                 }
@@ -106,11 +106,11 @@ public class C2SFactionActionPacket {
         }
         Entity entity = level.getEntity(targetId);
         if (!(entity instanceof LivingEntity living) || living == player || !living.isAlive()) {
-            player.displayClientMessage(Component.literal("§c[阵营] 目标不存在或已消失。"), true);
+            player.displayClientMessage(Component.literal("§c 目标不存在或已消失。"), true);
             return;
         }
         if (living.distanceToSqr(player) > FactionAPI.ADD_RANGE * FactionAPI.ADD_RANGE) {
-            player.displayClientMessage(Component.literal("§c[阵营] 目标太远了。"), true);
+            player.displayClientMessage(Component.literal("§c 目标太远了。"), true);
             return;
         }
         if (living instanceof Player) {
@@ -131,41 +131,41 @@ public class C2SFactionActionPacket {
         }
         ServerPlayer other = player.server.getPlayerList().getPlayer(targetId);
         if (other == null) {
-            player.displayClientMessage(Component.literal("§c[阵营] 该玩家不在线。"), true);
+            player.displayClientMessage(Component.literal("§c 该玩家不在线。"), true);
             return;
         }
         switch (FactionAPI.requestPlayer(player, other)) {
             case OK -> {
             } // requestPlayer 内部已经发了两边提示
             case ALREADY -> player.displayClientMessage(
-                    Component.literal("§e[阵营] 你们已经是同盟了。"), true);
+                    Component.literal("§e 你们已经是同盟了。"), true);
             case FULL -> player.displayClientMessage(
-                    Component.literal("§c[阵营] 你的同盟玩家名额已满（30）。"), true);
+                    Component.literal("§c 你的同盟玩家名额已满（30）。"), true);
             default -> player.displayClientMessage(
-                    Component.literal("§c[阵营] 无法与目标结盟。"), true);
+                    Component.literal("§c 无法与目标结盟。"), true);
         }
     }
 
     private static void reportResult(ServerPlayer player, FactionAPI.Result result, String name) {
         switch (result) {
             case OK -> player.displayClientMessage(
-                    Component.literal("§a[阵营] " + name + " 已加入同盟。"), true);
+                    Component.literal("§a " + name + " 已加入同盟。"), true);
             case ALREADY -> player.displayClientMessage(
-                    Component.literal("§e[阵营] " + name + " 已经在同盟里了。"), true);
+                    Component.literal("§e " + name + " 已经在同盟里了。"), true);
             case FULL -> player.displayClientMessage(
-                    Component.literal("§c[阵营] 同盟生物名额已满（30）。"), true);
+                    Component.literal("§c 同盟生物名额已满（30）。"), true);
             case REFUSED -> player.displayClientMessage(
-                    Component.literal("§c[阵营] 该生物不愿与你同盟。"), true);
+                    Component.literal("§c 该生物不愿与你同盟。"), true);
             case TOO_STRONG -> player.displayClientMessage(
-                    Component.literal("§c[阵营] 该生物年限过高（≥8000 年），不愿与你同盟。"), true);
+                    Component.literal("§c 该生物年限过高（≥8000 年），不愿与你同盟。"), true);
             default -> player.displayClientMessage(
-                    Component.literal("§c[阵营] 无法加入该目标。"), true);
+                    Component.literal("§c 无法加入该目标。"), true);
         }
     }
 
     private static void giveWand(ServerPlayer player) {
         if (hasWand(player)) {
-            player.sendSystemMessage(Component.literal("§e[阵营] 背包里已经有一根盟约木棍了。"));
+            player.sendSystemMessage(Component.literal("§e 背包里已经有一根盟约木棍了。"));
             return;
         }
 

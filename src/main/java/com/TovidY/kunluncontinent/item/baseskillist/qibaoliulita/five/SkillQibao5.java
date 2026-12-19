@@ -14,11 +14,11 @@ import net.minecraft.world.effect.MobEffect;
  */
 public class SkillQibao5 extends BaseBuffSkill {
 
-    private static final float MIN = 0.80f;
-    private static final float MAX = 2.50f;
+    private static final float MIN = 0.20f;
+    private static final float MAX = 0.70f;
     public static final float UPKEEP = 1.0f;
 
-    @Override public float getBaseCost() { return 160f; }
+    @Override public float getBaseCost() { return 3f; }
     @Override public float getDamageMultiplier() { return 0f; }
     @Override public int getCastTime() { return 0; }
 

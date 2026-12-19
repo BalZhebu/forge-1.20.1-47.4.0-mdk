@@ -63,13 +63,13 @@ public class CPacketQibaoPanel {
                     if (!sender.getInventory().add(stack)) {
                         sender.drop(stack, false);
                     }
-                    sender.displayClientMessage(Component.literal("§b[七宝] 已发放白名单木棍：右键玩家加入常增幅名单"), true);
+                    sender.displayClientMessage(Component.literal("§b 已发放白名单木棍：右键玩家加入常增幅名单"), true);
                 }
                 case REMOVE -> {
                     try {
                         UUID id = UUID.fromString(msg.payload);
                         if (cap.removeQibaoWhitelist(id)) {
-                            sender.displayClientMessage(Component.literal("§7[七宝] 已从常增幅名单移除。"), true);
+                            sender.displayClientMessage(Component.literal("§7 已从常增幅名单移除。"), true);
                             SynsAPI.synsPlayerAttribute(sender);
                         }
                     } catch (IllegalArgumentException ignored) {

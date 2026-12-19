@@ -63,6 +63,10 @@ public class NetworkHandler {
         register(S2CFactionNearbyPacket.class, S2CFactionNearbyPacket::encode, S2CFactionNearbyPacket::decode, S2CFactionNearbyPacket::handle);
         register(C2SFactionActionPacket.class, C2SFactionActionPacket::encode, C2SFactionActionPacket::new, C2SFactionActionPacket::handle);
 
+        // 功法系统：面板操作（C2S）与结果提示（S2C）
+        register(C2SGongfaActionPacket.class, C2SGongfaActionPacket::encode, C2SGongfaActionPacket::new, C2SGongfaActionPacket::handle);
+        register(S2CGongfaFeedbackPacket.class, S2CGongfaFeedbackPacket::encode, S2CGongfaFeedbackPacket::decode, S2CGongfaFeedbackPacket::handle);
+
         // 技能编辑面板：改某个技能的伤害/范围倍率
         register(C2SSkillTuningPacket.class, C2SSkillTuningPacket::encode, C2SSkillTuningPacket::new, C2SSkillTuningPacket::handle);
 
@@ -115,6 +119,8 @@ public class NetworkHandler {
                 CPacketQibaoBuffTarget::decode, CPacketQibaoBuffTarget::handle);
         register(CPacketQibaoPanel.class, CPacketQibaoPanel::encode,
                 CPacketQibaoPanel::decode, CPacketQibaoPanel::handle);
+        register(S2CQibaoAuraPacket.class, S2CQibaoAuraPacket::encode,
+                S2CQibaoAuraPacket::decode, S2CQibaoAuraPacket::handle);
 
         INSTANCE.registerMessage(id, S2CSkillNotifyPacket.class, S2CSkillNotifyPacket::encode, S2CSkillNotifyPacket::decode, S2CSkillNotifyPacket::handle);
 

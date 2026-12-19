@@ -53,20 +53,20 @@ public class NpcDebugCommand {
     private static int giveBone(CommandSourceStack source, int nianxian) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
-            source.sendFailure(Component.literal("§c[调试] 该指令必须由玩家执行"));
+            source.sendFailure(Component.literal("§c 该指令必须由玩家执行"));
             return 0;
         }
         ItemStack stack = NpcBoneGenerator.debugCreateBone(nianxian);
         player.getInventory().add(stack);
         source.sendSuccess(() -> Component.literal(
-                "§a[调试] 已给予 1 枚 §b" + nianxian + " 年§a魂骨"), true);
+                "§a 已给予 1 枚 §b" + nianxian + " 年§a魂骨"), true);
         return 1;
     }
 
     private static int showBoneInfo(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
-            source.sendFailure(Component.literal("§c[调试] 该指令必须由玩家执行"));
+            source.sendFailure(Component.literal("§c 该指令必须由玩家执行"));
             return 0;
         }
         ServerLevel level = player.serverLevel();
@@ -75,7 +75,7 @@ public class NpcDebugCommand {
                 PlayerNpcEntity.class, player.getBoundingBox().inflate(16));
 
         if (found.isEmpty()) {
-            source.sendSuccess(() -> Component.literal("§7[调试] 16 格内没有 NPC"), false);
+            source.sendSuccess(() -> Component.literal("§7 16 格内没有 NPC"), false);
             return 0;
         }
 
@@ -100,7 +100,7 @@ public class NpcDebugCommand {
         final int count = found.size();
         final int bones = withBone;
         source.sendSuccess(() -> Component.literal(
-                "§6[调试] §f16 格内 §e" + count + " §f只 NPC，其中 §b" + bones + " §f只带魂骨\n" + text), false);
+                "§6 §f16 格内 §e" + count + " §f只 NPC，其中 §b" + bones + " §f只带魂骨\n" + text), false);
         return count;
     }
 
@@ -112,7 +112,7 @@ public class NpcDebugCommand {
         long sample = NpcBoneGenerator.rollNianxian(level);
 
         source.sendSuccess(() -> Component.literal(
-                "§6[概率] §f等级 §e" + level + "\n"
+                "§6 §f等级 §e" + level + "\n"
                         + "§7  年限范围样例：§b" + sample + " 年\n"
                         + "§7  第 1 枚自带概率：§b" + String.format("%.4f%%", has * 100)
                         + " §8(1/" + String.format("%.0f", 1.0 / has) + ")\n"

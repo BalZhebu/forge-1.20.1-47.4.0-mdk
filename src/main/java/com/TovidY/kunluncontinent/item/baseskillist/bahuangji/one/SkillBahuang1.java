@@ -94,7 +94,7 @@ public class SkillBahuang1 extends BaseSkillItem {
             }
 
             // 4. 提示信息
-            player.displayClientMessage(Component.literal("§4§l[第一魂技] §c八荒戟，出！"), true);
+            player.displayClientMessage(Component.literal("§4§l §c八荒戟，出！"), true);
 
             // 5. 播放霸气音效
             level.playSound(null, player.getX(), player.getY(), player.getZ(),

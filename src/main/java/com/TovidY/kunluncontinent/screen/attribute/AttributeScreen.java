@@ -118,9 +118,10 @@ public class AttributeScreen extends KunlunContainerScreen<AttributeMenu> implem
                     ? String.format("%,d / %,d", (long) player.getHealth(), (long) player.getMaxHealth())
                     : KunlunGuiHelper.formatLargeNumber(player.getHealth()) + " / " + KunlunGuiHelper.formatLargeNumber(player.getMaxHealth());
 
+            float maxMpVal = ModAttributeAPI.getMaxjingshenli(player);
             String mpStr = showFull
-                    ? String.format("%,d / %,d", (long) attributes.getJingshenli(), (long) attributes.getMaxjingshenli())
-                    : KunlunGuiHelper.formatLargeNumber(attributes.getJingshenli()) + " / " + KunlunGuiHelper.formatLargeNumber(attributes.getMaxjingshenli());
+                    ? String.format("%,d / %,d", (long) attributes.getJingshenli(), (long) maxMpVal)
+                    : KunlunGuiHelper.formatLargeNumber(attributes.getJingshenli()) + " / " + KunlunGuiHelper.formatLargeNumber(maxMpVal);
 
             String expStr = showFull
                     ? String.format("%,d / %,d", (long) attributes.getJingyan(), (long) attributes.getMaxjingyan())

@@ -128,19 +128,35 @@ public final class HunhuanNianxianUpgrader {
         if (nianxian < 10_000) {
             return new Baseline(150f + nianxian / 20f, 20f + nianxian / 10_000f * 10f, 2f, 25f, 10f, 250);
         }
+
+        // ==================== 万年以上：整体削一档 ====================
+        // 玩家实测：不怎么刷好环，后期暴击率也稳超 100%、暴伤数百。
+        // 原因是 `l` 基数（决定暴击率）本身就大，而 11 个环是【求和】的：
+        //   11 × 40 = 440% 暴击率。所以这里把万年以上的 `l` 砍到 15%，
+        // 同时生命（hpMult）和物攻（gMult）各砍到 55%。
+        // 万年以内不动 —— 前期手感保持不变。
+        final float CRIT_SCALE = 0.15f;    // 暴击率 / 暴伤 的缩放
+        final float ATK_SCALE = 0.55f;     // 物攻倍率缩放
+        final float HP_SCALE = 0.55f;      // 生命倍率缩放
+
         if (nianxian < 100_000) {
-            return new Baseline(400f + nianxian / 67f, 40f + nianxian / 100_000f * 10f, 3f, 40f, 10f, 750);
+            return new Baseline(400f + nianxian / 67f,
+                    (40f + nianxian / 100_000f * 10f) * CRIT_SCALE, 3f * ATK_SCALE, 40f * HP_SCALE, 10f, 750);
         }
         if (nianxian < 1_000_000) {
-            return new Baseline(888f + nianxian / 133f, 50f + nianxian / 1_000_000f * 10f, 5f, 60f, 10f, 3_750);
+            return new Baseline(888f + nianxian / 133f,
+                    (50f + nianxian / 1_000_000f * 10f) * CRIT_SCALE, 5f * ATK_SCALE, 60f * HP_SCALE, 10f, 3_750);
         }
         if (nianxian < 10_000_000) {
-            return new Baseline(2560f + nianxian / 500f, 100f + nianxian / 10_000_000f * 20f, 10f, 200f, 150f, 15_000);
+            return new Baseline(2560f + nianxian / 500f,
+                    (100f + nianxian / 10_000_000f * 20f) * CRIT_SCALE, 10f * ATK_SCALE, 200f * HP_SCALE, 150f, 15_000);
         }
         if (nianxian < 100_000_000) {
-            return new Baseline(6400f + nianxian / 1000f, 200f + nianxian / 100_000_000f * 50f, 25f, 500f, 400f, 100_000);
+            return new Baseline(6400f + nianxian / 1000f,
+                    (200f + nianxian / 100_000_000f * 50f) * CRIT_SCALE, 25f * ATK_SCALE, 500f * HP_SCALE, 400f, 100_000);
         }
-        return new Baseline(15000f + nianxian / 2000f, 500f + nianxian / 1_000_000_000f * 100f, 60f, 1200f, 1000f, 500_000);
+        return new Baseline(15000f + nianxian / 2000f,
+                (500f + nianxian / 1_000_000_000f * 100f) * CRIT_SCALE, 60f * ATK_SCALE, 1200f * HP_SCALE, 1000f, 500_000);
     }
 
     // ==================================================================================

@@ -70,6 +70,11 @@ public class ModItemModelsProvider extends ItemModelProvider {
             basicItem(itemRegistry.get());
         }
 
+        //功法物品
+        for (RegistryObject<Item> itemRegistry : ModItems.GONGFALIST){
+            basicItem(itemRegistry.get());
+        }
+
         //武魂果实
         for (RegistryObject<Item> itemRegistry : ModItems.WUHUNGUOSHI){
             basicItem(itemRegistry.get());

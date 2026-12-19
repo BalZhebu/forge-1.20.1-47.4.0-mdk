@@ -37,7 +37,7 @@ public final class BankExchange {
      * <p>注意是「次数」不是「数量」：点一次「全部」也只算 1 次。所以想搬大额就调大单次数量，
      * 想限制搬砖就卡次数 —— 两者互不影响。</p>
      */
-    public static final int DAILY_LIMIT = 100;
+    public static final int DAILY_LIMIT = 50;   // 每日兑换次数（原来 100，减半防批量换银）
 
     /**
      * 交易方向。

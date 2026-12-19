@@ -77,7 +77,7 @@ public class NpcSpawnCommand {
 
         ServerPlayer player = source.getPlayer();
         if (player == null) {
-            source.sendFailure(Component.literal("§c[昆仑大陆] 该指令必须由玩家执行"));
+            source.sendFailure(Component.literal("§c 该指令必须由玩家执行"));
             return 0;
         }
         ServerLevel serverLevel = player.serverLevel();
@@ -86,7 +86,7 @@ public class NpcSpawnCommand {
         // 1. 拆出年限（末尾纯数字）+ 皮肤名
         Resolved resolved = resolveSkin(raw);
         if (resolved == null) {
-            source.sendFailure(Component.literal("§c[昆仑大陆] 未找到 NPC 皮肤 §e[" + raw + "]§c！"
+            source.sendFailure(Component.literal("§c 未找到 NPC 皮肤 §e[" + raw + "]§c！"
                     + "\n§7  可用名字：§f" + String.join(" §7/ §f", skinNames())
                     + "\n§7  也可以在名字后加年限（必带骨）：§f/kunluncontinent npc 99 暮雨 1000000"
                     + "\n§7  再加枚数（1~7，调试用）：§f/kunluncontinent npc 99 暮雨 1000000 7"));
@@ -125,7 +125,7 @@ public class NpcSpawnCommand {
         }
 
         source.sendSuccess(() -> Component.literal(
-                "§a[昆仑大陆] 成功召唤 NPC: §e" + npc.getName().getString()
+                "§a 成功召唤 NPC: §e" + npc.getName().getString()
                         + " §a(等级: §6" + level + "§a)"
                         + boneInfo
                         + (finalBoneCount > 0 ? "\n§7  杀掉它会掉出身上全部 §b" + finalBoneCount + " §7枚魂骨" : "")),

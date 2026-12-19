@@ -142,7 +142,7 @@ public final class LanyinShield {
         event.setCanceled(true);
         player.removeEffect(com.TovidY.kunluncontinent.potion.ModEffects.MIRROR_SHIELD.get());
 
-        player.displayClientMessage(Component.literal("§a§l[邪魔镜破碎]"), true);
+        player.displayClientMessage(Component.literal("§a§l邪魔镜破碎"), true);
         if (player.isAlive()) {
             blast(player, shield.blastDamage);
         }

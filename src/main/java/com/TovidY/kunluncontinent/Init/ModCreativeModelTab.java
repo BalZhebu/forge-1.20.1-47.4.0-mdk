@@ -55,6 +55,7 @@ public class ModCreativeModelTab {
 
                                         ModItems.PUTONGITEM.stream(),
                                         ModItems.NORMALITEMSLIST.stream(),
+                                        ModItems.GONGFALIST.stream(),
                                         ModBlocks.MODBLOCKS.stream(),
                                         Stream.of(ModBlocks.UNDERWATER_ALTAR),
                                         ModItems.HUNGULIST.stream(),

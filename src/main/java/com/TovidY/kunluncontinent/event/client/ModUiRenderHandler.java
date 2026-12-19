@@ -63,7 +63,7 @@ public class ModUiRenderHandler {
             Font font = Minecraft.getInstance().font;
             String timeStr = String.format("%02d:%02d", seconds / 60, seconds % 60);
             int textColor = (seconds <= 10) ? 0xFF5555 : 0x55FFFF;
-            Component labelComponent = Component.literal("[幻境剩余时间] ").withStyle(Style.EMPTY.withColor(0xFF55FF));
+            Component labelComponent = Component.literal(" ").withStyle(Style.EMPTY.withColor(0xFF55FF));
             Component timeComponent = Component.literal(timeStr).withStyle(Style.EMPTY.withColor(textColor));
             Component finalComponent = Component.empty().append(labelComponent).append(timeComponent);
             int width = event.getWindow().getGuiScaledWidth();
@@ -81,7 +81,7 @@ public class ModUiRenderHandler {
                 pose.pushPose();
 
                 // 应用平移与缩放
-                pose.translate(0.0f, (float) cap.getUiOffsetY(), 0.0f);
+                pose.translate((float) cap.getUiOffsetX(), (float) cap.getUiOffsetY(), 0.0f);
                 float scale = cap.getUiScale();
                 pose.scale(scale, scale, 1.0f);
 
@@ -139,7 +139,7 @@ public class ModUiRenderHandler {
                     pose.pushPose();
 
                     // 应用平移与缩放
-                    pose.translate(0.0f, (float) cap.getUiOffsetY(), 0.0f);
+                    pose.translate((float) cap.getUiOffsetX(), (float) cap.getUiOffsetY(), 0.0f);
                     float scale = cap.getUiScale();
                     pose.scale(scale, scale, 1.0f);
 

@@ -53,8 +53,8 @@ public class AllyWandItem extends Item {
         if (player.isShiftKeyDown()) {
             boolean removed = FactionAPI.remove(player, target.getUUID());
             player.displayClientMessage(Component.literal(removed
-                    ? "§e[阵营] 已将 " + target.getName().getString() + " 移出同盟。"
-                    : "§7[阵营] 目标不在此白名单内。"), true);
+                    ? "§e 已将 " + target.getName().getString() + " 移出同盟。"
+                    : "§7 目标不在此白名单内。"), true);
             if (removed) {
                 FactionAPI.sync(player);
                 FactionAPI.syncNearby(player);
@@ -68,11 +68,11 @@ public class AllyWandItem extends Item {
                 case OK -> {
                 }
                 case ALREADY -> player.displayClientMessage(
-                        Component.literal("§e[阵营] 你们已经是同盟了。"), true);
+                        Component.literal("§e 你们已经是同盟了。"), true);
                 case FULL -> player.displayClientMessage(
-                        Component.literal("§c[阵营] 你的同盟玩家名额已满（30）。"), true);
+                        Component.literal("§c 你的同盟玩家名额已满（30）。"), true);
                 default -> player.displayClientMessage(
-                        Component.literal("§c[阵营] 无法与目标结盟。"), true);
+                        Component.literal("§c 无法与目标结盟。"), true);
             }
             return true;
         }

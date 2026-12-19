@@ -45,9 +45,13 @@ import java.util.UUID;
  * 目标一旦离开范围（或施法者关掉该增益），条目就被清除，
  * <b>再回到范围不会自动恢复，必须重新选一次</b>。</p>
  *
- * <h3>精神力口径（用户定）</h3>
+ * <h3>精神力口径（用户定，2026-12-16 重调）</h3>
  * <p>每秒维持费 = {@code 该技能的单次消耗 × (1 + 该技能的受益人数)}；
  * 受益人数 = 在范围内的白名单目标 + 该技能的临时目标。精神力不够 → 该增益自动关闭。</p>
+ *
+ * <p>⚠️ 1~6 魂技的 {@code getBaseCost()} 现在是<b>每秒消耗基数</b>（1~4，最终 ×2 =
+ * 2~8/秒/份：力4/速2/魂6/防4/攻6/增8），不再是传统的一次性消耗 —— 它们的 {@code hasUpfrontCost()} 为 false。
+ * 最早 100~220 的旧基数会把 240~440/秒 按在头上（79 级 7600 上限撑不过几十秒），已弃用。</p>
  */
 public final class QibaoSupport {
 
@@ -58,9 +62,9 @@ public final class QibaoSupport {
 
     /** 六个增益的 effect（下标 0~5 对应第一~六魂技）。 */
     private static final MobEffect[] EFFECTS = new MobEffect[6];
-    /** 各魂技的增幅区间（与技能类里的 MIN/MAX 保持一致）。 */
-    private static final float[] MIN = {0.40f, 0.50f, 0.60f, 0.70f, 0.80f, 0.75f};
-    private static final float[] MAX = {2.00f, 2.10f, 2.20f, 2.30f, 2.50f, 2.40f};
+    /** 各魂技的增幅区间（与技能类里的 MIN/MAX 保持一致；2026-12-16 整体削弱）。 */
+    private static final float[] MIN = {0.15f, 0.15f, 0.25f, 0.20f, 0.20f, 0.15f};
+    private static final float[] MAX = {0.60f, 0.60f, 0.80f, 0.80f, 0.70f, 0.60f};
     /** 与技能 getToggleId 对应。 */
     private static final String[] TOGGLE_IDS = {
             "qibao_li", "qibao_su", "qibao_hun", "qibao_fang", "qibao_gong", "qibao_zeng"
@@ -88,6 +92,24 @@ public final class QibaoSupport {
     /** 敌对生物不能吃增幅。 */
     public static boolean isHostile(LivingEntity entity) {
         return entity instanceof Enemy;
+    }
+
+    /**
+     * 该实体身上「七宝系效果」的数量 = 脚下光环的道数（六个增益 + 真身，最多 7）。
+     *
+     * <p>服务端 {@code QibaoAuraSync} 用它下发，客户端按道数渲染。</p>
+     */
+    public static int ringsOn(LivingEntity entity) {
+        int n = 0;
+        for (int i = 0; i < EFFECTS.length; i++) {
+            if (entity.hasEffect(effect(i))) {
+                n++;
+            }
+        }
+        if (entity.hasEffect(ModEffects.QIBAOLIULITA_ZHENSHEN.get())) {
+            n++;
+        }
+        return n;
     }
 
     private static MobEffect effect(int slotIndex) {
@@ -335,7 +357,7 @@ public final class QibaoSupport {
         int remaining = Math.max(0, capacity(cap.getDengji())
                 - whitelistTargets(caster, cap).size() - activeTempCount(caster));
         caster.displayClientMessage(Component.literal(
-                "§b[临时增幅] " + target.getName().getString() + " §7（剩余名额 " + remaining
+                "§b " + target.getName().getString() + " §7（剩余名额 " + remaining
                         + "，离开范围后需重新选择）"), true);
         SynsAPI.synsPlayerAttribute(caster);
         return true;

@@ -96,6 +96,10 @@ public class ModMenuTypes {
     public static final RegistryObject<MenuType<com.TovidY.kunluncontinent.screen.attribute.faction.FactionMenu>> FACTION_MENU =
             registerMenuType("faction_menu", com.TovidY.kunluncontinent.screen.attribute.faction.FactionMenu::create);
 
+    /** 属性面板里的「功法系统」页签：无槽位（面板为纯绘制），操作走 C2S/S2C 包。 */
+    public static final RegistryObject<MenuType<com.TovidY.kunluncontinent.screen.attribute.gongfa.GongfaMenu>> GONGFA_MENU =
+            registerMenuType("gongfa_menu", com.TovidY.kunluncontinent.screen.attribute.gongfa.GongfaMenu::create);
+
     private static <T extends AbstractContainerMenu> RegistryObject<MenuType<T>> registerMenuType(String name, IContainerFactory<T> factory) {
         return MENUS.register(name, () -> net.minecraftforge.common.extensions.IForgeMenuType.create(factory));
     }
@@ -123,6 +127,8 @@ public class ModMenuTypes {
             MenuScreens.register(BANK_TAB_MENU.get(), BankStorageScreen::new);
             MenuScreens.register(FACTION_MENU.get(),
                     com.TovidY.kunluncontinent.screen.attribute.faction.FactionScreen::new);
+            MenuScreens.register(GONGFA_MENU.get(),
+                    com.TovidY.kunluncontinent.screen.attribute.gongfa.GongfaScreen::new);
         }
     }
 }

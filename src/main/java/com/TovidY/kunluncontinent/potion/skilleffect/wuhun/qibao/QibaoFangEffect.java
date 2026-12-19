@@ -22,7 +22,7 @@ public class QibaoFangEffect extends QibaoBuffEffect {
 
     @Override
     public float getMaxshengming(LivingEntity entity, Map.Entry<MobEffect, MobEffectInstance> entry, float value) {
-        return value * ratio(entry);
+        return value * ratio(entry) * 0.5f;   // 2026-12-16 削弱：生命只吃一半比例（+10%~40%）
     }
 
     // ---- 其余属性不增幅 ----

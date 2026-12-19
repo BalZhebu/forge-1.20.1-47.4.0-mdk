@@ -70,8 +70,8 @@ public class MoneyBagLootTable {
                 // 金魂币 (权重  10 /  1.0%)：数量 1 ~ 1（极低概率彩蛋）
                 return List.of(
                         new DropEntry(ModItems.COPPER_SOUL_COIN.get(), 1, 5, 890),
-                        new DropEntry(ModItems.SILVER_SOUL_COIN.get(), 1, 1, 100),
-                        new DropEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, 1, 10)
+                        new DropEntry(ModItems.SILVER_SOUL_COIN.get(), 1, 1, 105),
+                        new DropEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, 1, 5)
                 );
 
             case MIDDLE:
@@ -81,8 +81,8 @@ public class MoneyBagLootTable {
                 // 金魂币 (权重  5 /  5%)：数量 1 ~ 1
                 return List.of(
                         new DropEntry(ModItems.COPPER_SOUL_COIN.get(), 5, 15, 65),
-                        new DropEntry(ModItems.SILVER_SOUL_COIN.get(), 1, 3, 30),
-                        new DropEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, 1, 5)
+                        new DropEntry(ModItems.SILVER_SOUL_COIN.get(), 1, 3, 32),
+                        new DropEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, 1, 3)
                 );
 
             case BIG:
@@ -92,8 +92,8 @@ public class MoneyBagLootTable {
                 // 金魂币 (权重 15 / 15%)：数量 1 ~ 2
                 return List.of(
                         new DropEntry(ModItems.COPPER_SOUL_COIN.get(), 15, 25, 35),
-                        new DropEntry(ModItems.SILVER_SOUL_COIN.get(), 3, 6, 50),
-                        new DropEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, 2, 15)
+                        new DropEntry(ModItems.SILVER_SOUL_COIN.get(), 3, 6, 58),
+                        new DropEntry(ModItems.GOLDEN_SOUL_COIN.get(), 1, 2, 7)
                 );
 
             default:

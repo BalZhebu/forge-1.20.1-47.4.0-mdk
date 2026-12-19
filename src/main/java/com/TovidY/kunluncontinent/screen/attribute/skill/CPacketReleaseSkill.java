@@ -275,8 +275,19 @@ public class CPacketReleaseSkill {
         }
 
         float costMultiplier = skill.getCostMultiplier(nianxian);
+
+        // ==================== 重复释放惩罚 ====================
+        // peek 只读：本次"将是第几次"。窗口 5 分钟，过期从 1 开始。
+        // 只有真正释放成功才 commit，所以冷却中连点/精神力不足的尝试不会累加。
+        int repeatCount = com.TovidY.kunluncontinent.event.server.SkillRepeatTracker
+                .peek(player, skill);
+        int freeTimes = com.TovidY.kunluncontinent.event.server.SkillRepeatTracker
+                .freeTimes(player);
+        float repeatCostMul = com.TovidY.kunluncontinent.event.server.SkillRepeatTracker
+                .costMultiplier(repeatCount, freeTimes);
+
         // 带技能调参的消耗（伤害/范围倍率会改变精神力需求，见 SkillTuning）
-        float finalCost = skill.getFinalCost(player, costMultiplier);
+        float finalCost = skill.getFinalCost(player, costMultiplier) * repeatCostMul;
         if (skill.hasUpfrontCost() && cap.getJingshenli() < finalCost) {
             if (!mode.quiet()) {
                 player.displayClientMessage(
@@ -289,7 +300,9 @@ public class CPacketReleaseSkill {
 
         long lastUsed = cap.getSkillLastUsedTime(currentWuhun, slot);
         long currentTime = player.level().getGameTime();
-        int cooldownTicks = skill.getCooldownTicks();
+        // 冷却也吃惩罚倍率（指数 ×2）。溢出由 applyCooldown 内部夹住。
+        int cooldownTicks = com.TovidY.kunluncontinent.event.server.SkillRepeatTracker
+                .applyCooldown(skill.getCooldownTicks(), repeatCount, freeTimes);
         if (currentTime - lastUsed < cooldownTicks) {
             if (!mode.quiet()) {
                 float remainingSeconds = (cooldownTicks - (currentTime - lastUsed)) / 20.0f;
@@ -300,6 +313,12 @@ public class CPacketReleaseSkill {
             }
             return Result.ON_COOLDOWN;
         }
+
+        // ==================== 重复释放：此时所有校验都通过了 ====================
+        // ⚠️ commit 必须在这里（校验通过后、handleRelease/startCasting 之前）：
+        //    瞬发技能在 handleRelease 内部就调 applyPenalty 扣精神力 ——
+        //    如果那时还没 commit，扣费侧读到的会是【上一次】的计数，惩罚永远晚一档。
+        com.TovidY.kunluncontinent.event.server.SkillRepeatTracker.commit(player, skill);
 
         int castTime = skill.getCastTime();
         if (castTime > 0) {
@@ -345,7 +364,11 @@ public class CPacketReleaseSkill {
         }
         if (cast) {
             cap.setSkillLastUsedTime(currentWuhun, slot, currentTime);
-        } else if (!mode.quiet()) {
+        } else {
+            // 释放失败 = 这次没算数，撤回上面的 commit
+            com.TovidY.kunluncontinent.event.server.SkillRepeatTracker.rollback(player, skill);
+        }
+        if (!cast && !mode.quiet()) {
             // ⚠️ handleRelease 返回 false 原来是**静默**的（只有它自己内部才知道原因），
             //    玩家看到的现象就是"按了技能完全没反应"。这里必须给反馈。
             player.displayClientMessage(Component.literal("§c魂技未能生效（冷却中或精神力不足）"), true);

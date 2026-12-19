@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 给「不能改 customName」的怪物补上「-----X年」的<b>显示名</b>。
+ * 给「不能改 customName」的怪物补上「-----X年」的<b>显示名</b>，
+ * 并在客户端按本地玩家配置决定是否追加「| 最少精神力消耗：XXX」。
  *
  * <h3>为什么需要这个 Mixin</h3>
  * <p>正常情况下年限是写进 {@code entity.setCustomName(...)} 的，但有些 mod 把
@@ -31,52 +32,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <ul>
  *   <li><b>只改显示</b>：注入 {@link Entity#getDisplayName()} 的返回值，
  *       不写 NBT、不碰 {@code customName}，对去刷/上限/驯服判定零影响；</li>
- *   <li><b>只兜底</b>：{@code hasCustomName()} 为真时直接放行（普通怪早就把年限写进
- *       customName 了，再拼一次会变成「宇宙鳕鱼-----12年-----12年」）；</li>
+ *   <li><b>只兜底</b>：{@code hasCustomName()} 为真时直接在其显示名上处理；</li>
  *   <li><b>两端都生效</b>：客户端实体的 {@code MobAttributeCapability} 由
  *       {@code SPacketEntityAttribute} 同步（{@code ClientPacketHandlers#entityAttribute}），
  *       所以渲染时拿得到年限；服务端的死亡消息、聊天、BossBar 同样走 getDisplayName()。</li>
  * </ul>
  *
- * <h3>性能</h3>
- * <p>{@code getDisplayName()} 每帧会被渲染层调用多次，所以只缓存拼好的<b>字符串</b>
- * （年限变了才重拼），每次调用新建一个 literal —— 和原版「每次都 copy 一份」的开销同级，
- * 而且返回的是全新对象，不用担心调用方修改污染缓存。</p>
+ * <p><b>「吸收魂环消耗显示」</b>：因为生物名会写进实体 NBT，一旦写死就无法按玩家隐藏；
+ * 所以后缀<b>只在客户端显示时</b>按本地玩家的配置位动态拼接（关掉即不拼），
+ * 完全不进 customName。</p>
  */
 @Mixin(Entity.class)
 public abstract class MixinEntityDisplayName {
-
-    /** 缓存的显示文本（只缓存字符串，避免返回可变的共享 Component）。 */
-    @Unique
-    private String kunlun$labelText;
-
-    /** 缓存对应的年限，变了就重拼。 */
-    @Unique
-    private long kunlun$labelNianxian = -1L;
-
-    @Inject(method = "getDisplayName", at = @At("RETURN"), cancellable = true)
-    private void kunlun$appendNianxian(CallbackInfoReturnable<Component> cir) {
-        Entity self = (Entity) (Object) this;
-        // 只处理「被动过手脚、没敢写 customName」的那类怪
-        if (!(self instanceof Mob mob) || mob.hasCustomName()) {
-            return;
-        }
-
-        MobAttributeCapability cap = mob.getCapability(MobAttributeCapabilityProvider.CAPABILITY).orElse(null);
-        if (cap == null) {
-            return;
-        }
-        long nianxian = cap.getNianxian();
-        if (nianxian <= 0) {
-            return;
-        }
-
-        if (kunlun$labelText == null || kunlun$labelNianxian != nianxian) {
-            kunlun$labelNianxian = nianxian;
-            kunlun$labelText = mob.getName().getString() + "-----" + kunlun$colorPrefix(nianxian) + nianxian + "年";
-        }
-        cir.setReturnValue(Component.literal(kunlun$labelText));
-    }
 
     /** 与 {@code CapabilityRegistryHandler} 里的分档完全一致，避免两处颜色对不上。 */
     @Unique
@@ -87,5 +54,52 @@ public abstract class MixinEntityDisplayName {
         if (nianxian >= 1000L) return "§5";
         if (nianxian >= 100L) return "§e";
         return "§f";
+    }
+
+    @Inject(method = "getDisplayName", at = @At("RETURN"), cancellable = true)
+    private void kunlun$appendNianxian(CallbackInfoReturnable<Component> cir) {
+        Entity self = (Entity) (Object) this;
+        if (!(self instanceof Mob mob)) {
+            return;
+        }
+        MobAttributeCapability cap = mob.getCapability(MobAttributeCapabilityProvider.CAPABILITY).orElse(null);
+        if (cap == null) {
+            return;
+        }
+        long nianxian = cap.getNianxian();
+        if (nianxian <= 0) {
+            return;
+        }
+
+        boolean hasCustom = mob.hasCustomName();
+        Component current = cir.getReturnValue();
+        if (hasCustom && current == null) {
+            return;
+        }
+
+        String text;
+        if (!hasCustom) {
+            // 兜底：customName 被回滚的怪，显示名自己拼年限
+            text = mob.getName().getString() + "-----" + kunlun$colorPrefix(nianxian) + nianxian + "年";
+        } else {
+            text = current.getString();
+        }
+
+        boolean client = self.level() != null && self.level().isClientSide;
+        if (client) {
+            // 客户端渲染名牌时按本地玩家配置动态拼接「| 最少精神力消耗：XXX」
+            String withCost = com.TovidY.kunluncontinent.event.client.AbsorbCostNameTagHandler
+                    .applyCostSuffix(text, nianxian);
+            if (withCost.equals(text) && hasCustom) {
+                return; // 没变化且是自定义名：保留原 Component（不丢其它 mod 的样式/事件）
+            }
+            text = withCost;
+        } else if (!hasCustom) {
+            // 服务端仅兜底年限显示；消耗后缀是纯客户端按玩家配置渲染的，不写进名字
+        } else {
+            return; // 服务端自定义名保持原样
+        }
+
+        cir.setReturnValue(Component.literal(text));
     }
 }

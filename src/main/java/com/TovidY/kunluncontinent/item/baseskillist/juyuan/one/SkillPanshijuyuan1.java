@@ -53,7 +53,10 @@ public class SkillPanshijuyuan1 extends BaseSkillItem {
         player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
             float currentJs = cap.getJingshenli();
             float finalCost = 95f * costMultiplier
-                    * com.TovidY.kunluncontinent.item.baseskillist.SkillTuning.costFactor(player, this);
+                    * com.TovidY.kunluncontinent.item.baseskillist.SkillTuning.costFactor(player, this)
+                    // 重复释放惩罚：这个覆写绕过了父类 applyPenalty，必须自己乘
+                    * com.TovidY.kunluncontinent.event.server.SkillRepeatTracker
+                            .costMultiplierFor(player, this);
             cap.setJingshenli(Math.max(0, currentJs - finalCost));
         });
     }

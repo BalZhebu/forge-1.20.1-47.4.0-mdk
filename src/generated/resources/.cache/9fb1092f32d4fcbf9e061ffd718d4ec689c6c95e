@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-07T16:47:26.9375183	Recipes
+// 1.20.1	2026-12-18T22:52:12.2984933	Recipes
 81907d094d364a0defe0c60192246ba60fc68407 data/kunluncontinent/advancements/recipes/building_blocks/divine_realm_planks.json
 02d3818a9afddbb3f60c51e2b143f20dcb222b5a data/kunluncontinent/advancements/recipes/combat/cloud_patterned_bronze_boots.json
 72929926456f0725762eafe4e20e09bdb89c9613 data/kunluncontinent/advancements/recipes/combat/cloud_patterned_bronze_chestplate.json
@@ -182,6 +182,7 @@ ec346af1888ae08a98f2e888e721cb6955fc1203 data/kunluncontinent/recipes/hunhuan_st
 c5356779ccebcb71bc189c654ce024aab1df3d1d data/kunluncontinent/recipes/hunhuan_storage_two.json
 b695e971153a04159611030c05548c27d487a35c data/kunluncontinent/recipes/hunling_altar.json
 a815aefdee39ab03f4cf99f36379e00ce6f5fc72 data/kunluncontinent/recipes/hunling_altar_base.json
+6d9de17858d2e8e35af678d1c63c5cbb3ed91c5b data/kunluncontinent/recipes/hunling_qiluo_yujinxiang.json
 db6c556803adf7c9bb73de87b8fbd6c47ca71c51 data/kunluncontinent/recipes/hunling_ritual_deep_sea_offering.json
 e05d94fbf3065ae296209faba403af3e8788c4c6 data/kunluncontinent/recipes/hunling_ritual_deep_sea_offering_enchanted.json
 7a4b59610b76e7fce7fd3b5b3a5bcbce69616484 data/kunluncontinent/recipes/hunling_ritual_demon_whale_medal.json

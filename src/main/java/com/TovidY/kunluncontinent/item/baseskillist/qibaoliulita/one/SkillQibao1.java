@@ -16,12 +16,12 @@ import net.minecraft.world.effect.MobEffect;
  */
 public class SkillQibao1 extends BaseBuffSkill {
 
-    private static final float MIN = 0.40f;
-    private static final float MAX = 2.00f;
+    private static final float MIN = 0.15f;
+    private static final float MAX = 0.60f;
     /** 武魂维持倍率保持 1（七宝增益的维持费改为 {@code QibaoSupport} 按人头显式收费）。 */
     public static final float UPKEEP = 1.0f;
 
-    @Override public float getBaseCost() { return 120f; }
+    @Override public float getBaseCost() { return 2f; }
     @Override public float getDamageMultiplier() { return 0f; }
     @Override public int getCastTime() { return 0; }
 

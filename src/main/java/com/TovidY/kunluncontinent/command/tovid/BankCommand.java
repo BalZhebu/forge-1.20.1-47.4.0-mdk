@@ -73,14 +73,14 @@ public final class BankCommand {
         BankAccount.Coin coin = parseCoin(coinArg);
         if (coin == null) {
             context.getSource().sendFailure(Component.literal(
-                    "§c[昆仑大陆] 未知币种：§e" + coinArg + "§c。可用：gold / silver / copper（金 / 银 / 铜）"));
+                    "§c 未知币种：§e" + coinArg + "§c。可用：gold / silver / copper（金 / 银 / 铜）"));
             return 0;
         }
 
         PlayerAttributeCapability cap = BankAccount.capability(target);
         if (cap == null) {
             context.getSource().sendFailure(Component.literal(
-                    "§c[昆仑大陆] 读不到玩家 §e" + target.getName().getString() + " §c的属性数据，存入失败。"));
+                    "§c 读不到玩家 §e" + target.getName().getString() + " §c的属性数据，存入失败。"));
             return 0;
         }
 
@@ -91,7 +91,7 @@ public final class BankCommand {
 
         if (added <= 0) {
             context.getSource().sendFailure(Component.literal(
-                    "§c[昆仑大陆] §e" + target.getName().getString() + " §c的" + coin.displayName()
+                    "§c §e" + target.getName().getString() + " §c的" + coin.displayName()
                             + "已达上限 §e" + fmt(BankAccount.MAX_STORED) + "§c，无法再存入。"));
             return 0;
         }
@@ -106,12 +106,12 @@ public final class BankCommand {
                 : "";
 
         context.getSource().sendSuccess(() -> Component.literal(
-                "§a[昆仑大陆] 已向 §e" + name + " §a的银行存入 §e" + fmt(added) + " §a枚 §e"
+                "§a 已向 §e" + name + " §a的银行存入 §e" + fmt(added) + " §a枚 §e"
                         + coin.displayName() + "§a" + truncated
                         + "，当前余额：§e" + fmt(after) + "§7 / " + fmt(BankAccount.MAX_STORED)), true);
 
         target.sendSystemMessage(Component.literal(
-                "§6[昆仑银行] §a你的账户收到 §e" + fmt(added) + " §a枚 §e" + coin.displayName()
+                "§6 §a你的账户收到 §e" + fmt(added) + " §a枚 §e" + coin.displayName()
                         + "§a（管理员发放）。当前余额：§e" + fmt(after)));
 
         return added;

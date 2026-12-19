@@ -50,8 +50,8 @@ public class QibaoWandItem extends Item {
         if (player.isShiftKeyDown()) {
             boolean removed = cap.removeQibaoWhitelist(target.getUUID());
             player.displayClientMessage(Component.literal(removed
-                    ? "§e[七宝] 已将 " + target.getName().getString() + " 移出常增幅名单。"
-                    : "§7[七宝] 目标不在名单内。"), true);
+                    ? "§e 已将 " + target.getName().getString() + " 移出常增幅名单。"
+                    : "§7 目标不在名单内。"), true);
             if (removed) {
                 SynsAPI.synsPlayerAttribute(player);
             }

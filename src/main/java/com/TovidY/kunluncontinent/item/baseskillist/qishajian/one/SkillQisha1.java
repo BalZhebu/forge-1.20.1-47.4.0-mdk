@@ -91,7 +91,7 @@ public class SkillQisha1 extends BaseSkillItem {
             fx.burst(ParticleTypes.SOUL_FIRE_FLAME, base.add(0, 0.8, 0), 20, 0.6, true);
         }
 
-        player.displayClientMessage(Component.literal("§4§l[第一魂技] §c七杀剑，现！"), true);
+        player.displayClientMessage(Component.literal("§4§l §c七杀剑，现！"), true);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.6f, 1.3f);
     }

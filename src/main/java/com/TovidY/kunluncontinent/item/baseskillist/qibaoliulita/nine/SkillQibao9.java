@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
  * <ul>
  *   <li><b>绝对无敌 5 秒</b>（{@code QibaoProtectionHandler} 挡一切伤害）；</li>
  *   <li>期间<b>防御力整体清零</b>（{@code ModAttributeAPI#getFangyu} 顶部拦截）；</li>
- *   <li>施放瞬间的最终防御 ×1.5 作为<b>固定物攻</b>加回来（快照存 persistentData）。</li>
+ *   <li>施放瞬间的最终防御 ×1.0 作为<b>固定物攻</b>加回来（快照存 persistentData）。</li>
  * </ul>
  */
 public class SkillQibao9 extends BaseSkillItem {
@@ -25,9 +25,9 @@ public class SkillQibao9 extends BaseSkillItem {
     public static final String NBT_FANGYU_SNAPSHOT = "KL_QibaoFangyuSnapshot";
 
     /** 防御 → 物攻的转化倍率。 */
-    public static final float FANGYU_TO_GONGJI = 1.5f;
+    public static final float FANGYU_TO_GONGJI = 1.0f;
 
-    @Override public float getBaseCost() { return 800f; }
+    @Override public float getBaseCost() { return 600f; }
     @Override public float getDamageMultiplier() { return 0f; }
     @Override public int getCastTime() { return 0; }
 

@@ -8,6 +8,7 @@ import com.TovidY.kunluncontinent.event.client.PWRenderPlayerEvent;
 import com.TovidY.kunluncontinent.event.client.CastClientState;
 import com.TovidY.kunluncontinent.entity.playernpc.PlayerNpcEntity;
 import com.TovidY.kunluncontinent.render.skill.BindTargets;
+import com.TovidY.kunluncontinent.render.skill.QibaoAuraTargets;
 import com.TovidY.kunluncontinent.render.skill.SkillEffect;
 import com.TovidY.kunluncontinent.render.skill.SkillEffectRenderer;
 import com.TovidY.kunluncontinent.render.skill.SkillEffects;
@@ -157,6 +158,20 @@ public final class ClientPacketHandlers {
     }
 
     /**
+     * 七宝光环的「实体 → 道数」快照。
+     *
+     * <p>本地玩家读自己的 capability，其他人/生物只能靠这份快照
+     * （capability 只同步给 owner，生物身上也没有），存进 {@link QibaoAuraTargets}。</p>
+     */
+    public static void qibaoAura(int[] entityIds, int[] rings) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        QibaoAuraTargets.accept(entityIds, rings, level.getGameTime());
+    }
+
+    /**
      * 阵营面板：自己名单的全量快照。
      *
      * <p>名单只同步给开面板的人，不挂玩家 capability 常驻同步通道 —— 见
@@ -241,6 +256,16 @@ public final class ClientPacketHandlers {
             CastClientState.stop(entityId);
         } else {
             CastClientState.start(entityId, totalTicks);
+        }
+    }
+
+    /** 功法面板操作反馈：把提示显示在功法面板底部（不在面板里时退回聊天栏）。 */
+    public static void gongfaFeedback(String text, boolean error) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof com.TovidY.kunluncontinent.screen.attribute.gongfa.GongfaScreen screen) {
+            screen.showFeedback(text, error);
+        } else if (mc.player != null) {
+            mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal(text), false);
         }
     }
 }

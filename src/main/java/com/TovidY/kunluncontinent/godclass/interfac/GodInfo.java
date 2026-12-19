@@ -87,7 +87,7 @@ public class GodInfo {
                 return;
             }
             if (player.getServer() != null) {
-                Component message = Component.literal("§d§l[神界传音] §f玩家 §b§l" + player.getScoreboardName() +
+                Component message = Component.literal("§d§l §f玩家 §b§l" + player.getScoreboardName() +
                         " §f正在接受 §e§l" + this.name + " §f最后的传承，神位晋升中...");
                 player.getServer().getPlayerList().broadcastSystemMessage(message, false);
             }

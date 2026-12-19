@@ -164,7 +164,7 @@ public class HunhuanEntity extends Entity {
                         if (rewardSkill != null) {
                             playerAttr.setWuhunSkill(currentWuhun, ringIndex - 1, rewardSkill);
 
-                            player.sendSystemMessage(Component.literal("§6§l[魂技] §e" + currentWuhun + " §f获得第 §c" + ringIndex + " §f魂技：")
+                            player.sendSystemMessage(Component.literal("§6§l §e" + currentWuhun + " §f获得第 §c" + ringIndex + " §f魂技：")
                                     .append(Component.translatable(rewardSkill.getDescriptionId()).withStyle(ChatFormatting.YELLOW)));
                         }
                     }
@@ -208,11 +208,10 @@ public class HunhuanEntity extends Entity {
                         .append(Component.literal(" (无需消耗精神力)"))
                         .withStyle(bonus.getColor());
             } else {
-                double jingshenli = calculateRequiredJingshenli(nianxian);
                 return Component.literal("开始吸收魂环！当前魂环年限为: ")
                         .append(Component.literal(String.format("%,d", nianxian)).withStyle(ChatFormatting.GOLD))
                         .append(Component.literal(" 最少消耗精神力: "))
-                        .append(Component.literal(String.format("%.1f", jingshenli)).withStyle(ChatFormatting.RED))
+                        .append(Component.literal(PlayerHunhuanAPI.formatAbsorbJingshenCost(nianxian)).withStyle(ChatFormatting.RED))
                         .withStyle(ChatFormatting.YELLOW);
             }
         }
@@ -228,14 +227,8 @@ public class HunhuanEntity extends Entity {
         }
 
         private int calculateProgress(int nianxian) {
-            double v1 = Math.log10(nianxian);
-            double v = v1 * 10 + 10;
-            return Math.min(100, Math.max(0, (int) ((existenceTime / v) * 100)));
-        }
-
-        private double calculateRequiredJingshenli(int nianxian) {
-            double logValue = Math.log10(nianxian);
-            return nianxian / (logValue * logValue * 0.5);
+            int duration = PlayerHunhuanAPI.getAbsorbDurationSeconds(nianxian);
+            return Math.min(100, Math.max(0, (int) ((existenceTime * 100.0) / duration)));
         }
 
         private enum ShenciBonus {

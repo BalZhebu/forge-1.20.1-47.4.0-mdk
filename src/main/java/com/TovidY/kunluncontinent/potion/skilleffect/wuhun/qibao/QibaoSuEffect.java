@@ -11,11 +11,11 @@ import java.util.UUID;
 
 /**
  * 七宝琉璃塔·二曰速：最终面板<b>闪避</b>与<b>吸血</b>各 +50%~210%；
- * 移动速度通过属性修饰符直接挂在效果上（比例越大移速越快，最高约 +32%）。
+ * 移动速度通过属性修饰符直接挂在效果上（比例越大移速越快，最高约 +15%）。
  *
  * <p>移速做成效果自带的属性修饰符而不是单独挂原版速度效果 ——
  * 这样「二曰速」就是单效果，能进 {@code BuffToggleState} 开关状态机
- * （一个条目只管一个效果）。数值 = 0.0015 × (amplifier + 1)，
+ * （一个条目只管一个效果）。数值 = 0.0025 × (amplifier + 1)，
  * amplifier 是比例×100（50~210）→ 移速 +7.7%~31.7%。</p>
  */
 public class QibaoSuEffect extends QibaoBuffEffect {
@@ -25,7 +25,7 @@ public class QibaoSuEffect extends QibaoBuffEffect {
     public QibaoSuEffect() {
         super(0x6FE3C4);
         this.addAttributeModifier(Attributes.MOVEMENT_SPEED, SPEED_UUID.toString(),
-                0.0015D, AttributeModifier.Operation.MULTIPLY_TOTAL);
+                0.0025D, AttributeModifier.Operation.MULTIPLY_TOTAL);
     }
 
     @Override

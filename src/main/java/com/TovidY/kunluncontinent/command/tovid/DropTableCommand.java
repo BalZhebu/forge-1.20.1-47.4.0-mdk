@@ -39,11 +39,11 @@ public class DropTableCommand {
     private static int showAll(CommandSourceStack source) {
         List<DropRule> rules = DropRegistry.rules();
         if (rules.isEmpty()) {
-            source.sendSuccess(() -> Component.literal("§7[掉落表] 没有任何规则"), false);
+            source.sendSuccess(() -> Component.literal("§7 没有任何规则"), false);
             return 0;
         }
         source.sendSuccess(() -> Component.literal(
-                "§6[掉落表] §f共 §e" + rules.size() + " §f条规则（新增掉落只改 drop/DropRegistry.java）"), false);
+                "§6 §f共 §e" + rules.size() + " §f条规则（新增掉落只改 drop/DropRegistry.java）"), false);
         for (int i = 0; i < rules.size(); i++) {
             final String text = "§f" + (i + 1) + ". " + rules.get(i);
             source.sendSuccess(() -> Component.literal(text), false);
@@ -53,7 +53,7 @@ public class DropTableCommand {
 
     private static int simulate(CommandSourceStack source, long nianxian) {
         source.sendSuccess(() -> Component.literal(
-                "§6[掉落表] §f模拟年限 §e" + nianxian + " §f（假设无生物种类限制）："), false);
+                "§6 §f模拟年限 §e" + nianxian + " §f（假设无生物种类限制）："), false);
         for (DropRule rule : DropRegistry.rules()) {
             double c = rule.effectiveChance(nianxian);
             boolean rangeOk = c > 0;

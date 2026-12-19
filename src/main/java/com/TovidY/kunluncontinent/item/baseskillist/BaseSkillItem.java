@@ -270,6 +270,11 @@ public abstract class BaseSkillItem extends Item {
      */
     public void executeEffectForNpc(ServerLevel serverLevel, PlayerNpcEntity npc, float powerMultiplier, float finalDamage) {
         var fakePlayer = FakePlayerFactory.getMinecraft(serverLevel);
+        // ⚠️ FakePlayer 的默认名字是 "[Minecraft]"，技能击杀玩家时死亡消息会显示
+        //    「Dev被[Minecraft]用[七杀剑]杀死了」。挂上 NPC 自己的名字就不会了
+        //    （Entity#getDisplayName 优先读 CustomName）。
+        fakePlayer.setCustomName(npc.getName());
+        fakePlayer.setCustomNameVisible(false);
         fakePlayer.setPos(npc.getX(), npc.getY(), npc.getZ());
         fakePlayer.setXRot(npc.getXRot());
         fakePlayer.setYRot(npc.getYRot());
@@ -340,7 +345,10 @@ public abstract class BaseSkillItem extends Item {
 
     public void applyPenalty(Player player, float costMultiplier) {
         player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(cap -> {
-            float finalCost = getFinalCost(player, costMultiplier);
+            // 重复释放惩罚：按「已经 commit 过的次数」放大精神力消耗（1.5^(n-1)）
+            float repeatMul = com.TovidY.kunluncontinent.event.server.SkillRepeatTracker
+                    .costMultiplierFor(player, this);
+            float finalCost = getFinalCost(player, costMultiplier) * repeatMul;
             cap.setJingshenli(Math.max(0, cap.getJingshenli() - finalCost));
         });
     }

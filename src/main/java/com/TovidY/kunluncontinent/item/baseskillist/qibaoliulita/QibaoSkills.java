@@ -23,8 +23,8 @@ public final class QibaoSkills {
 
     /** 九宝神光护体的持续时间：5 分钟（挡满 8 次自动消散）。 */
     public static final int SHIELD_TICKS = 6000;
-    /** 九宝无敌神光的持续时间：5 秒（固定，不随等级变）。 */
-    public static final int INVINCIBLE_TICKS = 100;
+    /** 九宝无敌神光的持续时间：4 秒（固定，不随等级变；2026-12-16 由 5 秒削弱）。 */
+    public static final int INVINCIBLE_TICKS = 80;
 
     private QibaoSkills() {
     }

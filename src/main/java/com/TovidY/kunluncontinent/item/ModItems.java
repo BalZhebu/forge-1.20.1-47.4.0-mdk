@@ -123,6 +123,28 @@ public class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, KlMain.MOD_ID);
 
+    //功法
+        //玄灵凝识录
+    public static final RegistryObject<Item> XUANLING_NINGSHILU = ITEMS.register("xuanling_ningshilu",
+            () -> new com.TovidY.kunluncontinent.item.gongfa.GongfaItem(
+                    new Item.Properties().stacksTo(1), com.TovidY.kunluncontinent.gongfa.GongfaRegistry.XUANLING_NINGSHILU));
+        //炸环夺力诀
+    public static final RegistryObject<Item> ZHAHUAN_DUOLIJUE = ITEMS.register("zhaohuan_duolijue",
+            () -> new com.TovidY.kunluncontinent.item.gongfa.GongfaItem(
+                    new Item.Properties().stacksTo(1), com.TovidY.kunluncontinent.gongfa.GongfaRegistry.ZHAOHUAN_DUOLIJUE));
+        //蛮荒诀
+    public static final RegistryObject<Item> MANHUANGJUE = ITEMS.register("manhuangjue",
+            () -> new com.TovidY.kunluncontinent.item.gongfa.GongfaItem(
+                    new Item.Properties().stacksTo(1), com.TovidY.kunluncontinent.gongfa.GongfaRegistry.MANHUANGJUE));
+
+    /** 功法物品列表（创造物品栏 / 物品模型生成共用）。 */
+    public static final ArrayList<RegistryObject<Item>> GONGFALIST = new ArrayList<>();
+    static {
+        GONGFALIST.add(XUANLING_NINGSHILU);
+        GONGFALIST.add(ZHAHUAN_DUOLIJUE);
+        GONGFALIST.add(MANHUANGJUE);
+    }
+
     //测试物品
     public static final RegistryObject<Item> DANYAO_TEST = ITEMS.register("danyao_test",()->new DanYaoItem(new Item.Properties().food(new FoodProperties.Builder().alwaysEat().build())).setJingyan(999999).setMinLevel(999));
     public static final RegistryObject<Item> DANYAO_JINGSHENLI = ITEMS.register("danyao_jingshenli",()->new DanYaoItem(new Item.Properties().food(new FoodProperties.Builder().alwaysEat().build())).setJingshenlibaifenbi(100).setMinLevel(999));
@@ -277,6 +299,14 @@ public class ModItems {
         @Override
         public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
             pTooltipComponents.add(Component.translatable("item.extreme_cold_snowflake_fragment.tooltip").withStyle(ChatFormatting.GRAY));
+        }
+    });
+
+    //绮罗郁金香
+    public static final RegistryObject<Item> QILUO_TULIP = ITEMS.register("qiluo_tulip",()->new Item(new Item.Properties()){
+        @Override
+        public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
+            pTooltipComponents.add(Component.translatable("item.qiluo_tulip.tooltip").withStyle(ChatFormatting.GRAY));
         }
     });
 
@@ -1092,6 +1122,8 @@ public class ModItems {
         NORMALITEMSLIST.add(EXTREME_COLD);
         NORMALITEMSLIST.add(DEMON_WHALE_MEDAL);
         NORMALITEMSLIST.add(DEMON_WHALE_BADGE);
+
+        NORMALITEMSLIST.add(QILUO_TULIP);
 
         NORMALITEMSLIST.add(OCEAN_HEART);
         NORMALITEMSLIST.add(ICE_EMPRESS_HEART);

@@ -167,6 +167,8 @@ public final class AttributeTabs {
     public static final int PAGE_BANK = 6;
     /** 阵营面板：同盟白名单（防技能误伤队友）。 */
     public static final int PAGE_FACTION = 7;
+    /** 功法系统：功法修炼槽面板。 */
+    public static final int PAGE_GONGFA = 8;
 
     /**
      * 神考页签的显示条件 = <b>"这个玩家身上有神考数据"</b>。
@@ -231,5 +233,10 @@ public final class AttributeTabs {
         tab(PAGE_FACTION, "阵营面板",
                 () -> new ItemStack(ModItems.ALLY_WAND.get()),
                 new com.TovidY.kunluncontinent.screen.attribute.faction.FactionMenu.Provider(), null);
+
+        // ⭐ 功法系统：功法修炼槽（槽 1 默认解锁，槽 2/3 靠前一槽功法境界解锁）
+        tab(PAGE_GONGFA, "功法系统",
+                () -> new ItemStack(ModItems.XUANLING_NINGSHILU.get()),
+                new com.TovidY.kunluncontinent.screen.attribute.gongfa.GongfaMenu.Provider(), null);
     }
 }

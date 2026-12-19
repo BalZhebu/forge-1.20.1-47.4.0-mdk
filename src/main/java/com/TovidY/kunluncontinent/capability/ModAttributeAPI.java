@@ -419,10 +419,11 @@ public class ModAttributeAPI {
 
     public static float getMaxjingshenli(Player player) {
         float value = 0;
+        com.TovidY.kunluncontinent.capability.playerattributes.PlayerAttributeCapability capObj = null;
         LazyOptional<PlayerAttributeCapability> capability = player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY);
         if (capability.isPresent()) {
-            PlayerAttributeCapability playerAttributeCapability = capability.orElseThrow(RuntimeException::new);
-            value += playerAttributeCapability.getMaxjingshenli();
+            capObj = capability.orElseThrow(RuntimeException::new);
+            value += capObj.getMaxjingshenli();
         }
         // ⚠️ 这里原本**漏了 applyBonus** —— "凝神"点了几十点却毫无效果。
         //    精神力是技能吟唱的燃料，必须和其他 11 条一样走统一结算。
@@ -436,6 +437,8 @@ public class ModAttributeAPI {
                 value += jingshenliAttr.getMaxjingshenli(player, entry, value);
             }
         }
+        // 功法系统：玄灵凝识录（放入修炼槽才生效；初习/娴熟 +300/+500，精通起 ×1.8~×3.0）
+        value = com.TovidY.kunluncontinent.gongfa.GongfaAPI.applyMaxJingshenli(capObj, value);
         return value;
     }
 

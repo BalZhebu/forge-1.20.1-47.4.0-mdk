@@ -83,7 +83,7 @@ public class TowerRestrictionHandler {
         if (event.getLevel() instanceof Level level && level.dimension().equals(ModDimensions.TOWER_REALM_LEVEL_KEY)) {
             if (event.getPlayer() instanceof ServerPlayer player && !player.isCreative()) {
                 event.setCanceled(true);
-                player.sendSystemMessage(Component.literal("§c[幻境法则] 这里的乾坤受古阵保护，不可损毁！"), true);
+                player.sendSystemMessage(Component.literal("§c 这里的乾坤受古阵保护，不可损毁！"), true);
             }
         }
     }
@@ -97,7 +97,7 @@ public class TowerRestrictionHandler {
             Entity entity = event.getEntity();
             if (entity instanceof ServerPlayer player && !player.isCreative()) {
                 event.setCanceled(true);
-                player.sendSystemMessage(Component.literal("§c[幻境法则] 此地禁止造作，请凭真本事登楼！"), true);
+                player.sendSystemMessage(Component.literal("§c 此地禁止造作，请凭真本事登楼！"), true);
             }
         }
     }
@@ -140,7 +140,7 @@ public class TowerRestrictionHandler {
                         int currentFloor = attr.getCurrentTowerFloor();
                         attr.setCurrentTowerFloor(Math.max(0, currentFloor - 1));
 
-                        player.sendSystemMessage(Component.literal("§4[幻境法则] 时限已到，你未能历练成功！历练失败！"));
+                        player.sendSystemMessage(Component.literal("§4 时限已到，你未能历练成功！历练失败！"));
 
                         NetworkHandler.sendToClient(new PacketSyncTowerTimer(0, false), player);
 
@@ -163,7 +163,7 @@ public class TowerRestrictionHandler {
                 double distanceSq = Math.pow(x - centerX, 2) + Math.pow(z - centerZ, 2);
 
                 if (distanceSq > Math.pow(18, 2) || player.getY() < 50) {
-                    player.sendSystemMessage(Component.literal("§4[幻境法则] 你已跌出幻境范围，历练强行失败！"));
+                    player.sendSystemMessage(Component.literal("§4 你已跌出幻境范围，历练强行失败！"));
                     player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(attr -> {
                         attr.setTowerChallenging(false);
                         attr.setTowerLastActiveTick(0);
@@ -185,7 +185,7 @@ public class TowerRestrictionHandler {
                     attr.setTowerLastActiveTick(0);
                     int currentFloor = attr.getCurrentTowerFloor();
                     attr.setCurrentTowerFloor(Math.max(0, currentFloor - 1));
-                    player.sendSystemMessage(Component.literal("§4[幻境法则] 检测到你上次非正常离开幻境，阵法反噬，历练强行失败！"));
+                    player.sendSystemMessage(Component.literal("§4 检测到你上次非正常离开幻境，阵法反噬，历练强行失败！"));
                     NetworkHandler.sendToClient(new PacketSyncTowerTimer(0, false), player);
                     returnPlayerToSpawn(player);
                     SynsAPI.synsPlayerAttribute(player);
@@ -233,9 +233,9 @@ public class TowerRestrictionHandler {
                 }
 
                 if (hasGazeEffect) {
-                    player.sendSystemMessage(Component.literal("§c[神之凝视] 身体已被神威锁死，无法丢弃物品！"), true);
+                    player.sendSystemMessage(Component.literal("§c 身体已被神威锁死，无法丢弃物品！"), true);
                 } else {
-                    player.sendSystemMessage(Component.literal("§c[幻境法则] 历练重地，不可乱丢杂物，专心应敌！"), true);
+                    player.sendSystemMessage(Component.literal("§c 历练重地，不可乱丢杂物，专心应敌！"), true);
                 }
             }
         }

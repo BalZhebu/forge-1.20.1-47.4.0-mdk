@@ -113,8 +113,8 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
                     () -> List.of(
                             Component.literal("数值显示模式").withStyle(ChatFormatting.GOLD),
                             Component.literal(cap.isNumberModeInverted()
-                                    ? "§a[完整为主] §f属性面板直接显示完整数值，按住 §eShift §f才切缩写"
-                                    : "§a[缩写为主] §f属性面板默认缩写（1.2M），按住 §eShift §f看完整数值"),
+                                    ? "§a §f属性面板直接显示完整数值，按住 §eShift §f才切缩写"
+                                    : "§a §f属性面板默认缩写（1.2M），按住 §eShift §f看完整数值"),
                             Component.literal("§7影响：属性面板的生命 / 精神 / 经验，以及各项数值属性")
                     )
             ));
@@ -135,8 +135,8 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
                             Component.literal("§7也会自动分解范围内的魂环实体。"),
                             Component.literal("§c使用时必须注意！以防止重要魂环被分解！"),
                             Component.literal(cap.isConfigOpen(SoulGatheringBottleItem.CONFIG_INV_DECOMPOSITION)
-                                    ? "§a[开启] §f背包里的分解器已生效"
-                                    : "§c[关闭] §f只有拿在手上才生效")
+                                    ? "§a §f背包里的分解器已生效"
+                                    : "§c §f只有拿在手上才生效")
                     )
             ));
 
@@ -156,8 +156,8 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
                             Component.literal("§7也会自动吸收范围内的魂合。"),
                             Component.literal("§7注意：瓶子自己的「自动模式」也要开着（右键空气切换）。"),
                             Component.literal(cap.isConfigOpen(SoulGatheringBottleItem.CONFIG_INV_SOUL_BOTTLE)
-                                    ? "§a[开启] §f背包里的聚魂瓶已生效"
-                                    : "§c[关闭] §f只有拿在手上才生效")
+                                    ? "§a §f背包里的聚魂瓶已生效"
+                                    : "§c §f只有拿在手上才生效")
                     )
             ));
 
@@ -175,6 +175,7 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
                     new ConfigItemData("交易列表倒序", 9),
                     new ConfigItemData("称号显示", 20),
                     new ConfigItemData("满级提示", 21),
+                    new ConfigItemData("吸收魂环消耗显示", 22),
                     new ConfigItemData("粒子特效优化", 10),
                     new ConfigItemData("NPC魂环显示", 11),
                     new ConfigItemData("第一人称魂环", 12),
@@ -318,8 +319,31 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
                     }, null
             ));
 
+            // 第一行下方：左右平移（与上下平移共用中间那个输入框的数值）
+            int xRowY = subPageY + btnHeight + 10;
+            this.addRenderableWidget(new HandDrawnButton(
+                    subPageStartX, xRowY, btnWidth, btnHeight,
+                    Component.literal("向左平移"),
+                    b -> {
+                        int val = getInputValue();
+                        NetworkHandler.INSTANCE.sendToServer(
+                                new PacketUpdateUIOffset(-val, PacketUpdateUIOffset.TYPE_OFFSET_X));
+                        cap.setUiOffsetX(cap.getUiOffsetX() - val);
+                    }, null
+            ));
+            this.addRenderableWidget(new HandDrawnButton(
+                    subPageStartX + btnWidth + inputWidth + (elementGap * 2), xRowY, btnWidth, btnHeight,
+                    Component.literal("向右平移"),
+                    b -> {
+                        int val = getInputValue();
+                        NetworkHandler.INSTANCE.sendToServer(
+                                new PacketUpdateUIOffset(val, PacketUpdateUIOffset.TYPE_OFFSET_X));
+                        cap.setUiOffsetX(cap.getUiOffsetX() + val);
+                    }, null
+            ));
+
             // 第二行：缩放
-            int scaleRowY = subPageY + btnHeight + 10;
+            int scaleRowY = xRowY + btnHeight + 10;
 
             this.addRenderableWidget(new HandDrawnButton(
                     subPageStartX, scaleRowY, btnWidth, btnHeight,
@@ -359,6 +383,7 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
                     b -> {
                         NetworkHandler.INSTANCE.sendToServer(new PacketUpdateUIOffset(0, true));
                         cap.setUiOffsetY(0);
+                        cap.setUiOffsetX(0);
                         cap.setUiScale(1.0f);
                     }, null
             ));
@@ -410,7 +435,7 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
     protected void renderPanel(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
         super.renderPanel(gui, mouseX, mouseY, partialTick);
         if (this.isOffsetSubPage) {
-            String subTitle = "§6修真界面位置微调";
+            String subTitle = "§6屏幕UI位置微调";
             int titleX = this.leftPos + (this.imageWidth - this.font.width(subTitle)) / 2;
             gui.drawString(this.font, subTitle, titleX, this.topPos + 8, 0xFFFFFF, true);
 
@@ -463,6 +488,9 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
         if (index == 21) {
             return Component.literal("§6" + name + ": " + (isOpen ? "§a开启" : "§7关闭"));
         }
+        if (index == 22) {
+            return Component.literal("§6" + name + ": " + (isOpen ? "§a显示" : "§7隐藏"));
+        }
         // index 13 的开关语义是反的（开启 = 粒子、关闭 = 着色器），
         // 直接标当前生效的是哪一套，比写"开启/关闭"清楚得多。
         if (index == 13) {
@@ -494,6 +522,14 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
 
     private static List<Component> getToggleTooltip(int index, boolean isOpen) {
         return switch (index) {
+            case 22 -> List.of(
+                    Component.literal("吸收魂环消耗显示").withStyle(ChatFormatting.GOLD),
+                    Component.literal("在带年限的生物名牌后面追加「| 最少精神力消耗：XXX」").withStyle(ChatFormatting.GRAY),
+                    Component.literal(""),
+                    Component.literal(isOpen
+                            ? "§a §f生物名牌显示吸收魂环的最少精神力消耗"
+                            : "§c §f生物名牌不显示精神力消耗")
+            );
             case 21 -> List.of(
                     Component.literal("满级提示").withStyle(ChatFormatting.GOLD),
                     Component.literal("99 级经验溢出时是否提示「请封神后再突破」").withStyle(ChatFormatting.GRAY),
@@ -508,47 +544,47 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
                             .withStyle(ChatFormatting.RED));
             case 1 -> List.of(
                     Component.literal("生物魂环显示").withStyle(ChatFormatting.GOLD),
-                    Component.literal(isOpen ? "§a[开启] §f渲染周围生物脚下的魂环" : "§c[关闭] §f隐藏周围生物脚下的魂环")
+                    Component.literal(isOpen ? "§a §f渲染周围生物脚下的魂环" : "§c §f隐藏周围生物脚下的魂环")
             );
             case 2 -> List.of(
                     Component.literal("玩家魂环显示").withStyle(ChatFormatting.GOLD),
-                    Component.literal(isOpen ? "§a[开启] §f渲染所有玩家的自身魂环" : "§c[关闭] §f隐藏所有玩家的自身魂环")
+                    Component.literal(isOpen ? "§a §f渲染所有玩家的自身魂环" : "§c §f隐藏所有玩家的自身魂环")
             );
             case 3 -> List.of(
                     Component.literal("吸收经验提示").withStyle(ChatFormatting.GOLD),
-                    Component.literal(isOpen ? "§a[开启] §f吸收魂环时显示经验获得提示" : "§c[关闭] §f吸收魂环时不显示提示")
+                    Component.literal(isOpen ? "§a §f吸收魂环时显示经验获得提示" : "§c §f吸收魂环时不显示提示")
             );
             case 4 -> List.of(
                     Component.literal("魂环实体显示").withStyle(ChatFormatting.GOLD),
-                    Component.literal(isOpen ? "§a[开启] §f掉落的魂环实体正常渲染显示" : "§c[关闭] §f隐藏掉落魂环实体")
+                    Component.literal(isOpen ? "§a §f掉落的魂环实体正常渲染显示" : "§c §f隐藏掉落魂环实体")
             );
             case 5 -> List.of(
                     Component.literal("魂核实体显示").withStyle(ChatFormatting.GOLD),
-                    Component.literal(isOpen ? "§a[开启] §f掉落的魂核实体正常渲染显示" : "§c[关闭] §f隐藏掉落魂核实体")
+                    Component.literal(isOpen ? "§a §f掉落的魂核实体正常渲染显示" : "§c §f隐藏掉落魂核实体")
             );
             case 6 -> List.of(
                     Component.literal("屏幕UI显示").withStyle(ChatFormatting.GOLD),
-                    Component.literal(isOpen ? "§a[开启] §f显示屏幕左上角的状态栏" : "§c[关闭] §f隐藏屏幕左上角的状态栏")
+                    Component.literal(isOpen ? "§a §f显示屏幕左上角的状态栏" : "§c §f隐藏屏幕左上角的状态栏")
             );
             case 8 -> List.of(
                     Component.literal("聚灵物品渲染").withStyle(ChatFormatting.GOLD),
-                    Component.literal(isOpen ? "§a[开启] §f聚灵祭坛物品显示渲染" : "§c[关闭] §f隐藏聚灵祭坛物品渲染")
+                    Component.literal(isOpen ? "§a §f聚灵祭坛物品显示渲染" : "§c §f隐藏聚灵祭坛物品渲染")
             );
             case 10 -> List.of(
                     Component.literal("粒子特效优化").withStyle(ChatFormatting.GOLD),
-                    Component.literal(isOpen ? "§a[开启] §f降低技能粒子数量与频率，提升流畅度" : "§c[关闭] §f保持完整粒子特效表现")
+                    Component.literal(isOpen ? "§a §f降低技能粒子数量与频率，提升流畅度" : "§c §f保持完整粒子特效表现")
             );
             case 11 -> List.of(
                     Component.literal("NPC魂环显示").withStyle(ChatFormatting.GOLD),
-                    Component.literal(isOpen ? "§a[开启] §f渲染周围 NPC 的脚下魂环" : "§c[关闭] §f隐藏周围 NPC 的脚下魂环")
+                    Component.literal(isOpen ? "§a §f渲染周围 NPC 的脚下魂环" : "§c §f隐藏周围 NPC 的脚下魂环")
             );
             case 12 -> List.of(
                     Component.literal("第一人称魂环").withStyle(ChatFormatting.GOLD),
                     Component.literal("§7原版第一人称不会渲染玩家自身，"),
                     Component.literal("§7所以自己的魂环在第一人称默认是看不到的。"),
                     Component.literal(isOpen
-                            ? "§a[开启] §f第一人称下也能看到自己身上的魂环"
-                            : "§c[关闭] §f第一人称下不渲染自己的魂环")
+                            ? "§a §f第一人称下也能看到自己身上的魂环"
+                            : "§c §f第一人称下不渲染自己的魂环")
             );
             case 13 -> List.of(
                     Component.literal("技能特效优化").withStyle(ChatFormatting.GOLD),
@@ -556,8 +592,8 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
                     Component.literal("§8  着色器版 §7— 由渲染代码进行的高特效，可能造成较高的性能消耗"),
                     Component.literal("§7两种表现§l二选一§r§7，永远不会同时出现。"),
                     Component.literal(isOpen
-                            ? "§a[开启] §f技能用粒子特效"
-                            : "§c[关闭] §f技能用着色器渲染"),
+                            ? "§a §f技能用粒子特效"
+                            : "§c §f技能用着色器渲染"),
                     Component.literal("§8注意！用着色器版时若看不到任何特效（多半因为开着光影）"),
                     Component.literal("§8把这个开关打开就能退回粒子版。")
             );
@@ -567,8 +603,8 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
                     Component.literal("§7四色相顶点渐变 + 自转流光，与普通年限色区分。"),
                     Component.literal("§7未成神的玩家不受影响。"),
                     Component.literal(isOpen
-                            ? "§a[开启] §f神环使用渐变换色"
-                            : "§c[关闭] §f神环仍按年限配色渲染")
+                            ? "§a §f神环使用渐变换色"
+                            : "§c §f神环仍按年限配色渲染")
             );
             case 15 -> List.of(
                     Component.literal("普通魂环显示").withStyle(ChatFormatting.GOLD),
@@ -576,8 +612,8 @@ public class ConfigScreen extends KunlunContainerScreen<HunhuanMenu> {
                     Component.literal("§7关掉后只显示第 10 环起的神环层，"),
                     Component.literal("§7适合只看神环、或想减轻渲染负担时使用。"),
                     Component.literal(isOpen
-                            ? "§a[开启] §f显示前 9 枚魂环"
-                            : "§c[关闭] §f隐藏前 9 枚魂环")
+                            ? "§a §f显示前 9 枚魂环"
+                            : "§c §f隐藏前 9 枚魂环")
             );
             default -> List.of();
         };

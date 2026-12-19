@@ -67,7 +67,7 @@ public class TowerCommand {
                                             player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(attr -> {
                                                 attr.debugForceSuccess = enable;
                                                 String statusText = enable ? "§c§l开启（下次通关必定获取神位）" : "§a关闭（恢复常规概率）";
-                                                context.getSource().sendSuccess(() -> Component.literal("§a[昆仑大陆] 已将修士 " + player.getName().getString() + " 的爬塔必定得神位状态设置为: " + statusText), true);
+                                                context.getSource().sendSuccess(() -> Component.literal("§a 已将修士 " + player.getName().getString() + " 的爬塔必定得神位状态设置为: " + statusText), true);
                                             });
                                             return 1;
                                         })
@@ -79,7 +79,7 @@ public class TowerCommand {
 
                                     player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(attr -> {
                                         attr.setCurrentTowerFloor(0);
-                                        context.getSource().sendSuccess(() -> Component.literal("§a[昆仑大陆] 成功将修士 " + player.getName().getString() + " 的幻境层数重置为第 1 层"), true);
+                                        context.getSource().sendSuccess(() -> Component.literal("§a 成功将修士 " + player.getName().getString() + " 的幻境层数重置为第 1 层"), true);
                                     });
                                     return 1;
                                 })
@@ -93,7 +93,7 @@ public class TowerCommand {
                                             player.getCapability(PlayerAttributeCapabilityProvider.CAPABILITY).ifPresent(attr -> {
                                                 int oldFloor = attr.getCurrentTowerFloor();
                                                 attr.setCurrentTowerFloor(oldFloor + amount);
-                                                context.getSource().sendSuccess(() -> Component.literal("§a[昆仑大陆] 成功将修士 " + player.getName().getString() + " 的幻境层数变动 " + amount + " 层（当前处于: " + (attr.getCurrentTowerFloor() + 1) + " 层）"), true);
+                                                context.getSource().sendSuccess(() -> Component.literal("§a 成功将修士 " + player.getName().getString() + " 的幻境层数变动 " + amount + " 层（当前处于: " + (attr.getCurrentTowerFloor() + 1) + " 层）"), true);
                                             });
                                             return 1;
                                         })
@@ -139,7 +139,7 @@ public class TowerCommand {
         BlockPos center = spawnCenter(player);
         int count = TowerSpawnerEngine.spawnTestFloor(player, floorIndex, center, overrideSkillLevel);
         if (count <= 0) {
-            ctx.getSource().sendFailure(Component.literal("§c[昆仑大陆] 第 " + (floorIndex + 1) + " 层没有任何可生成的怪物，请检查配表"));
+            ctx.getSource().sendFailure(Component.literal("§c 第 " + (floorIndex + 1) + " 层没有任何可生成的怪物，请检查配表"));
             return 0;
         }
 
@@ -147,7 +147,7 @@ public class TowerCommand {
         int level = overrideSkillLevel > 0 ? overrideSkillLevel : data.skillLevel;
         String pos = center.getX() + ", " + center.getY() + ", " + center.getZ();
         ctx.getSource().sendSuccess(() -> Component.literal(
-                "§a[昆仑大陆] 已在 §e" + pos + " §a生成第 §6" + (floorIndex + 1) + "§a 层的 §e" + count + "§a 只怪物"
+                "§a 已在 §e" + pos + " §a生成第 §6" + (floorIndex + 1) + "§a 层的 §e" + count + "§a 只怪物"
                         + "（生命/防御/攻击×" + trimMultiplier(data.attributeMultiplier)
                         + "，词条等级 §6" + TowerSkillPool.toRoman(level) + "§a）"
                         + "§7  清理用 /kunluncontinent tower clear"), true);
@@ -182,13 +182,13 @@ public class TowerCommand {
         BlockPos center = spawnCenter(player);
         var mob = TowerSpawnerEngine.spawnTestMonster(player, floorIndex, skillName, center);
         if (mob == null) {
-            ctx.getSource().sendFailure(Component.literal("§c[昆仑大陆] 第 " + (floorIndex + 1) + " 层第一条刷怪配置无效，无法生成测试怪物"));
+            ctx.getSource().sendFailure(Component.literal("§c 第 " + (floorIndex + 1) + " 层第一条刷怪配置无效，无法生成测试怪物"));
             return 0;
         }
 
         TowerFloorRegistry.FloorData data = TowerFloorRegistry.getFloorData(floorIndex);
         ctx.getSource().sendSuccess(() -> Component.literal(
-                "§a[昆仑大陆] 已生成 1 只 §e" + mob.getType().getDescription().getString()
+                "§a 已生成 1 只 §e" + mob.getType().getDescription().getString()
                         + "§a（第 §6" + (floorIndex + 1) + "§a 层数值，只带 §6"
                         + TowerSkillPool.displayName(skillName, data.skillLevel) + "§a）"), true);
         return 1;
@@ -208,7 +208,7 @@ public class TowerCommand {
     private static int clear(CommandContext<CommandSourceStack> ctx, ServerPlayer player) {
         TowerSpawnerEngine.clearTowerMonstersForPlayer(player);
         ctx.getSource().sendSuccess(() -> Component.literal(
-                "§a[昆仑大陆] 已清除修士 " + player.getName().getString() + " 名下的全部塔内怪物"), true);
+                "§a 已清除修士 " + player.getName().getString() + " 名下的全部塔内怪物"), true);
         return 1;
     }
 
@@ -219,7 +219,7 @@ public class TowerCommand {
     private static int listSkills(CommandContext<CommandSourceStack> ctx) {
         var source = ctx.getSource();
         source.sendSuccess(() -> Component.literal(
-                "§6§l[词条总览] §7共 " + TowerSkillPool.allSkills().size() + " 条"
+                "§6§l §7共 " + TowerSkillPool.allSkills().size() + " 条"
                         + "（§e被动§7 / §6主动§7），层号为首次登场层"), false);
 
         for (TowerSkillPool.ITowerModifier modifier : TowerSkillPool.allSkills()) {
@@ -250,7 +250,7 @@ public class TowerCommand {
         int total = TowerFloorRegistry.getMaxAvailableFloor();
         if (floorIndex < 0 || floorIndex >= total) {
             ctx.getSource().sendFailure(Component.literal(
-                    "§c[昆仑大陆] 层号超出范围，可挑战第 1 ~ " + total + " 层（前 "
+                    "§c 层号超出范围，可挑战第 1 ~ " + total + " 层（前 "
                             + TowerFloorRegistry.HANDWRITTEN_FLOORS + " 层为手写配置）"));
             return false;
         }

@@ -120,7 +120,7 @@ public class PlayerAttributeInit {
                                 player.drop(updateBook, false);
                             }
                             player.sendSystemMessage(
-                                    Component.literal("[昆仑大陆] 检测到版本升级！本次《" + CURRENT_VERSION + "更新日志》已放入您的背包。")
+                                    Component.literal(" 检测到版本升级！本次《" + CURRENT_VERSION + "更新日志》已放入您的背包。")
                                             .withStyle(ChatFormatting.GOLD)
                             );
                         });
@@ -162,7 +162,7 @@ public class PlayerAttributeInit {
     }
 
     private static void sendUpdateMessage(ServerPlayer player, String latestVersion, String downloadUrl) {
-        MutableComponent prefix = Component.literal("[昆仑大陆] ").withStyle(ChatFormatting.AQUA);
+        MutableComponent prefix = Component.literal(" ").withStyle(ChatFormatting.AQUA);
         MutableComponent msg = Component.literal("检测到新版本 ")
                 .append(Component.literal("v" + latestVersion).withStyle(ChatFormatting.GREEN))
                 .append("\n当前版本: ")

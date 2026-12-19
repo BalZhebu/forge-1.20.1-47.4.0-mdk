@@ -151,15 +151,15 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add("skill.tianshi.nine.description", "消耗%s点精神力，终焉救赎：巨大的圣光从天而降砸向准星所指的地面，落地后光波向外扩散至 30 格，扫到的敌人受到极高倍率伤害，并有 1%% 概率无视实力直接斩杀");
 
         //七宝琉璃塔 1~9（第一个纯辅助武魂：增幅比例随玩家等级线性，99 级取满；吸环属性大幅削减换最大精神力成长）
-        add("skill.qibaoliulita.one.description", "一曰力（开关型）：最终物攻 +40%%~200%%（随等级线性，99 级取满）。再释放关闭；开启期间每秒扣维持费，关闭武魂后增益保留");
-        add("skill.qibaoliulita.two.description", "二曰速（开关型）：最终面板闪避与吸血各 +50%%~210%%（随等级线性），移速提升约 +8%%~32%%。再释放关闭；开启期间每秒扣维持费，关闭武魂后增益保留");
-        add("skill.qibaoliulita.three.description", "三曰魂（开关型）：最大精神力上限与最大生命各 +60%%~220%%（随等级线性）。再释放关闭；开启期间每秒扣维持费，关闭武魂后增益保留");
-        add("skill.qibaoliulita.four.description", "四曰防（开关型）：最终防御与最大生命各 +70%%~230%%（随等级线性）。再释放关闭；开启期间每秒扣维持费，关闭武魂后增益保留");
-        add("skill.qibaoliulita.five.description", "五曰攻（开关型）：最终物攻与物穿各 +80%%~250%%（随等级线性），并固定 +20%% 暴击率、+100%% 暴击伤害。再释放关闭；开启期间每秒扣维持费，关闭武魂后增益保留");
-        add("skill.qibaoliulita.six.description", "六曰增（开关型）：全属性 +75%%~240%%（不含最大精神力，随等级线性）。再释放关闭；开启期间每秒扣维持费，关闭武魂后增益保留");
+        add("skill.qibaoliulita.one.description", "一曰力（开关型）：最终物攻 +15%%~60%%（随等级线性，99 级取满）。再释放关闭；每秒维持 4 精神力（每多一名受益者 +4），关闭武魂后增益保留");
+        add("skill.qibaoliulita.two.description", "二曰速（开关型）：最终面板闪避与吸血各 +15%%~60%%（随等级线性），移速约 +4%%~15%%。再释放关闭；每秒维持 2 精神力（每多一名受益者 +2），关闭武魂后增益保留");
+        add("skill.qibaoliulita.three.description", "三曰魂（开关型）：最大精神力上限 +25%%~80%%、最大生命 +12%%~40%%（随等级线性）。再释放关闭；每秒维持 6 精神力（每多一名受益者 +6），关闭武魂后增益保留");
+        add("skill.qibaoliulita.four.description", "四曰防（开关型）：最终防御 +20%%~80%%、最大生命 +10%%~40%%（随等级线性）。再释放关闭；每秒维持 4 精神力（每多一名受益者 +4），关闭武魂后增益保留");
+        add("skill.qibaoliulita.five.description", "五曰攻（开关型）：最终物攻与物穿各 +20%%~70%%（随等级线性），并固定 +10%% 暴击率、+50%% 暴击伤害。再释放关闭；每秒维持 6 精神力（每多一名受益者 +6），关闭武魂后增益保留");
+        add("skill.qibaoliulita.six.description", "六曰增（开关型）：全属性 +15%%~60%%（不含最大精神力，随等级线性）。再释放关闭；每秒维持 8 精神力（每多一名受益者 +8），关闭武魂后增益保留");
         add("skill.qibaoliulita.seven.description", "开启七宝真身：所有魂技的精神力消耗减少 30%%（包括自身的其它技能）；维持消耗为普通武魂的10倍，精神力低于上限10%%时自动解除，再次释放可提前关闭。开启后进入冷却");
-        add("skill.qibaoliulita.eight.description", "消耗%s点精神力，九宝神光护体：免疫接下来 8 次任意伤害，每次免疫时把该次伤害转化为精神力反哺（单次最多 +1000，8 次总计最多 +8000），挡满自动消散，持续 5 分钟");
-        add("skill.qibaoliulita.nine.description", "消耗%s点精神力，九宝无敌神光：获得 5 秒绝对无敌，期间防御力整体清零，并按施放瞬间防御 ×1.5 转化为物攻");
+        add("skill.qibaoliulita.eight.description", "消耗%s点精神力，九宝神光护体：免疫接下来 6 次任意伤害，每次免疫时把该次伤害转化为精神力反哺（单次最多 +500，6 次总计最多 +3000），挡满自动消散，持续 5 分钟");
+        add("skill.qibaoliulita.nine.description", "消耗%s点精神力，九宝无敌神光：获得 4 秒绝对无敌，期间防御力整体清零，并按施放瞬间防御 ×1.0 转化为物攻");
 
         add("effect.kunluncontinent.qibao_li", "§6七宝·力");
         add("effect.kunluncontinent.qibao_su", "§b七宝·速");
@@ -789,6 +789,10 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add(ModItems.OCEAN_HEART.get(), "§b海洋之心");
         add(ModItems.ICE_EMPRESS_HEART.get(), "§b雪帝之心");
 
+        //仙草
+        add(ModItems.QILUO_TULIP.get(), "绮罗郁金香");
+        add("item.qiluo_tulip.tooltip","拿在手上右键可解除七宝琉璃塔的限制。");
+
         add("item.ocean_heart.tooltip","击杀魔鲸必定掉落");
 
         add(ModItems.EXTREME_COLD_ESSENCE.get(),"§b极寒精华");
@@ -915,5 +919,16 @@ public class ModZhCnLangProvider extends LanguageProvider {
         add(ModItems.FANGSHANHUNDAOQI_3.get(),"§5三阶电流防御魂器");
         add(ModItems.FANGSHANHUNDAOQI_4.get(),"§7四阶电流防御魂器");
         add(ModItems.FANGSHANHUNDAOQI_5.get(),"§c五§b阶§5电流防御魂器");
+
+        // ==================== 功法系统 ====================
+        add(ModItems.XUANLING_NINGSHILU.get(), "§b玄灵凝识录");
+        add(ModItems.ZHAHUAN_DUOLIJUE.get(), "§c炸环夺力诀");
+        add(ModItems.MANHUANGJUE.get(), "§6蛮荒诀");
+        add("gongfa.kunluncontinent.xuanling_ningshilu", "玄灵凝识录");
+        add("gongfa.kunluncontinent.zhaohuan_duolijue", "炸环夺力诀");
+        add("gongfa.kunluncontinent.manhuangjue", "蛮荒诀");
+        add("gongfa.kunluncontinent.xuanling_ningshilu.rule", "晨光吐纳：清晨 05:00-07:00，晴天，主世界/神界，高度>70，面向太阳");
+        add("gongfa.kunluncontinent.zhaohuan_duolijue.rule", "吸收魂环（事件待接入）");
+        add("gongfa.kunluncontinent.manhuangjue.rule", "击杀敌对生物（事件待接入）");
     }
 }

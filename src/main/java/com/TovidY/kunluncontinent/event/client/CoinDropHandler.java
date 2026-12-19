@@ -104,10 +104,11 @@ public class CoinDropHandler {
     }
 
     private static double getBonusChanceByNianxian(long nianxian) {
-        if (nianxian >= 10000000) return 0.50;
-        if (nianxian >= 1000000)  return 0.40;
-        if (nianxian >= 100000)   return 0.30;
-        if (nianxian >= 10000)    return 0.20;
+        // 高档位压过一轮：原来千万年档 +50% 触发（总 45%），现在 +30%（总 40%→改 35%）
+        if (nianxian >= 10000000) return 0.30;
+        if (nianxian >= 1000000)  return 0.25;
+        if (nianxian >= 100000)   return 0.20;
+        if (nianxian >= 10000)    return 0.15;
         if (nianxian >= 1000)     return 0.10;
         if (nianxian >= 100)      return 0.05;
         return 0.0;
@@ -139,11 +140,14 @@ public class CoinDropHandler {
 
         double r = RANDOM.nextDouble() - qualityShift;
         if (nianxian >= 1000000) {
-            if (r < 0.70) return ModItems.GOLDEN_SOUL_COIN.get();
-            return ModItems.SILVER_SOUL_COIN.get();
+            // 旧：金 70% / 余下银 30%（千万年怪 1 金/只，经济直接起飞）
+            // 新：金 25% / 银 45% / 铜 30%
+            if (r < 0.25) return ModItems.GOLDEN_SOUL_COIN.get();
+            if (r < 0.70) return ModItems.SILVER_SOUL_COIN.get();
+            return ModItems.COPPER_SOUL_COIN.get();
         } else if (nianxian >= 10000) {
-            if (r < 0.20) return ModItems.GOLDEN_SOUL_COIN.get();
-            if (r < 0.80) return ModItems.SILVER_SOUL_COIN.get();
+            if (r < 0.10) return ModItems.GOLDEN_SOUL_COIN.get();
+            if (r < 0.55) return ModItems.SILVER_SOUL_COIN.get();
             return ModItems.COPPER_SOUL_COIN.get();
         } else if (nianxian >= 100) {
             if (r < 0.02) return ModItems.GOLDEN_SOUL_COIN.get();
@@ -181,7 +185,7 @@ public class CoinDropHandler {
 
     private static int rollDropCount(long nianxian, Boolean testStatus, int extraCount) {
         if (Boolean.TRUE.equals(testStatus)) return 3 + extraCount;
-        if (nianxian >= 10000000) return 3 + RANDOM.nextInt(3) + extraCount;
+        if (nianxian >= 10000000) return 2 + RANDOM.nextInt(3) + extraCount;
         if (nianxian >= 100000)  return 2 + RANDOM.nextInt(2) + extraCount;
         if (nianxian >= 1000)    return 1 + RANDOM.nextInt(2) + extraCount;
         return 1 + extraCount;

@@ -307,8 +307,8 @@ public class SoulGatheringBottleItem extends Item implements Nengliang {
         boolean isAutoOn = stack.getOrCreateTag().getBoolean("auto_absorb");
         tooltip.add(Component.literal("自动模式: " + (isAutoOn ? "§a开启" : "§c关闭")));
         tooltip.add(Component.literal("吸收范围: §6" + getAbsorbRange() + "格"));
-        tooltip.add(Component.literal("§7[右键空气切换自动模式]"));
-        tooltip.add(Component.literal("§b[Shift + 右键] §7一键灌注背包里的蕴灵石"));
+        tooltip.add(Component.literal("§7右键空气切换自动模式"));
+        tooltip.add(Component.literal("§b §7一键灌注背包里的蕴灵石"));
         tooltip.add(Component.literal("§8与蕴灵石同放合成台也可单颗灌注"));
     }
 

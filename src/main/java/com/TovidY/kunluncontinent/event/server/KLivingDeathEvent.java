@@ -89,7 +89,7 @@ public class KLivingDeathEvent {
         // 彩蛋神位：敌对生物加信仰，和平生物扣信仰
         if (entity.getKillCredit() instanceof net.minecraft.server.level.ServerPlayer killer
                 && !(entity instanceof net.minecraft.world.entity.player.Player)) {
-            if (entity instanceof net.minecraft.world.entity.monster.Enemy) {
+            if (com.TovidY.kunluncontinent.godclass.egg.EggGodPath.isHostile(entity)) {
                 com.TovidY.kunluncontinent.godclass.egg.EggGodPath.onEnemyKilled(killer, entity);
             } else {
                 com.TovidY.kunluncontinent.godclass.egg.EggGodPath.onPeacefulKilled(killer, entity);
@@ -251,7 +251,7 @@ public class KLivingDeathEvent {
                     attr.setTowerLastActiveTick(0);
                     int currentFloor = attr.getCurrentTowerFloor();
                     attr.setCurrentTowerFloor(Math.max(0, currentFloor - 1));
-                    player.sendSystemMessage(Component.literal("§4[幻境法则] 不幸身陨，历练就此终结！攻略失败！"));
+                    player.sendSystemMessage(Component.literal("§4 不幸身陨，历练就此终结！攻略失败！"));
                     com.TovidY.kunluncontinent.tower.TowerSpawnerEngine.clearTowerMonstersForPlayer(player);
                     com.TovidY.kunluncontinent.tower.TowerStateManager.releaseTower(player);
                     com.TovidY.kunluncontinent.network.NetworkHandler.sendToClient(
@@ -315,7 +315,7 @@ public class KLivingDeathEvent {
                                     attr.setCurrentTowerFloor(oldFloor + 1);
                                     attr.setTowerChallenging(false);
                                     attr.setTowerLastActiveTick(0);
-                                    towerPlayer.sendSystemMessage(Component.literal("§a§l[昆仑大陆] 历练成功！恭喜通关第 " + (oldFloor + 1) + " 层！已解锁下一层。"));
+                                    towerPlayer.sendSystemMessage(Component.literal("§a§l 历练成功！恭喜通关第 " + (oldFloor + 1) + " 层！已解锁下一层。"));
                                     AchievementAPI.onTowerCleared(towerPlayer, oldFloor + 1);
                                     NetworkHandler.sendToClient(new PacketSyncTowerTimer(0, false), towerPlayer);
                                     if (attr.getGodName() == null || attr.getGodName().isEmpty()) {
@@ -364,6 +364,9 @@ public class KLivingDeathEvent {
             if (godCap.getGodName().isEmpty() || godCap.isGod() || godCap.getAssignedTargets() == null) return;
             int stage = godCap.getCurrentStage();
             if (stage < 1 || stage > 9) return;
+            // 七宝琉璃塔越级违规状态：神考进度不再推进（与 C2SCheckTaskPacket / checkTaskCompletion 同口径）
+            if (com.TovidY.kunluncontinent.capability.playerattributes.QibaoliuliWuhun
+                    .isOverLevelLock(serverPlayer, godCap)) return;
             String typeStr = godCap.getAssignedTypes()[stage];
             if (!GodTaskType.KILL.name().equals(typeStr)) return;
             String target = godCap.getAssignedTargets()[stage];
@@ -730,7 +733,7 @@ public class KLivingDeathEvent {
                 public void run() {
                     server.execute(() -> {
                         if (player.isAlive()) {
-                            player.sendSystemMessage(Component.literal("§6§l[昆仑大陆] 传承完成！神位种子已彻底融入你的灵魂，退出幻境！"));
+                            player.sendSystemMessage(Component.literal("§6§l 传承完成！神位种子已彻底融入你的灵魂，退出幻境！"));
                             returnPlayerToSpawn(player);
                             TowerStateManager.releaseTower(player);
                             TowerSpawnerEngine.clearTowerMonstersForPlayer(player);

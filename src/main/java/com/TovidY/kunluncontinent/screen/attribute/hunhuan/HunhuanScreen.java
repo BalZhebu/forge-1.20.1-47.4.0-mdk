@@ -181,7 +181,7 @@ public class HunhuanScreen extends KunlunContainerScreen<HunhuanMenu> implements
                 }
                 activeWuhunName = wuhunList.get(selectedWuhunIndex);
                 boolean isCurrentActive = (capability.getHunhuankuaiguan() == selectedWuhunIndex);
-                titleText = "§6" + activeWuhunName + (isCurrentActive ? " §a[附体中]" : "");
+                titleText = "§6" + activeWuhunName + (isCurrentActive ? " §a附体中" : "");
             }
 
             // 2. 渲染顶部标题与分割线

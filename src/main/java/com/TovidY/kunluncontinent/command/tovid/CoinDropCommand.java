@@ -42,7 +42,7 @@ public class CoinDropCommand {
         String mode = StringArgumentType.getString(context, "mode").toLowerCase();
 
         if (!mode.equals("true") && !mode.equals("false") && !mode.equals("reset")) {
-            context.getSource().sendFailure(Component.literal("§c[昆仑大陆] 无效参数！仅限使用: true, false, reset"));
+            context.getSource().sendFailure(Component.literal("§c 无效参数！仅限使用: true, false, reset"));
             return 0;
         }
 
@@ -50,11 +50,11 @@ public class CoinDropCommand {
 
         switch (mode) {
             case "true" -> context.getSource().sendSuccess(() -> Component.literal(
-                    "§a[昆仑大陆] 已为玩家 §e" + targetPlayer.getName().getString() + " §a开启【硬币/钱袋 100%掉落】测试模式！"), true);
+                    "§a 已为玩家 §e" + targetPlayer.getName().getString() + " §a开启【硬币/钱袋 100%掉落】测试模式！"), true);
             case "false" -> context.getSource().sendSuccess(() -> Component.literal(
-                    "§c[昆仑大陆] 已为玩家 §e" + targetPlayer.getName().getString() + " §c强制关闭【硬币/钱袋】掉落！"), true);
+                    "§c 已为玩家 §e" + targetPlayer.getName().getString() + " §c强制关闭【硬币/钱袋】掉落！"), true);
             case "reset" -> context.getSource().sendSuccess(() -> Component.literal(
-                    "§b[昆仑大陆] 已重置玩家 §e" + targetPlayer.getName().getString() + " §b的掉落概率，恢复默认逻辑。"), true);
+                    "§b 已重置玩家 §e" + targetPlayer.getName().getString() + " §b的掉落概率，恢复默认逻辑。"), true);
         }
 
         return 1;

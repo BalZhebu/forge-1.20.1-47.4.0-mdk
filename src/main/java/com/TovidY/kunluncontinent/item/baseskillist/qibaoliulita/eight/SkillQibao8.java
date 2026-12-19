@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
- * 七宝琉璃塔·第八魂技 <b>九宝神光护体</b>：给自身附上可挡 <b>8 次</b>任意伤害的神光，
+ * 七宝琉璃塔·第八魂技 <b>九宝神光护体</b>：给自身附上可挡 <b>6 次</b>任意伤害的神光，
  * 每挡一次把「该次伤害数值」转化成精神力反哺（单次上限 {@code #MAX_REFUND}）。
  *
  * <p>挡伤与转化逻辑在 {@code QibaoProtectionHandler}（{@code event/server}）：
@@ -19,13 +19,13 @@ import net.minecraft.world.level.Level;
 public class SkillQibao8 extends BaseSkillItem {
 
     /** 挡伤次数。 */
-    public static final int MAX_CHARGES = 8;
+    public static final int MAX_CHARGES = 6;
     /** 单次伤害转精神力的上限。 */
-    public static final float MAX_REFUND = 1000.0f;
+    public static final float MAX_REFUND = 500.0f;
     /** 剩余次数在玩家 persistentData 里的键。 */
     public static final String NBT_CHARGES = "KL_QibaoShieldCharges";
 
-    @Override public float getBaseCost() { return 400f; }
+    @Override public float getBaseCost() { return 300f; }
     @Override public float getDamageMultiplier() { return 0f; }
     @Override public int getCastTime() { return 0; }
 

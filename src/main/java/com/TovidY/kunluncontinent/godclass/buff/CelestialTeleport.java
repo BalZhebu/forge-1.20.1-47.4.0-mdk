@@ -86,11 +86,11 @@ public final class CelestialTeleport {
     public static boolean enterCelestial(ServerPlayer player) {
         ServerLevel celestial = player.server.getLevel(ModDimensions.CELESTIAL_REALM_LEVEL_KEY);
         if (celestial == null) {
-            player.sendSystemMessage(Component.literal("§c[神界] 天境尚未开启。"));
+            player.sendSystemMessage(Component.literal("§c 天境尚未开启。"));
             return false;
         }
         if (player.level() == celestial) {
-            player.sendSystemMessage(Component.literal("§e[神界] 你已身处天境。"));
+            player.sendSystemMessage(Component.literal("§e 你已身处天境。"));
             return false;
         }
 
@@ -104,7 +104,7 @@ public final class CelestialTeleport {
         BlockPos safe = findSafeLand(celestial, player.blockPosition());
         if (safe == null) {
             player.sendSystemMessage(Component.literal(
-                    "§c[神界] 附近 " + (SEARCH_RADIUS * 2) + " 格内未找到可直接落脚的陆地岛屿。"
+                    "§c 附近 " + (SEARCH_RADIUS * 2) + " 格内未找到可直接落脚的陆地岛屿。"
                             + "§7请用 §f/execute in kunluncontinent:celestial_realm run tp @s ~ ~ 100 ~ ~ "
                             + "§7先过去看看岛屿分布。"));
             return false;

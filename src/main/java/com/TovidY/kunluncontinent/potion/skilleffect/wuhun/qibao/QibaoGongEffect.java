@@ -16,9 +16,9 @@ import java.util.Map;
 public class QibaoGongEffect extends QibaoBuffEffect {
 
     /** 固定暴击率加成（百分点）。 */
-    public static final float FIXED_BAOJILV = 20.0f;
+    public static final float FIXED_BAOJILV = 10.0f;
     /** 固定暴击伤害加成（百分点，100 = +100%）。 */
-    public static final float FIXED_BAOJISHANGHAI = 100.0f;
+    public static final float FIXED_BAOJISHANGHAI = 50.0f;
 
     public QibaoGongEffect() {
         super(0xE86A5A);

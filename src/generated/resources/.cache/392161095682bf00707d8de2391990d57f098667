@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-13T20:47:51.2379985	Item Models: kunluncontinent
+// 1.20.1	2026-12-19T18:39:00.4684055	Item Models: kunluncontinent
 b2ca41007c98f0bac252ceb752c26d8ea6a34306 assets/kunluncontinent/models/item/ally_wand.json
 f32644d7d62d87d0d3f109d31b9e62ec09229906 assets/kunluncontinent/models/item/amethyst.json
 f4c6955cbdbd17da9ddf02bb007f099e05afbc04 assets/kunluncontinent/models/item/attribute_button.json
@@ -106,6 +106,7 @@ a950bc3fa934cb1ed9e1a9f20e567e61d084767b assets/kunluncontinent/models/item/ligh
 038d6a9d2de41e637902b48c34a13f95815db4cf assets/kunluncontinent/models/item/low_cold_protection.json
 6f10ee70cb9dd64ddaa1003a6f8b707854a9bbfd assets/kunluncontinent/models/item/low_hunhuan_storage_core.json
 c9f6185f6d964fa86189c522956430a299a5ba03 assets/kunluncontinent/models/item/low_level_hexin.json
+b990b6e6805b25bbccfe552f9ff9a87e37ade381 assets/kunluncontinent/models/item/manhuangjue.json
 e76c76f1fa448601dfd04db287f7281cc67e847d assets/kunluncontinent/models/item/middle_hunhuan_storage_core.json
 cf37ba40db4834af10bfac727707514ec156dc4c assets/kunluncontinent/models/item/middle_level_hexin.json
 ecd6bccc25f75c84ba2efc399210e2f633286526 assets/kunluncontinent/models/item/middle_money_bag.json
@@ -126,6 +127,7 @@ c7f408612e64d21fd168b40271226031e439fc6b assets/kunluncontinent/models/item/poin
 90b5c5316be6de54c6054b195895e103eae14ab9 assets/kunluncontinent/models/item/qianhuabao_dan.json
 5c2e0d43fa3420b88d522c05988a2123d57874fc assets/kunluncontinent/models/item/qianwanxingchen_dan.json
 7d38dd28c9f33d33c94e7b177b34b07884cc0e36 assets/kunluncontinent/models/item/qibao_wand.json
+b9a76d89bd0e8e54634cb3e2b2f8af9acfde4209 assets/kunluncontinent/models/item/qiluo_tulip.json
 efb0d28afa05202408ec9178ed57a9dcd686e228 assets/kunluncontinent/models/item/red_fire_axe.json
 f6ad2966bfb2ffcaa76a8e2572133ed348df7e17 assets/kunluncontinent/models/item/red_fire_boots.json
 99c9a067df013eb5e485429f285e62eedc0d2a63 assets/kunluncontinent/models/item/red_fire_chestplate.json
@@ -276,4 +278,6 @@ fa2079f41e46392b590c56df47ad9521401774fa assets/kunluncontinent/models/item/two_
 3044e67231765613ada402e2fa3f808cb84dc185 assets/kunluncontinent/models/item/two_spirit_stone.json
 293443f4fcfb8444c5ff109ebc8d2453c34db423 assets/kunluncontinent/models/item/unknown_item.json
 48832bdaf1191cf8e528c6432b6de5446a2faef2 assets/kunluncontinent/models/item/wanpoxuan_dan.json
+695dabcb80fdf12db2a2216e38a4c9775615a963 assets/kunluncontinent/models/item/xuanling_ningshilu.json
 1b09cc0ec7a0d0b12fe8a83207c5a879e1264b66 assets/kunluncontinent/models/item/yizhaichuangsheng_dan.json
+a05b6e7ec2150b57975f619c662b0f057859f007 assets/kunluncontinent/models/item/zhaohuan_duolijue.json

@@ -100,11 +100,18 @@ public final class EggGodPath {
 
     /** 击杀敌对生物时调用（服务端）。只对走了自创路且未封神的玩家生效。 */
     public static void onEnemyKilled(ServerPlayer player, LivingEntity victim) {
-        if (!(victim instanceof Enemy)) {
+        if (!isHostile(victim)) {
             return;
         }
         PlayerAttributeCapability cap = cap(player);
         if (!isSelfMade(cap) || cap.isGod()) {
+            return;
+        }
+
+        // 邪魂师是「精英敌对 NPC」，给固定值而不是按年限换算
+        if (victim instanceof com.TovidY.kunluncontinent.entity.playernpc.EvilSoulMasterEntity) {
+            cap.addFaithPower(FAITH_EVIL_SOUL_MASTER);
+            checkAscend(player, cap);
             return;
         }
 
@@ -133,6 +140,21 @@ public final class EggGodPath {
         }
         var info = com.TovidY.kunluncontinent.godclass.GodRegistry.GODS.get(cap.getGodName());
         return info != null ? info.name : cap.getGodName();
+    }
+
+    /** 击杀邪魂师固定获得的信仰之力（不走年限换算）。 */
+    public static final float FAITH_EVIL_SOUL_MASTER = 1_000f;
+
+    /**
+     * 这个生物算不算「敌对」。
+     *
+     * <p>⚠️ 不能只看 {@code instanceof Enemy}：邪魂师（{@code EvilSoulMasterEntity}）继承自
+     * {@code PlayerNpcEntity}（PathfinderMob），并不是原版的 Enemy ——
+     * 只判 Enemy 会让击杀邪魂师落进「和平生物」分支，扣 100 信仰（实测就是这个现象）。</p>
+     */
+    public static boolean isHostile(LivingEntity victim) {
+        return victim instanceof Enemy
+                || victim instanceof com.TovidY.kunluncontinent.entity.playernpc.EvilSoulMasterEntity;
     }
 
     /** 击杀和平生物的信仰惩罚。 */

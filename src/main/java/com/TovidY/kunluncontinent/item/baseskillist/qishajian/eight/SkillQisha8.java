@@ -110,7 +110,7 @@ public class SkillQisha8 extends BaseSkillItem {
             }
         }
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                "§4[七绝斩] §c锁定 " + targets.size() + " 个目标"), true);
+                "§4 §c锁定 " + targets.size() + " 个目标"), true);
         level.playSound(null, base.x, base.y, base.z,
                 SoundEvents.WITHER_SHOOT, SoundSource.PLAYERS, 1.0f, 0.7f);
     }

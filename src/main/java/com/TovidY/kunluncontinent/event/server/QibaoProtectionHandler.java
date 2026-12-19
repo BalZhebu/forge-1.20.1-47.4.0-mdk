@@ -72,7 +72,7 @@ public final class QibaoProtectionHandler {
             player.removeEffect(ModEffects.QIBAO_SHIELD.get());
             player.getPersistentData().remove(SkillQibao8.NBT_CHARGES);
             player.displayClientMessage(Component.literal(
-                    "§b§l九宝神光护体 §7神光消散（8 次挡伤全部用尽）"), true);
+                    "§b§l九宝神光护体 §7神光消散（" + SkillQibao8.MAX_CHARGES + " 次挡伤全部用尽）"), true);
         } else {
             player.addEffect(new MobEffectInstance(ModEffects.QIBAO_SHIELD.get(),
                     Math.max(player.getEffect(ModEffects.QIBAO_SHIELD.get()).getDuration(), 40),

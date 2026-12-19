@@ -282,16 +282,16 @@ public final class FactionAPI {
         }
 
         if (!accept) {
-            msg(requester, "§e[阵营] §f" + target.getName().getString() + " §f拒绝了你的结盟请求。");
-            msg(target, "§7[阵营] 你拒绝了 §f" + requester.getName().getString() + " §7 的结盟请求。");
+            msg(requester, "§e §f" + target.getName().getString() + " §f拒绝了你的结盟请求。");
+            msg(target, "§7 你拒绝了 §f" + requester.getName().getString() + " §7 的结盟请求。");
             sync(requester);
             return true;
         }
 
         if (targetCap.countPlayers() >= FactionCapability.MAX_PLAYERS
                 || requesterCap.countPlayers() >= FactionCapability.MAX_PLAYERS) {
-            msg(target, "§c[阵营] 同盟名额已满，无法加入。");
-            msg(requester, "§c[阵营] " + target.getName().getString() + " §c的同盟名额已满。");
+            msg(target, "§c 同盟名额已满，无法加入。");
+            msg(requester, "§c " + target.getName().getString() + " §c的同盟名额已满。");
             return false;
         }
 
@@ -299,8 +299,8 @@ public final class FactionAPI {
         targetCap.add(FactionEntry.of(requester).withOnline(true));
         requesterCap.add(FactionEntry.of(target).withOnline(true));
 
-        msg(requester, "§a[阵营] §f" + target.getName().getString() + " §a已与你是同盟。");
-        msg(target, "§a[阵营] §f" + requester.getName().getString() + " §a已与你是同盟。");
+        msg(requester, "§a §f" + target.getName().getString() + " §a已与你是同盟。");
+        msg(target, "§a §f" + requester.getName().getString() + " §a已与你是同盟。");
         sync(requester);
         sync(target);
         return true;
@@ -323,7 +323,7 @@ public final class FactionAPI {
             if (other != null) {
                 FactionCapability otherCap = cap(other);
                 if (otherCap != null && otherCap.remove(owner.getUUID())) {
-                    msg(other, "§e[阵营] §f" + owner.getName().getString() + " §e已解除与你的同盟。");
+                    msg(other, "§e §f" + owner.getName().getString() + " §e已解除与你的同盟。");
                     S2CFactionListPacket.send(other, view(other));
                 }
             }
@@ -342,7 +342,7 @@ public final class FactionAPI {
                 if (other != null) {
                     FactionCapability otherCap = cap(other);
                     if (otherCap != null && otherCap.remove(owner.getUUID())) {
-                        msg(other, "§e[阵营] §f" + owner.getName().getString() + " §e已解除与你的同盟。");
+                        msg(other, "§e §f" + owner.getName().getString() + " §e已解除与你的同盟。");
                         S2CFactionListPacket.send(other, view(other));
                     }
                 }
@@ -460,7 +460,7 @@ public final class FactionAPI {
         String ownerName = owner.getName().getString();
         UUID ownerId = owner.getUUID();
 
-        Component invite = Component.literal("§e[阵营] §f" + ownerName + " §f请求与你结盟：")
+        Component invite = Component.literal("§e §f" + ownerName + " §f请求与你结盟：")
                 .append(Component.literal(" §a§l[加入]")
                         .withStyle(Style.EMPTY
                                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,
@@ -476,7 +476,7 @@ public final class FactionAPI {
                                         Component.literal("§7点击拒绝")))
                                 .withUnderlined(true)));
         msg(target, invite);
-        msg(owner, Component.literal("§7[阵营] 已向 §f" + target.getName().getString()
+        msg(owner, Component.literal("§7 已向 §f" + target.getName().getString()
                 + " §7发送结盟请求，等待对方在聊天栏点「加入」。").withStyle(ChatFormatting.GRAY));
     }
 

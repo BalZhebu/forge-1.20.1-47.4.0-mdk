@@ -32,6 +32,43 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = KlMain.MOD_ID)
 public class ModCommands {
 
+    /**
+     * 按当前的 {@code baselineOf} 表重算玩家所有魂环的属性。
+     *
+     * <p>魂环的 11 项属性是<b>存下来的</b>（`setBaojilv` 等已经写进 NBT），
+     * 改档位表只影响「以后新生成的环」—— 已有环必须显式重算才会吃到新数值。
+     * 重算只按年限重新生成，随机浮动会重新掷一次。</p>
+     */
+    private static int rescaleRings(net.minecraft.commands.CommandSourceStack source,
+                                    net.minecraft.server.level.ServerPlayer player) {
+        var cap = player.getCapability(com.TovidY.kunluncontinent.capability.playerattributes
+                .PlayerAttributeCapabilityProvider.CAPABILITY).orElse(null);
+        if (cap == null) {
+            return 0;
+        }
+        int count = 0;
+        var map = cap.getMonsterCapabilityLists();
+        if (map != null) {
+            for (var rings : map.values()) {
+                if (rings == null) {
+                    continue;
+                }
+                for (var ring : rings) {
+                    long nx = ring.getNianxian();
+                    if (nx > 0) {
+                        ring.initNianxian(nx);   // 同年限重算
+                        count++;
+                    }
+                }
+            }
+        }
+        com.TovidY.kunluncontinent.network.SynsAPI.synsPlayerAttribute(player);
+        final int total = count;
+        source.sendSuccess(() -> net.minecraft.network.chat.Component.literal(
+                "§a已按新数值表重算 §e" + player.getName().getString() + " §a的 §e" + total + " §a枚魂环"), true);
+        return 1;
+    }
+
     /** {@code /kunluncontinent mobskill} 的实现：给视线内最近的生物挂词条。 */
     private static int giveMobSkills(net.minecraft.commands.CommandSourceStack source,
                                      int randomCount, String skillsRaw) {
@@ -89,6 +126,8 @@ public class ModCommands {
         KLCommands.register(d, TianfuCommand.node());
         // /kunluncontinent wuhunattr recalc [武魂] | list
         KLCommands.register(d, com.TovidY.kunluncontinent.command.tovid.WuhunAttrCommand.node());
+        // /kunluncontinent gongfa learn <id> | xp <id> <amount>
+        KLCommands.register(d, com.TovidY.kunluncontinent.command.tovid.GongfaCommand.node());
 
         // ---- 内丹与掉落 ----
         KLCommands.register(d, NeidanCommand.node());
@@ -130,6 +169,15 @@ public class ModCommands {
                                                     + " 信仰之力 → §e" + cap.getFaithPower()), true);
                                     return 1;
                                 }))));
+
+        // ---- 魂环数值重算（改过 baselineOf 之后，让已有魂环按新表刷新）----
+        // /kunluncontinent rescalerings [玩家]   不填则作用于自己
+        KLCommands.register(d, net.minecraft.commands.Commands.literal("rescalerings")
+                .executes(ctx -> rescaleRings(ctx.getSource(), ctx.getSource().getPlayerOrException()))
+                .then(net.minecraft.commands.Commands.argument("player",
+                                net.minecraft.commands.arguments.EntityArgument.player())
+                        .executes(ctx -> rescaleRings(ctx.getSource(),
+                                net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "player")))));
 
         // ---- 彩蛋神位测试 2 ----
         // /kunluncontinent test99 <玩家>   一键 99 级 + 按 NPC 配置随机生成魂环

@@ -94,7 +94,7 @@ public class SkillLeijinhu5 extends BaseSkillItem {
         }
 
         if (level.random.nextFloat() < 0.01f) {
-            player.sendSystemMessage(Component.literal("§c§l[触发斩杀]"));
+            player.sendSystemMessage(Component.literal("§c§l触发斩杀"));
             DamageSource killSource = player.damageSources().playerAttack(player);
             target.hurt(killSource, Float.MAX_VALUE);
             if (target.isAlive()) {

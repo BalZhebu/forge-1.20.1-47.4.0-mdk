@@ -108,7 +108,7 @@ public final class BankAutoTrade {
         if (result.success() && result.amount() > 0) {
             // 动作栏提示：钱从银行出来了，得让玩家看见
             player.displayClientMessage(Component.literal(
-                    "§b[昆仑银行] §f自动取出 §e" + BankAccount.fmt(result.amount())
+                    "§b §f自动取出 §e" + BankAccount.fmt(result.amount())
                             + " §f枚" + coin.displayName()), true);
         }
     }

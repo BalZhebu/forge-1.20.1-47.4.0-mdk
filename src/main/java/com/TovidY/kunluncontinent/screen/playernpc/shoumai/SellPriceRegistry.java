@@ -18,8 +18,8 @@ import java.util.Map;
  *
  * <p>新增物品只需一行：
  * <pre>{@code
- *     register(Items.IRON_INGOT,   new PriceEntry(30, 0, 0));
- *     register(ModItems.RUBY_ORE.get(), new PriceEntry(0, 5, 2));
+ *     register(Items.IRON_INGOT,   new PriceEntry(15, 0, 0));
+ *     register(ModItems.RUBY_ORE.get(), new PriceEntry(0, 27, 0));
  *     register(ModItems.AMETHYST_ORE.get(), new PriceEntry(1, 0, 0));
  * }</pre>
  */
@@ -43,93 +43,54 @@ public class SellPriceRegistry {
     private static final Map<Item, Map<NeidanQuality, PriceEntry>> NEIDAN_PRICES = new HashMap<>();
 
     public static void init() {
-        // ===== 原版/基础物品 =====
+        // ===== 原版/基础物品（金魂币已清零，全部走铜/银）=====
         register(ModItems.GRAY_IRON_INGOT.get(),  new PriceEntry(1, 0, 0));
-        register(ModItems.CLOUD_PATTERNED_BRONZE_INGOT.get(), new PriceEntry(2, 0, 0));
-        register(ModItems.RED_FIRE_INGOT.get(),  new PriceEntry(10, 0, 0));
-        register(ModItems.SUNKEN_SILVER_INGOT.get(), new PriceEntry(0, 2, 0));
-        register(ModItems.COLD_HEARTED_STEEL_INGOT.get(), new PriceEntry(0, 4, 0));
-        register(ModItems.RINSEI_INGOT.get(),  new PriceEntry(0, 7, 0));
+        register(ModItems.CLOUD_PATTERNED_BRONZE_INGOT.get(), new PriceEntry(1, 0, 0));
+        register(ModItems.RED_FIRE_INGOT.get(),  new PriceEntry(5, 0, 0));
+        register(ModItems.SUNKEN_SILVER_INGOT.get(), new PriceEntry(0, 1, 0));
+        register(ModItems.COLD_HEARTED_STEEL_INGOT.get(), new PriceEntry(0, 2, 0));
+        register(ModItems.RINSEI_INGOT.get(),  new PriceEntry(0, 3, 0));
 
-        register(ModItems.RUBY.get(), new PriceEntry(10, 0, 0));
-        register(ModItems.SAPPHIRE.get(), new PriceEntry(25, 0, 0));
-        register(ModItems.AMETHYST.get(), new PriceEntry(35,0, 0));
+        register(ModItems.RUBY.get(), new PriceEntry(5, 0, 0));
+        register(ModItems.SAPPHIRE.get(), new PriceEntry(12, 0, 0));
+        register(ModItems.AMETHYST.get(), new PriceEntry(17, 0, 0));
         register(ModItems.STARLIGHT_STONE.get(), new PriceEntry(0, 1, 0));
 
-        register(Items.DIAMOND ,new PriceEntry(3, 1, 0));
-        register(Items.NETHERITE_INGOT, new PriceEntry(0, 5, 0));
+        register(Items.DIAMOND, new PriceEntry(1, 1, 0));
+        register(Items.NETHERITE_INGOT, new PriceEntry(0, 2, 0));
 
-        // ===== 1阶到9阶 内丹品质独立价格配置 (共 54 种组合) =====
-
-        // --- 1阶内丹 (NEIDAN1)十年 ---
-        registerNeidan(ModItems.NEIDAN1.get(), NeidanQuality.FAN,   new PriceEntry(1, 0, 0));
-        registerNeidan(ModItems.NEIDAN1.get(), NeidanQuality.LIANG, new PriceEntry(3, 0, 0));
-        registerNeidan(ModItems.NEIDAN1.get(), NeidanQuality.SHANG, new PriceEntry(5, 0, 0));
-        registerNeidan(ModItems.NEIDAN1.get(), NeidanQuality.ZHEN,  new PriceEntry(8, 0, 0));
-        registerNeidan(ModItems.NEIDAN1.get(), NeidanQuality.JUE,   new PriceEntry(10, 0, 0));
-
-        // --- 2阶内丹 (NEIDAN2)百年 ---
-        registerNeidan(ModItems.NEIDAN2.get(), NeidanQuality.FAN,   new PriceEntry(5, 0, 0));
-        registerNeidan(ModItems.NEIDAN2.get(), NeidanQuality.LIANG, new PriceEntry(8, 0, 0));
-        registerNeidan(ModItems.NEIDAN2.get(), NeidanQuality.SHANG, new PriceEntry(13, 0, 0));
-        registerNeidan(ModItems.NEIDAN2.get(), NeidanQuality.ZHEN,  new PriceEntry(15, 0, 0));
-        registerNeidan(ModItems.NEIDAN2.get(), NeidanQuality.JUE,   new PriceEntry(0, 1, 0));
-
-        // --- 3阶内丹 (NEIDAN3)千年 ---
-        registerNeidan(ModItems.NEIDAN3.get(), NeidanQuality.FAN,   new PriceEntry(8, 0, 0));
-        registerNeidan(ModItems.NEIDAN3.get(), NeidanQuality.LIANG, new PriceEntry(13, 0, 0));
-        registerNeidan(ModItems.NEIDAN3.get(), NeidanQuality.SHANG, new PriceEntry(20, 0, 0));
-        registerNeidan(ModItems.NEIDAN3.get(), NeidanQuality.ZHEN,  new PriceEntry(32, 1, 0));
-        registerNeidan(ModItems.NEIDAN3.get(), NeidanQuality.JUE,   new PriceEntry(0, 2, 0));
-        registerNeidan(ModItems.NEIDAN3.get(), NeidanQuality.XIAN,  new PriceEntry(0, 3, 0));
-
-        // --- 4阶内丹 (NEIDAN4)万年 ---
-        registerNeidan(ModItems.NEIDAN4.get(), NeidanQuality.FAN,   new PriceEntry(15, 0, 0));
-        registerNeidan(ModItems.NEIDAN4.get(), NeidanQuality.LIANG, new PriceEntry(32, 0, 0));
-        registerNeidan(ModItems.NEIDAN4.get(), NeidanQuality.SHANG, new PriceEntry(64, 3, 0));
-        registerNeidan(ModItems.NEIDAN4.get(), NeidanQuality.ZHEN,  new PriceEntry(10, 5, 0));
-        registerNeidan(ModItems.NEIDAN4.get(), NeidanQuality.JUE,   new PriceEntry(20, 8, 0));
-        registerNeidan(ModItems.NEIDAN4.get(), NeidanQuality.XIAN,  new PriceEntry(0, 10, 0));
-
-        // --- 5阶内丹 (NEIDAN5)十万年 ---
-        registerNeidan(ModItems.NEIDAN5.get(), NeidanQuality.FAN,   new PriceEntry(0, 1, 0));
-        registerNeidan(ModItems.NEIDAN5.get(), NeidanQuality.LIANG, new PriceEntry(0, 3, 0));
-        registerNeidan(ModItems.NEIDAN5.get(), NeidanQuality.SHANG, new PriceEntry(0, 5, 0));
-        registerNeidan(ModItems.NEIDAN5.get(), NeidanQuality.ZHEN,  new PriceEntry(0, 10, 0));
-        registerNeidan(ModItems.NEIDAN5.get(), NeidanQuality.JUE,   new PriceEntry(0, 30, 0));  // 1金5银
-        registerNeidan(ModItems.NEIDAN5.get(), NeidanQuality.XIAN,  new PriceEntry(0, 10, 1));  // 5金
-
-        // --- 6阶内丹 (NEIDAN6)百万年 ---
-        registerNeidan(ModItems.NEIDAN6.get(), NeidanQuality.FAN,   new PriceEntry(0, 10, 0));
-        registerNeidan(ModItems.NEIDAN6.get(), NeidanQuality.LIANG, new PriceEntry(0, 20, 1));
-        registerNeidan(ModItems.NEIDAN6.get(), NeidanQuality.SHANG, new PriceEntry(0, 30, 2));
-        registerNeidan(ModItems.NEIDAN6.get(), NeidanQuality.ZHEN,  new PriceEntry(0, 40, 3));
-        registerNeidan(ModItems.NEIDAN6.get(), NeidanQuality.JUE,   new PriceEntry(0, 30, 5));
-        registerNeidan(ModItems.NEIDAN6.get(), NeidanQuality.XIAN,  new PriceEntry(0, 20, 10));
-
-        // --- 7阶内丹 (NEIDAN7) ---
-        registerNeidan(ModItems.NEIDAN7.get(), NeidanQuality.FAN,   new PriceEntry(0, 20, 1));
-        registerNeidan(ModItems.NEIDAN7.get(), NeidanQuality.LIANG, new PriceEntry(0, 40, 3));
-        registerNeidan(ModItems.NEIDAN7.get(), NeidanQuality.SHANG, new PriceEntry(0, 64, 5));
-        registerNeidan(ModItems.NEIDAN7.get(), NeidanQuality.ZHEN,  new PriceEntry(0, 0, 15));
-        registerNeidan(ModItems.NEIDAN7.get(), NeidanQuality.JUE,   new PriceEntry(0, 0, 20));
-        registerNeidan(ModItems.NEIDAN7.get(), NeidanQuality.XIAN,  new PriceEntry(0, 0, 35));
-
-        // --- 8阶内丹 (NEIDAN8) ---
-        registerNeidan(ModItems.NEIDAN8.get(), NeidanQuality.FAN,   new PriceEntry(1, 0, 0));
-        registerNeidan(ModItems.NEIDAN8.get(), NeidanQuality.LIANG, new PriceEntry(2, 0, 0));
-        registerNeidan(ModItems.NEIDAN8.get(), NeidanQuality.SHANG, new PriceEntry(4, 0, 0));
-        registerNeidan(ModItems.NEIDAN8.get(), NeidanQuality.ZHEN,  new PriceEntry(10, 0, 0));
-        registerNeidan(ModItems.NEIDAN8.get(), NeidanQuality.JUE,   new PriceEntry(20, 0, 0));
-        registerNeidan(ModItems.NEIDAN8.get(), NeidanQuality.XIAN,  new PriceEntry(40, 0, 0));
-
-        // --- 9阶内丹 (NEIDAN9) ---
-        registerNeidan(ModItems.NEIDAN9.get(), NeidanQuality.FAN,   new PriceEntry(3, 0, 0));
-        registerNeidan(ModItems.NEIDAN9.get(), NeidanQuality.LIANG, new PriceEntry(8, 0, 0));
-        registerNeidan(ModItems.NEIDAN9.get(), NeidanQuality.SHANG, new PriceEntry(18, 0, 0));
-        registerNeidan(ModItems.NEIDAN9.get(), NeidanQuality.ZHEN,  new PriceEntry(40, 0, 0));
-        registerNeidan(ModItems.NEIDAN9.get(), NeidanQuality.JUE,   new PriceEntry(70, 0, 0));
-        registerNeidan(ModItems.NEIDAN9.get(), NeidanQuality.XIAN,  new PriceEntry(100, 0, 0)); // 100金
+        // ===== 1~9 阶内丹（金魂币全部清零，统一走铜/银）=====
+        // 阶 → 品质价（FAN / LIANG / SHANG / ZHEN / JUE / XIAN）
+        // 1~4 阶走铜，5 阶起走银；9 阶仙品 200 银封顶 = 全服最高单位价。
+        int[][] neidanTable = {
+                // FAN LIANG SHANG ZHEN JUE XIAN
+                {1,  1,  3,   5,   8,  10,  12},   // 1阶 十年      铜
+                {2,  5,  8,  13,  18,  25,  35},   // 2阶 百年      铜
+                {3, 10, 18,  30,  45,  60,  80},   // 3阶 千年      铜
+                {4, 20, 35,  55,  80, 110, 150},   // 4阶 万年      铜
+                {5,  1,  2,   3,   5,   8,  12},   // 5阶 十万年    银
+                {6,  3,  6,  10,  16,  25,  40},   // 6阶 百万年    银
+                {7,  8, 14,  22,  35,  55,  80},   // 7阶 千万年    银
+                {8, 15, 25,  40,  60,  90, 130},   // 8阶 亿年      银
+                {9, 25, 40,  65,  95, 140, 200},   // 9阶 十亿年    银（最高 200）
+        };
+        NeidanQuality[] qs = {
+                NeidanQuality.FAN, NeidanQuality.LIANG, NeidanQuality.SHANG,
+                NeidanQuality.ZHEN, NeidanQuality.JUE, NeidanQuality.XIAN
+        };
+        var neidanItems = new net.minecraft.world.item.Item[]{
+                ModItems.NEIDAN1.get(), ModItems.NEIDAN2.get(), ModItems.NEIDAN3.get(),
+                ModItems.NEIDAN4.get(), ModItems.NEIDAN5.get(), ModItems.NEIDAN6.get(),
+                ModItems.NEIDAN7.get(), ModItems.NEIDAN8.get(), ModItems.NEIDAN9.get()
+        };
+        for (int i = 0; i < neidanItems.length; i++) {
+            boolean isSilver = i >= 4;   // 5 阶起用银
+            for (int q = 0; q < qs.length; q++) {
+                int v = neidanTable[i][q + 1];
+                registerNeidan(neidanItems[i], qs[q],
+                        isSilver ? new PriceEntry(0, v, 0) : new PriceEntry(v, 0, 0));
+            }
+        }
     }
 
     // =================================================================================
@@ -137,24 +98,26 @@ public class SellPriceRegistry {
     // =================================================================================
 
     /**
-     * 魂骨银币段的封顶值（用户设定的硬上限）。
+     * <b>魂骨卖价的绝对天花板：25 金魂币。</b>
+     *
+     * <p>千万年及以上的魂骨一律按这个价收，不再随年限/词条上涨。
+     * 用户明确要求「哪怕亿年魂骨也最多 25 金」—— 魂骨是打怪就能掉的装备，
+     * 一旦让它随年限指数增长（旧实现 1 亿年 11 词条能卖 7028 金，
+     * 相当于 70 件 9 阶仙品内丹），整个经济会瞬间被刷怪卖装备冲垮。</p>
      */
-    private static final int BONE_SILVER_CAP = 420;
+    private static final int BONE_SILVER_CAP_TOP = 300;   // 原 25 金 → 300 银（1金≈25银折算后封顶）
 
-    /** 银币段的分界年限：低于它是银币，达到或超过就是金魂币。 */
-    private static final int BONE_GOLD_THRESHOLD = 10000;
+    /** 达到这个年限就按 {@link #BONE_SILVER_CAP_TOP} 收（不再走银币段）。 */
+    private static final int BONE_GOLD_THRESHOLD = 10_000_000;
 
-    /** 银币段「裸价」的上限（不含词条加成）。乘满词条后正好等于 {@link #BONE_SILVER_CAP}。 */
-    private static final double BONE_SILVER_BASE_MAX = 300.0D;
+    /** 银币段的年限起点（低于它是铜币段）。 */
+    private static final int BONE_SILVER_THRESHOLD = 10_000;
 
-    /** 每多一条词条，银币段加价 4%（11 条 = ×1.4）。 */
-    private static final double BONE_SILVER_PER_ENTRY = 0.04D;
+    /** 银币段上限：100 万~1000 万年之间的魂骨最高这个价。 */
+    private static final int BONE_SILVER_CAP = BONE_SILVER_CAP_TOP;   // 银币段也封顶 300
 
-    /** 每多一条词条，金魂币段加价 18%（11 条 = ×2.8）—— 金档里词条的权重更高。 */
-    private static final double BONE_GOLD_PER_ENTRY = 0.18D;
-
-    /** 金魂币段的年限弹性指数：0.6 表示「年翻 10 倍、价约翻 4 倍」，不会随年限爆炸。 */
-    private static final double BONE_GOLD_EXPONENT = 0.6D;
+    /** 每多一条词条加价 5%（11 条 = ×1.5）。所有段共用，金币段封顶后不再加成。 */
+    private static final double BONE_PER_ENTRY = 0.05D;
 
     /**
      * 按<b>年限 + 词条数</b>算魂骨卖价。
@@ -183,19 +146,35 @@ public class SellPriceRegistry {
         int entries = Math.max(1, Math.min(11, entryCount));
         long years = Math.max(1L, nianxian);
 
-        if (years < BONE_GOLD_THRESHOLD) {
-            double ratio = Math.min(1.0D, (years - 1) / (double) (BONE_GOLD_THRESHOLD - 2));
-            double base = 1.0D + (BONE_SILVER_BASE_MAX - 1.0D) * ratio;
-            double mul = 1.0D + (entries - 1) * BONE_SILVER_PER_ENTRY;
-            int silver = (int) Math.round(base * mul);
-            silver = Math.max(1, Math.min(BONE_SILVER_CAP, silver));
-            return new PriceEntry(0, silver, 0);
+        // 千万年及以上：一律封顶 10 金，词条和年限都不再加成
+        if (years >= BONE_GOLD_THRESHOLD) {
+            return new PriceEntry(0, BONE_SILVER_CAP_TOP, 0);
         }
 
-        double gold = 10.0D
-                * Math.pow(years / (double) BONE_GOLD_THRESHOLD, BONE_GOLD_EXPONENT)
-                * (1.0D + (entries - 1) * BONE_GOLD_PER_ENTRY);
-        return new PriceEntry(0, 0, (int) Math.max(10L, Math.round(gold)));
+        double mul = 1.0D + (entries - 1) * BONE_PER_ENTRY;
+
+        // ==================== 银币段（1 万 ~ 999 万年）====================
+        if (years >= BONE_SILVER_THRESHOLD) {
+            double ratio = Math.min(1.0D,
+                    (years - BONE_SILVER_THRESHOLD) / (double) (BONE_GOLD_THRESHOLD - BONE_SILVER_THRESHOLD));
+            // 2 银 → 400 银（裸价），满词条 ×1.5 → 最高 600
+            double base = 2.0D + 398.0D * ratio;
+            int silver = (int) Math.round(base * mul);
+            return new PriceEntry(0, Math.max(1, Math.min(BONE_SILVER_CAP, silver)), 0);
+        }
+
+        // ==================== 铜币段（1 ~ 9999 年）====================
+        // 1 年 ≈ 1 铜，9999 年约 125 铜（满词条约 187 铜）
+        int copper;
+        if (years < 100) {
+            copper = 1 + (int) (years / 20);            // 1 ~ 5
+        } else if (years < 1_000) {
+            copper = 5 + (int) (years / 50);            // 7 ~ 25
+        } else {
+            copper = 25 + (int) (years / 100);          // 35 ~ 125
+        }
+        copper = (int) Math.round(copper * mul);
+        return new PriceEntry(Math.max(1, copper), 0, 0);
     }
 
     /** 从 ItemStack 的魂骨 capability 里读年限与词条数。 */

@@ -116,12 +116,12 @@ public class SummonTowerBlock extends Block {
                 int maxFloor = maxAvailableFloor();
 
                 if ((floor + 1) > maxFloor) {
-                    serverPlayer.sendSystemMessage(Component.literal("§6§l[昆仑大陆] §c无法进入，当前层数暂未开放（当前最高开放至第 " + maxFloor + " 层）！"));
+                    serverPlayer.sendSystemMessage(Component.literal("§6§l §c无法进入，当前层数暂未开放（当前最高开放至第 " + maxFloor + " 层）！"));
                     return;
                 }
 
                 if (attr.isTowerChallenging()) {
-                    serverPlayer.sendSystemMessage(Component.literal("§c[昆仑大陆] 历练已经开启，请专心迎敌！"));
+                    serverPlayer.sendSystemMessage(Component.literal("§c 历练已经开启，请专心迎敌！"));
                     return;
                 }
 

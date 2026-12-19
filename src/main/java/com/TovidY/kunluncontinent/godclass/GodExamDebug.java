@@ -72,7 +72,7 @@ public final class GodExamDebug {
 
                     sync(player, cap);
 
-                    String head = "§d§l[测试] §f已完成 §e" + done + " §f次神考任务"
+                    String head = "§d§l §f已完成 §e" + done + " §f次神考任务"
                             + (cap.isGod() ? " §6§l—— 已封神！" : "");
                     return head + "§r" + sb;
                 })
@@ -119,7 +119,7 @@ public final class GodExamDebug {
                     // 走真实的飞升动画（和第九考结束时同一条路）
                     info.startAscensionAnimation(player);
 
-                    return "§d§l[测试] §f已授予 §e" + info.getName()
+                    return "§d§l §f已授予 §e" + info.getName()
                             + " §f神位并开启成神仪式动画。";
                 })
                 .orElseGet(() -> fail(player, "§c读取玩家能力失败。"));

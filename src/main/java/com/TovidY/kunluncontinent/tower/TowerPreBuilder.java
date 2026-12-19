@@ -228,7 +228,7 @@ public class TowerPreBuilder {
         // 进度播报：每 PROGRESS_EVERY 座（或最后一座）才发一次
         if (builtTowers % PROGRESS_EVERY == 0 || builtTowers >= TOTAL_TOWERS) {
             int progress = (int) (((float) builtTowers / Math.max(1, TOTAL_TOWERS)) * 100);
-            String msg = "§6[昆仑大陆] §f幻境塔初始化中... §a" + progress + "% " + progressBar(progress);
+            String msg = "§6 §f幻境塔初始化中... §a" + progress + "% " + progressBar(progress);
             event.getServer().getPlayerList().getPlayers().forEach(p -> p.displayClientMessage(Component.literal(msg), true));
             KlMain.LOGGER.info("[昆仑大陆] 幻境塔 {}/{}（{}%）", builtTowers, TOTAL_TOWERS, progress);
         }
@@ -247,7 +247,7 @@ public class TowerPreBuilder {
 
         if (targetLevel.getServer() != null) {
             targetLevel.getServer().getPlayerList().getPlayers().forEach(p ->
-                    p.sendSystemMessage(Component.literal("§b[昆仑大陆] 幻境塔初始化已完成")));
+                    p.sendSystemMessage(Component.literal("§b 幻境塔初始化已完成")));
         }
         KlMain.LOGGER.info("[昆仑大陆] === 幻境塔预生成完毕：{} 座 ===", builtTowers);
         targetLevel = null;

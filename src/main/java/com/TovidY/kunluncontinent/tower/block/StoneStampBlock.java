@@ -136,7 +136,7 @@ public class StoneStampBlock extends Block {
                         attr.setTowerChallenging(false);
                         int currentFloor = attr.getCurrentTowerFloor();
                         attr.setCurrentTowerFloor(Math.max(0, currentFloor - 1));
-                        serverPlayer.sendSystemMessage(Component.literal("§c[幻境法则] 临阵脱逃，道心受损！历练判定失败，层数出现跌落！"));
+                        serverPlayer.sendSystemMessage(Component.literal("§c 临阵脱逃，道心受损！历练判定失败，层数出现跌落！"));
                     }
                     attr.setTowerLastActiveTick(0);
                 });
@@ -160,7 +160,7 @@ public class StoneStampBlock extends Block {
                         targetY = safePos.get().y;
                         targetZ = safePos.get().z;
                     } else {
-                        serverPlayer.sendSystemMessage(Component.literal("§e[昆仑大陆] 你的出生点已失效，正在遣送回初始出生点..."));
+                        serverPlayer.sendSystemMessage(Component.literal("§e 你的出生点已失效，正在遣送回初始出生点..."));
                         BlockPos sharedSpawn = respawnLevel.getSharedSpawnPos();
                         targetX = sharedSpawn.getX() + 0.5;
                         targetY = sharedSpawn.getY();
@@ -181,14 +181,14 @@ public class StoneStampBlock extends Block {
                 );
             } else {
                 if (TowerPreBuilder.isGenerating()) {
-                    serverPlayer.sendSystemMessage(Component.literal("§c[昆仑大陆] 幻境乾坤未稳，空间正在筑造中，请稍后再试..."));
+                    serverPlayer.sendSystemMessage(Component.literal("§c 幻境乾坤未稳，空间正在筑造中，请稍后再试..."));
                     return InteractionResult.SUCCESS;
                 }
 
                 int allocatedId = TowerStateManager.allocateFreeTower(serverPlayer);
 
                 if (allocatedId == -1) {
-                    serverPlayer.sendSystemMessage(Component.literal("§e[昆仑大陆] 当前幻境承载魂师过多，需稍后再试..."));
+                    serverPlayer.sendSystemMessage(Component.literal("§e 当前幻境承载魂师过多，需稍后再试..."));
                     return InteractionResult.SUCCESS;
                 }
 
@@ -200,7 +200,7 @@ public class StoneStampBlock extends Block {
                     double destY = 67.0;
                     double destZ = structureStartZ + 12.0 + 0.5;
 
-                    serverPlayer.sendSystemMessage(Component.literal("§a[昆仑大陆] 冥冥中感应到第 " + (allocatedId + 1) + " 个位面幻境，正在向道场接引..."));
+                    serverPlayer.sendSystemMessage(Component.literal("§a 冥冥中感应到第 " + (allocatedId + 1) + " 个位面幻境，正在向道场接引..."));
 
                     serverPlayer.teleportTo(
                             towerLevel,
@@ -208,8 +208,9 @@ public class StoneStampBlock extends Block {
                             0.0F,
                             serverPlayer.getXRot()
                     );
+
                 } else {
-                    serverPlayer.sendSystemMessage(Component.literal("§c[昆仑大陆] 警告：无法加载爬塔虚空维度，请联系作者！"));
+                    serverPlayer.sendSystemMessage(Component.literal("§c 警告：无法加载爬塔虚空维度，请联系作者！"));
                     TowerStateManager.releaseTower(serverPlayer);
                 }
             }

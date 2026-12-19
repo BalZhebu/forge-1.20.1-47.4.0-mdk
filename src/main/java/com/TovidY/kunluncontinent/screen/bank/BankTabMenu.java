@@ -114,7 +114,7 @@ public class BankTabMenu extends AbstractContainerMenu {
             BankAccount.Coin coin = BankAccount.Coin.byIndex(id - BTN_WITHDRAW_BASE);
             BankAccount.Result result = BankAccount.withdraw(sp, coin, presetAmount());
             sp.sendSystemMessage(Component.literal(
-                    (result.success() ? "§a[昆仑银行] " : "§e[昆仑银行] ") + result.message()));
+                    (result.success() ? "§a " : "§e ") + result.message()));
             SynsAPI.synsPlayerAttribute(sp);
             return true;
         }
